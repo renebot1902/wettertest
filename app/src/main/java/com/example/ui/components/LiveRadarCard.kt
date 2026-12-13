@@ -137,8 +137,8 @@ private object RadarTileCache {
     }.getOrNull()
 }
 
-private fun isInsideAustriaCoords(lat: Double, lon: Double): Boolean =
-    lat in 46.3..49.1 && lon in 9.4..17.3
+private fun isTileInsideAustriaStrict(lat: Double, lon: Double): Boolean =
+    lat in 46.38..49.01 && lon in 9.53..17.15
 
 private fun lonToTileX(lon: Double, zoom: Int): Double =
     (lon + 180.0) / 360.0 * 2.0.pow(zoom)
@@ -196,7 +196,6 @@ fun LiveRadarCard(
     val loadedTiles = remember { mutableStateMapOf<String, ImageBitmap>() }
     val centerTileX = remember(viewLat, viewLon, zoom) { lonToTileX(viewLon, zoom) }
     val centerTileY = remember(viewLat, viewLon, zoom) { latToTileY(viewLat, zoom) }
-    val useAustriaMap = remember(viewLat, viewLon) { isInsideAustriaCoords(viewLat, viewLon) }
     val activeFrame = radarData.frames.getOrNull(frameIndex)
 
     // Animate RainViewer frames while playing on the RAIN layer
@@ -209,8 +208,8 @@ fun LiveRadarCard(
         }
     }
 
-    // Load razor-sharp basemap.at street tiles in Austria (with OpenStreetMap fallback / global)
-    LaunchedEffect(centerTileX.toInt(), centerTileY.toInt(), zoom, useAustriaMap) {
+    // Load razor-sharp basemap.at street tiles per-tile inside Austria (with OpenStreetMap fallback / global)
+    LaunchedEffect(centerTileX.toInt(), centerTileY.toInt(), zoom) {
         val cx = floor(centerTileX).toInt()
         val cy = floor(centerTileY).toInt()
         val maxTile = (1 shl zoom) - 1
@@ -218,8 +217,10 @@ fun LiveRadarCard(
             for (dx in -1..1) {
                 val tx = ((cx + dx) % (maxTile + 1) + (maxTile + 1)) % (maxTile + 1)
                 val ty = (cy + dy).coerceIn(0, maxTile)
+                val (tileLat, tileLon) = tileToLatLon(tx + 0.5, ty + 0.5, zoom)
+                val tileInAustria = isTileInsideAustriaStrict(tileLat, tileLon)
                 val osmUrl = "https://tile.openstreetmap.org/$zoom/$tx/$ty.png"
-                val primaryUrl = if (useAustriaMap) {
+                val primaryUrl = if (tileInAustria) {
                     "https://mapsneu.wien.gv.at/basemap/geolandbasemap/normal/google3857/$zoom/$ty/$tx.png"
                 } else {
                     osmUrl
@@ -229,7 +230,7 @@ fun LiveRadarCard(
                     if (cached != null) {
                         loadedTiles[primaryUrl] = cached
                     } else {
-                        val bmp = RadarTileCache.load(primaryUrl, if (useAustriaMap) osmUrl else null)
+                        val bmp = RadarTileCache.load(primaryUrl, if (tileInAustria) osmUrl else null)
                         if (bmp != null) loadedTiles[primaryUrl] = bmp
                     }
                 }
@@ -341,15 +342,17 @@ fun LiveRadarCard(
                     )
                     Column {
                         Text(
-                            text = stringResource(R.string.radar_title),
+                            text = "Wetterkarte heute · ${snapshot.location.name}",
                             style = MaterialTheme.typography.titleMedium,
-                            color = FrostWhite
+                            color = FrostWhite,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = when (activeLayer) {
-                                RadarLayer.RAIN -> stringResource(R.string.radar_subtitle_rain)
-                                RadarLayer.WIND -> stringResource(R.string.radar_subtitle_wind)
-                                RadarLayer.TEMP -> stringResource(R.string.radar_subtitle_temp)
+                                RadarLayer.RAIN -> "${stringResource(R.string.radar_subtitle_rain)} · ${String.format(Locale.US, "%.3f°N, %.3f°O", homeLat, homeLon)}"
+                                RadarLayer.WIND -> "${stringResource(R.string.radar_subtitle_wind)} · ${String.format(Locale.US, "%.3f°N, %.3f°O", homeLat, homeLon)}"
+                                RadarLayer.TEMP -> "${stringResource(R.string.radar_subtitle_temp)} · ${String.format(Locale.US, "%.3f°N, %.3f°O", homeLat, homeLon)}"
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MistSilver,
@@ -463,15 +466,40 @@ fun LiveRadarCard(
                     val cy = floor(centerTileY).toInt()
                     val maxTile = (1 shl zoom) - 1
 
-                    // 1. Razor-Sharp Street Map Tiles (basemap.at in Austria / OSM globally)
+                    // 0. Clean cartographic fallback grid underneath so the map never looks broken if tiles are slow/offline
+                    val gridStep = 64f
+                    var gx = 0f
+                    while (gx < size.width) {
+                        drawLine(
+                            color = Color(0x22334155),
+                            start = Offset(gx, 0f),
+                            end = Offset(gx, size.height),
+                            strokeWidth = 1.5f
+                        )
+                        gx += gridStep
+                    }
+                    var gy = 0f
+                    while (gy < size.height) {
+                        drawLine(
+                            color = Color(0x22334155),
+                            start = Offset(0f, gy),
+                            end = Offset(size.width, gy),
+                            strokeWidth = 1.5f
+                        )
+                        gy += gridStep
+                    }
+
+                    // 1. Razor-Sharp Street Map Tiles (per-tile basemap.at in Austria / OSM globally)
                     for (dy in -1..1) {
                         for (dx in -1..1) {
                             val tx = ((cx + dx) % (maxTile + 1) + (maxTile + 1)) % (maxTile + 1)
                             val ty = (cy + dy).coerceIn(0, maxTile)
                             val left = (halfW + ((cx + dx) - centerTileX) * tilePx).roundToInt()
                             val top = (halfH + ((cy + dy) - centerTileY) * tilePx).roundToInt()
+                            val (tileLat, tileLon) = tileToLatLon(tx + 0.5, ty + 0.5, zoom)
+                            val tileInAustria = isTileInsideAustriaStrict(tileLat, tileLon)
                             val osmUrl = "https://tile.openstreetmap.org/$zoom/$tx/$ty.png"
-                            val primaryUrl = if (useAustriaMap) {
+                            val primaryUrl = if (tileInAustria) {
                                 "https://mapsneu.wien.gv.at/basemap/geolandbasemap/normal/google3857/$zoom/$ty/$tx.png"
                             } else {
                                 osmUrl
@@ -637,7 +665,7 @@ fun LiveRadarCard(
                         }
                     }
 
-                    // 3. Exact Home GPS Pin (moves accurately with map pan!)
+                    // 3. Exact Home GPS Pin + Active Location Name Pill (moves accurately with map pan!)
                     val homePx = (halfW + (lonToTileX(homeLon, zoom) - centerTileX) * tilePx).toFloat()
                     val homePy = (halfH + (latToTileY(homeLat, zoom) - centerTileY) * tilePx).toFloat()
                     if (homePx > -24f && homePx < size.width + 24f && homePy > -24f && homePy < size.height + 24f) {
@@ -649,6 +677,20 @@ fun LiveRadarCard(
                         )
                         drawCircle(color = Color.White, radius = 8.5f, center = Offset(homePx, homePy))
                         drawCircle(color = Color(0xFF0284C7), radius = 5.5f, center = Offset(homePx, homePy))
+
+                        if (homePy > 92f && homePy < size.height - 28f) {
+                            drawIntoCanvas { canvas ->
+                                val rawName = snapshot.location.name
+                                val pinLabel = if (rawName.length > 24) rawName.take(23) + "…" else rawName
+                                val wPill = (windSpeedPaint.measureText(pinLabel) + 28f).coerceAtLeast(76f)
+                                val pillCy = homePy - 34f
+                                val rect = RectF(homePx - wPill / 2f, pillCy - 18f, homePx + wPill / 2f, pillCy + 18f)
+                                badgeBgPaint.color = Color(0xE0081020).toArgb()
+                                canvas.nativeCanvas.drawRoundRect(rect, 99f, 99f, badgeBgPaint)
+                                canvas.nativeCanvas.drawRoundRect(rect, 99f, 99f, badgeBorderPaint)
+                                canvas.nativeCanvas.drawText(pinLabel, homePx, pillCy + 8f, windSpeedPaint)
+                            }
+                        }
                     }
                 }
 

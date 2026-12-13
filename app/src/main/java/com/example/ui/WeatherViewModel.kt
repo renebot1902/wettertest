@@ -233,6 +233,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
 
     private fun loadRadarData(lat: Double, lon: Double) {
         radarJob?.cancel()
+        _radarData.update { it.copy(geoGridPoints = emptyList()) }
         radarJob = viewModelScope.launch {
             val bundle = runCatching { repository.fetchRadarData(lat, lon) }.getOrNull()
             if (bundle != null) {

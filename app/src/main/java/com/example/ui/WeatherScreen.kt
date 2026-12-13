@@ -86,6 +86,7 @@ import com.example.ui.components.UpcomingHazardBanner
 import com.example.ui.components.UvIndexGaugeCard
 import com.example.ui.components.WeatherAlertSheet
 import com.example.ui.components.WeatherHeroCard
+import com.example.ui.components.WeatherHumorBannerCard
 import com.example.ui.components.WindCompassCard
 import com.example.ui.theme.AuroraMint
 import com.example.ui.theme.FrostWhite
@@ -459,7 +460,7 @@ private fun WeatherDashboardContent(
         val isWide = maxWidth >= 720.dp
 
         if (isWide) {
-            // Canonical 2-column tablet/foldable layout
+            // Canonical tablet/foldable layout preserving exact 1->2->3->4 priority order
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -474,6 +475,14 @@ private fun WeatherDashboardContent(
                     )
                 }
 
+                if (upcomingHazard != null) {
+                    UpcomingHazardBanner(
+                        hazard = upcomingHazard,
+                        onOpenSettings = onOpenAlerts
+                    )
+                }
+
+                // Bereich 1: Aktuelle Temperatur + Lustiger 24h-Wetterspruch
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -483,26 +492,10 @@ private fun WeatherDashboardContent(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        if (upcomingHazard != null) {
-                            UpcomingHazardBanner(
-                                hazard = upcomingHazard,
-                                onOpenSettings = onOpenAlerts
-                            )
-                        }
                         WeatherHeroCard(snapshot = snapshot, useFahrenheit = useFahrenheit)
-                        LiveRadarCard(
-                            snapshot = snapshot,
-                            radarData = radarData,
-                            activeLayer = activeRadarLayer,
-                            useFahrenheit = useFahrenheit,
-                            onSelectLayer = onSelectRadarLayer
-                        )
-                        DailyForecastCard(
-                            daily = snapshot.dailyForecast,
-                            currentTempC = snapshot.currentTempC,
-                            useFahrenheit = useFahrenheit
-                        )
+                        WeatherHumorBannerCard(snapshot = snapshot, useFahrenheit = useFahrenheit)
                     }
+                    // Bereich 2: 24-Stunden-Ansicht
                     Column(
                         modifier = Modifier.weight(1.1f),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -511,9 +504,32 @@ private fun WeatherDashboardContent(
                             hourly = snapshot.hourlyForecast,
                             useFahrenheit = useFahrenheit
                         )
-                        GraphicsGridSection(snapshot = snapshot)
                     }
                 }
+
+                // Bereich 3: Wochenansicht & Bereich 4: Wetterkarte heute
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    DailyForecastCard(
+                        daily = snapshot.dailyForecast,
+                        currentTempC = snapshot.currentTempC,
+                        useFahrenheit = useFahrenheit,
+                        modifier = Modifier.weight(1f)
+                    )
+                    LiveRadarCard(
+                        snapshot = snapshot,
+                        radarData = radarData,
+                        activeLayer = activeRadarLayer,
+                        useFahrenheit = useFahrenheit,
+                        onSelectLayer = onSelectRadarLayer,
+                        modifier = Modifier.weight(1.1f)
+                    )
+                }
+
+                GraphicsGridSection(snapshot = snapshot)
 
                 FriendsFooterRow(
                     onOpenPrivacyNotice = onOpenPrivacyNotice,
@@ -521,7 +537,7 @@ private fun WeatherDashboardContent(
                 )
             }
         } else {
-            // Mobile-first vertical atmospheric scroll
+            // Mobile-first vertical scroll in exact user order: 1 -> 2 -> 3 -> 4 -> Details
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -543,19 +559,30 @@ private fun WeatherDashboardContent(
                     )
                 }
 
+                // Bereich 1 (ganz oben): Aktuelle Temperatur + Lustiger 24h-Wetterspruch
                 WeatherHeroCard(snapshot = snapshot, useFahrenheit = useFahrenheit)
+                WeatherHumorBannerCard(snapshot = snapshot, useFahrenheit = useFahrenheit)
 
+                // Bereich 2 (als Zweites): 24-Stunden-Ansicht
+                HourlyTemperatureSplineCard(
+                    hourly = snapshot.hourlyForecast,
+                    useFahrenheit = useFahrenheit
+                )
+
+                // Bereich 3 (als Drittes): Wochenansicht
+                DailyForecastCard(
+                    daily = snapshot.dailyForecast,
+                    currentTempC = snapshot.currentTempC,
+                    useFahrenheit = useFahrenheit
+                )
+
+                // Bereich 4 (als Viertes): Wetterkarte heute
                 LiveRadarCard(
                     snapshot = snapshot,
                     radarData = radarData,
                     activeLayer = activeRadarLayer,
                     useFahrenheit = useFahrenheit,
                     onSelectLayer = onSelectRadarLayer
-                )
-
-                HourlyTemperatureSplineCard(
-                    hourly = snapshot.hourlyForecast,
-                    useFahrenheit = useFahrenheit
                 )
 
                 Text(
@@ -566,12 +593,6 @@ private fun WeatherDashboardContent(
                 )
 
                 GraphicsGridSection(snapshot = snapshot)
-
-                DailyForecastCard(
-                    daily = snapshot.dailyForecast,
-                    currentTempC = snapshot.currentTempC,
-                    useFahrenheit = useFahrenheit
-                )
 
                 FriendsFooterRow(
                     onOpenPrivacyNotice = onOpenPrivacyNotice,
