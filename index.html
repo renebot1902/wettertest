@@ -1630,6 +1630,7 @@
 
     .admin-pin-input {
       flex: 1;
+      min-width: 0;
       min-height: 44px;
       padding: 0 14px;
       border-radius: 14px;
@@ -1637,8 +1638,68 @@
       background: rgba(5, 11, 24, 0.85);
       color: #ffffff;
       font-size: 16px;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.16em;
       outline: none;
+    }
+
+    .admin-pin-input::placeholder {
+      letter-spacing: normal;
+      font-size: 13px;
+      color: #7f97b7;
+    }
+
+    .admin-exclude-card {
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.34);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .admin-exclude-card.inactive {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .admin-exclude-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .admin-exclude-copy strong {
+      font-size: 13px;
+      color: #ffffff;
+    }
+
+    .admin-exclude-copy span {
+      font-size: 11.5px;
+      line-height: 1.38;
+      color: #9eb6d4;
+    }
+
+    .admin-switch-btn {
+      flex-shrink: 0;
+      min-width: 78px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #dbe8f8;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .admin-switch-btn.active {
+      background: linear-gradient(135deg, #34d399, #10b981);
+      border-color: rgba(167, 243, 208, 0.6);
+      color: #052019;
     }
 
     /* Integrated Frosted 24h Weather Quote right above the Big Temperature inside Hero Card */
@@ -2135,7 +2196,7 @@
       <div id="adminDashboardView" style="display:none;flex-direction:column;gap:14px">
         <div class="admin-stats-grid">
           <div class="admin-stat-box">
-            <span>App-Aufrufe (alle Freunde)</span>
+            <span>Freunde-Aufrufe (ohne dich)</span>
             <strong id="statGlobalOpens">--</strong>
           </div>
           <div class="admin-stat-box">
@@ -2143,21 +2204,29 @@
             <strong id="statGlobalUsers">--</strong>
           </div>
           <div class="admin-stat-box">
-            <span>App-Installationen / Downloads</span>
+            <span>Freunde-Installationen</span>
             <strong id="statGlobalInstalls">--</strong>
           </div>
           <div class="admin-stat-box">
-            <span>Radar-Aufrufe</span>
+            <span>Radar-Aufrufe (Freunde)</span>
             <strong id="statGlobalRadar">--</strong>
           </div>
           <div class="admin-stat-box">
-            <span>Aktive Wetter-Alarme</span>
+            <span>Wetter-Alarme (Freunde)</span>
             <strong id="statGlobalAlerts">--</strong>
           </div>
           <div class="admin-stat-box">
-            <span>Aufrufe dieses Ger&auml;ts</span>
+            <span>Deine Aufrufe (nur lokal)</span>
             <strong id="statLocalOpens">--</strong>
           </div>
+        </div>
+
+        <div class="admin-exclude-card" id="adminExcludeCard">
+          <div class="admin-exclude-copy">
+            <strong>Mein Admin-Ger&auml;t ausschlie&szlig;en</strong>
+            <span id="adminExcludeDesc">Aktiv &middot; Deine eigenen Aufrufe &amp; Klicks werden nicht gez&auml;hlt.</span>
+          </div>
+          <button class="admin-switch-btn active" id="adminExcludeToggleBtn" type="button" role="switch" aria-checked="true">Aktiv</button>
         </div>
 
         <div class="perm-box" style="flex-direction:column;align-items:flex-start;gap:4px">
@@ -5617,14 +5686,16 @@
          FRIENDS & FAMILY COOKIES + PRIVATE PIN ADMIN ANALYTICS
          ===================================================================== */
       var METRIC_KEYS = {
-        opens: "wetterblick_graz_opens_v1",
-        users: "wetterblick_graz_friends_v1",
-        installs: "wetterblick_graz_installs_v1",
-        radar: "wetterblick_graz_radar_v1",
-        alerts: "wetterblick_graz_alerts_v1"
+        opens: "wetterblick_graz_opens_v2",
+        users: "wetterblick_graz_friends_v2",
+        installs: "wetterblick_graz_installs_v2",
+        radar: "wetterblick_graz_radar_v2",
+        alerts: "wetterblick_graz_alerts_v2"
       };
       var ADMIN_PIN_STORAGE = "wetterblick_admin_pin_v1";
       var LOCAL_OPENS_STORAGE = "wetterblick_local_opens_v1";
+      var ADMIN_OWNER_STORAGE = "wetterblick_admin_owner_v1";
+      var ADMIN_OWNER_COOKIE = "wb_admin_owner";
 
       function setCookie(name, value, days) {
         var expires = "";
@@ -5646,6 +5717,54 @@
         return "";
       }
 
+      function isAdminOwnerExcluded() {
+        var stored = null;
+        try { stored = localStorage.getItem(ADMIN_OWNER_STORAGE); } catch (e) {}
+        var cookieVal = getCookie(ADMIN_OWNER_COOKIE);
+        if (stored === "0" || cookieVal === "0") return false;
+        if (stored === "1" || cookieVal === "1") return true;
+        try {
+          if (localStorage.getItem(ADMIN_PIN_STORAGE)) return true;
+        } catch (e) {}
+        return false;
+      }
+
+      function renderAdminExcludeUi() {
+        var excluded = isAdminOwnerExcluded();
+        var card = byId("adminExcludeCard");
+        var btn = byId("adminExcludeToggleBtn");
+        var desc = byId("adminExcludeDesc");
+        if (card) card.classList.toggle("inactive", !excluded);
+        if (btn) {
+          btn.classList.toggle("active", excluded);
+          btn.setAttribute("aria-checked", excluded ? "true" : "false");
+          btn.textContent = excluded ? "Aktiv" : "Aus";
+        }
+        if (desc) {
+          desc.textContent = excluded
+            ? "Aktiv \u00B7 Deine eigenen Aufrufe, Installationen & Radar-Klicks werden nicht gez\u00E4hlt."
+            : "Aus \u00B7 Dieses Ger\u00E4t z\u00E4hlt aktuell wie ein normales Freundes-Ger\u00E4t mit.";
+        }
+      }
+
+      function setAdminOwnerExcluded(excluded) {
+        var flag = excluded ? "1" : "0";
+        try { localStorage.setItem(ADMIN_OWNER_STORAGE, flag); } catch (e) {}
+        setCookie(ADMIN_OWNER_COOKIE, flag, 365);
+        renderAdminExcludeUi();
+      }
+
+      function ensureAdminExcludedOnUnlock() {
+        var stored = null;
+        try { stored = localStorage.getItem(ADMIN_OWNER_STORAGE); } catch (e) {}
+        var cookieVal = getCookie(ADMIN_OWNER_COOKIE);
+        if (stored === null && !cookieVal) {
+          setAdminOwnerExcluded(true);
+        } else {
+          renderAdminExcludeUi();
+        }
+      }
+
       function getAdminPin() {
         try { return localStorage.getItem(ADMIN_PIN_STORAGE) || "2026"; } catch (e) { return "2026"; }
       }
@@ -5659,6 +5778,7 @@
       }
 
       function trackGlobalMetric(metricName) {
+        if (isAdminOwnerExcluded()) return;
         if (getCookie("wb_cookie_consent") !== "accepted") return;
         var key = METRIC_KEYS[metricName];
         if (!key) return;
@@ -5678,19 +5798,24 @@
         bumpLocalOpens();
         var consent = getCookie("wb_cookie_consent");
         if (!consent) {
-          byId("cookieBanner").classList.add("visible");
+          if (!isAdminOwnerExcluded()) {
+            byId("cookieBanner").classList.add("visible");
+          }
           return;
         }
-        if (consent === "accepted") {
+        if (consent === "accepted" && !isAdminOwnerExcluded()) {
           var fid = getCookie("wb_friend_id");
           if (!fid) {
             fid = "wb-" + Math.random().toString(36).slice(2, 10);
             setCookie("wb_friend_id", fid, 365);
+          }
+          if (!getCookie("wb_friend_v2_counted")) {
+            setCookie("wb_friend_v2_counted", "1", 365);
             trackGlobalMetric("users");
           }
           trackGlobalMetric("opens");
-          if (isStandaloneMode && !getCookie("wb_pwa_counted")) {
-            setCookie("wb_pwa_counted", "1", 365);
+          if (isStandaloneMode && !getCookie("wb_pwa_v2_counted")) {
+            setCookie("wb_pwa_v2_counted", "1", 365);
             trackGlobalMetric("installs");
           }
         }
@@ -5699,10 +5824,14 @@
       byId("cookieAcceptBtn").addEventListener("click", function () {
         setCookie("wb_cookie_consent", "accepted", 365);
         byId("cookieBanner").classList.remove("visible");
+        if (isAdminOwnerExcluded()) return;
         var fid = getCookie("wb_friend_id");
         if (!fid) {
           fid = "wb-" + Math.random().toString(36).slice(2, 10);
           setCookie("wb_friend_id", fid, 365);
+        }
+        if (!getCookie("wb_friend_v2_counted")) {
+          setCookie("wb_friend_v2_counted", "1", 365);
           trackGlobalMetric("users");
         }
         trackGlobalMetric("opens");
@@ -5719,6 +5848,7 @@
       });
 
       function loadAdminDashboardNumbers() {
+        renderAdminExcludeUi();
         byId("statGlobalOpens").textContent = "...";
         byId("statGlobalUsers").textContent = "...";
         byId("statGlobalInstalls").textContent = "...";
@@ -5731,7 +5861,8 @@
 
         var consent = getCookie("wb_cookie_consent") || "noch nicht gew\u00E4hlt";
         var fid = getCookie("wb_friend_id") || "deaktiviert";
-        byId("adminCookieStatus").textContent = "Status: " + consent + " \u00B7 Cookie-ID: " + fid;
+        var adminTag = isAdminOwnerExcluded() ? "Admin-Ger\u00E4t (wird ignoriert)" : ("Status: " + consent + " \u00B7 Cookie-ID: " + fid);
+        byId("adminCookieStatus").textContent = adminTag;
         byId("adminDataSource").textContent = "Wetterquelle: " + (state.geosphere && state.geosphere.active ? "GeoSphere Austria (1\u00D71 km)" : "Open-Meteo HD");
 
         Promise.all([
@@ -5767,6 +5898,7 @@
 
       function tryUnlockAdmin() {
         if (byId("adminPinInput").value.trim() === getAdminPin()) {
+          ensureAdminExcludedOnUnlock();
           byId("adminPinError").style.display = "none";
           byId("adminLockView").style.display = "none";
           byId("adminDashboardView").style.display = "flex";
@@ -5779,6 +5911,12 @@
       byId("adminUnlockBtn").addEventListener("click", tryUnlockAdmin);
       byId("adminPinInput").addEventListener("keydown", function (e) {
         if (e.key === "Enter") tryUnlockAdmin();
+      });
+
+      byId("adminExcludeToggleBtn").addEventListener("click", function () {
+        var next = !isAdminOwnerExcluded();
+        setAdminOwnerExcluded(next);
+        loadAdminDashboardNumbers();
       });
 
       byId("adminRefreshStatsBtn").addEventListener("click", loadAdminDashboardNumbers);

@@ -41,6 +41,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -251,6 +253,9 @@ fun AdminAnalyticsSheet(
     consent: AnalyticsConsent,
     friendDeviceId: String,
     isGeoSphereActive: Boolean,
+    isAdminOwner: Boolean,
+    onAdminUnlocked: () -> Unit,
+    onToggleAdminOwnerExcluded: (Boolean) -> Unit,
     onRefreshStats: () -> Unit,
     onChangePin: (String) -> Unit,
     onDismiss: () -> Unit
@@ -418,7 +423,7 @@ fun AdminAnalyticsSheet(
                                 if (pinInput.trim() == expectedPin) {
                                     isUnlocked = true
                                     pinError = false
-                                    onRefreshStats()
+                                    onAdminUnlocked()
                                 } else {
                                     pinError = true
                                 }
@@ -516,6 +521,54 @@ fun AdminAnalyticsSheet(
                     }
                 }
 
+                // Exclude Own Admin Device Toggle Card
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    color = if (isAdminOwner) AuroraMint.copy(alpha = 0.14f) else Color(0x16FFFFFF),
+                    border = BorderStroke(
+                        1.dp,
+                        if (isAdminOwner) AuroraMint.copy(alpha = 0.45f) else GlassBorder
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.admin_exclude_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = FrostWhite
+                            )
+                            Text(
+                                text = stringResource(
+                                    if (isAdminOwner) R.string.admin_exclude_active else R.string.admin_exclude_inactive
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MistSilver
+                            )
+                        }
+                        Switch(
+                            checked = isAdminOwner,
+                            onCheckedChange = onToggleAdminOwnerExcluded,
+                            modifier = Modifier.testTag("admin_exclude_switch"),
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = SkyObsidian,
+                                checkedTrackColor = AuroraMint,
+                                uncheckedThumbColor = FrostWhite,
+                                uncheckedTrackColor = Color(0x33FFFFFF)
+                            )
+                        )
+                    }
+                }
+
                 // Status & Sync Info Card
                 GlassWeatherCard(modifier = Modifier.fillMaxWidth()) {
                     Column(
@@ -541,18 +594,22 @@ fun AdminAnalyticsSheet(
                             )
                         }
                         Text(
-                            text = "Zählung: Kombiniert Web-App (GitHub) + Android-App",
+                            text = "Zählung: Kombiniert Web-App (GitHub) + Android-App (ohne Admin-Gerät)",
                             style = MaterialTheme.typography.bodySmall,
                             color = MistSilver
                         )
                         Text(
-                            text = "Einwilligung dieses Geräts: ${
-                                when (consent) {
-                                    AnalyticsConsent.ACCEPTED -> "Aktiv (ID: ${friendDeviceId.ifBlank { "neu" }})"
-                                    AnalyticsConsent.ESSENTIAL -> "Nur notwendig (kein Zähler)"
-                                    AnalyticsConsent.UNSET -> "Noch nicht gewählt"
-                                }
-                            }",
+                            text = if (isAdminOwner) {
+                                "Geräte-Status: Admin-Gerät (wird ignoriert)"
+                            } else {
+                                "Einwilligung dieses Geräts: ${
+                                    when (consent) {
+                                        AnalyticsConsent.ACCEPTED -> "Aktiv (ID: ${friendDeviceId.ifBlank { "neu" }})"
+                                        AnalyticsConsent.ESSENTIAL -> "Nur notwendig (kein Zähler)"
+                                        AnalyticsConsent.UNSET -> "Noch nicht gewählt"
+                                    }
+                                }"
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = MistSilver
                         )

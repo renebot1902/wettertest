@@ -115,6 +115,7 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
     val adminPin by viewModel.adminPin.collectAsStateWithLifecycle()
     val isAdminSheetVisible by viewModel.isAdminSheetVisible.collectAsStateWithLifecycle()
     val adminStats by viewModel.adminStats.collectAsStateWithLifecycle()
+    val isAdminOwner by viewModel.isAdminOwner.collectAsStateWithLifecycle()
 
     val locationPermissions = arrayOf(
         Manifest.permission.ACCESS_FINE_LOCATION,
@@ -273,6 +274,9 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
                         consent = analyticsConsent,
                         friendDeviceId = friendDeviceId,
                         isGeoSphereActive = successSnapshot?.isGeoSphereActive == true,
+                        isAdminOwner = isAdminOwner,
+                        onAdminUnlocked = viewModel::onAdminUnlocked,
+                        onToggleAdminOwnerExcluded = viewModel::setAdminOwnerExcluded,
                         onRefreshStats = viewModel::refreshAdminStats,
                         onChangePin = viewModel::changeAdminPin,
                         onDismiss = viewModel::closeAdminSheet

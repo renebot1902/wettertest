@@ -34,11 +34,11 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 object TelemetryKeys {
-    const val OPENS = "wetterblick_graz_opens_v1"
-    const val FRIENDS = "wetterblick_graz_friends_v1"
-    const val INSTALLS = "wetterblick_graz_installs_v1"
-    const val RADAR = "wetterblick_graz_radar_v1"
-    const val ALERTS = "wetterblick_graz_alerts_v1"
+    const val OPENS = "wetterblick_graz_opens_v2"
+    const val FRIENDS = "wetterblick_graz_friends_v2"
+    const val INSTALLS = "wetterblick_graz_installs_v2"
+    const val RADAR = "wetterblick_graz_radar_v2"
+    const val ALERTS = "wetterblick_graz_alerts_v2"
 }
 
 class WeatherRepository(

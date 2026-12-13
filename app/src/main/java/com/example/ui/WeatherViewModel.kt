@@ -111,6 +111,9 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     private val _adminStats = MutableStateFlow(FriendsAdminStats())
     val adminStats: StateFlow<FriendsAdminStats> = _adminStats.asStateFlow()
 
+    private val _isAdminOwner = MutableStateFlow(false)
+    val isAdminOwner: StateFlow<Boolean> = _isAdminOwner.asStateFlow()
+
     private var searchJob: Job? = null
     private var loadJob: Job? = null
     private var radarJob: Job? = null
@@ -125,7 +128,8 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                 _friendDeviceId.value = settings.friendDeviceId
                 _localOpenCount.value = settings.localOpenCount
                 _adminPin.value = settings.adminPin
-                if (settings.analyticsConsent == AnalyticsConsent.UNSET) {
+                _isAdminOwner.value = settings.isAdminOwner
+                if (settings.analyticsConsent == AnalyticsConsent.UNSET && !settings.isAdminOwner) {
                     _showConsentCard.value = true
                 }
                 val currentSnap = (_uiState.value as? WeatherUiState.Success)?.snapshot
@@ -135,12 +139,15 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
             }
         }
 
-        // Count local app open and send anonymous global telemetry if user consented
+        // Count local app open and send anonymous global telemetry if user consented and is not the admin owner
         viewModelScope.launch {
             repository.preferences.incrementLocalOpenCount()
             val settings = repository.preferences.getSettings()
-            if (settings.analyticsConsent == AnalyticsConsent.ACCEPTED && !sessionTelemetrySent) {
+            if (settings.analyticsConsent == AnalyticsConsent.ACCEPTED && !settings.isAdminOwner && !sessionTelemetrySent) {
                 sessionTelemetrySent = true
+                if (repository.preferences.markFriendV2Counted()) {
+                    repository.recordTelemetryHit(TelemetryKeys.FRIENDS)
+                }
                 repository.recordTelemetryHit(TelemetryKeys.OPENS)
                 if (repository.preferences.markInstallCounted()) {
                     repository.recordTelemetryHit(TelemetryKeys.INSTALLS)
@@ -244,7 +251,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
 
     fun selectRadarLayer(layer: RadarLayer) {
         _activeRadarLayer.value = layer
-        if (_analyticsConsent.value == AnalyticsConsent.ACCEPTED) {
+        if (_analyticsConsent.value == AnalyticsConsent.ACCEPTED && !_isAdminOwner.value) {
             viewModelScope.launch {
                 repository.recordTelemetryHit(TelemetryKeys.RADAR)
             }
@@ -254,8 +261,10 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     fun acceptFriendsAnalytics() {
         _showConsentCard.value = false
         viewModelScope.launch {
-            val isNewFriend = repository.preferences.setAnalyticsConsent(AnalyticsConsent.ACCEPTED)
-            if (isNewFriend) {
+            repository.preferences.setAnalyticsConsent(AnalyticsConsent.ACCEPTED)
+            val settings = repository.preferences.getSettings()
+            if (settings.isAdminOwner) return@launch
+            if (repository.preferences.markFriendV2Counted()) {
                 repository.recordTelemetryHit(TelemetryKeys.FRIENDS)
             }
             if (!sessionTelemetrySent) {
@@ -287,6 +296,19 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
         _isAdminSheetVisible.value = false
     }
 
+    fun onAdminUnlocked() {
+        viewModelScope.launch {
+            repository.preferences.markAdminOwnerDefaultOn()
+            refreshAdminStats()
+        }
+    }
+
+    fun setAdminOwnerExcluded(excluded: Boolean) {
+        viewModelScope.launch {
+            repository.preferences.setAdminOwnerExcluded(excluded)
+        }
+    }
+
     fun refreshAdminStats() {
         viewModelScope.launch {
             _adminStats.update { it.copy(isLoading = true) }
@@ -314,7 +336,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                     body = hazard.message,
                     sound = settings.sound
                 )
-                if (_analyticsConsent.value == AnalyticsConsent.ACCEPTED) {
+                if (_analyticsConsent.value == AnalyticsConsent.ACCEPTED && !_isAdminOwner.value) {
                     repository.recordTelemetryHit(TelemetryKeys.ALERTS)
                 }
             }

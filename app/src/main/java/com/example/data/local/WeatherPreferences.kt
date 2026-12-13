@@ -31,7 +31,8 @@ data class UserWeatherSettings(
     val friendDeviceId: String = "",
     val localOpenCount: Int = 0,
     val installCounted: Boolean = false,
-    val adminPin: String = "2026"
+    val adminPin: String = "2026",
+    val isAdminOwner: Boolean = false
 )
 
 class WeatherPreferences(private val context: Context) {
@@ -62,8 +63,11 @@ class WeatherPreferences(private val context: Context) {
         val ANALYTICS_CONSENT = stringPreferencesKey("analytics_consent")
         val FRIEND_DEVICE_ID = stringPreferencesKey("friend_device_id")
         val LOCAL_OPEN_COUNT = intPreferencesKey("local_open_count")
-        val INSTALL_COUNTED = booleanPreferencesKey("install_counted")
+        val INSTALL_COUNTED = booleanPreferencesKey("install_counted_v2")
+        val FRIEND_V2_COUNTED = booleanPreferencesKey("friend_counted_v2")
         val ADMIN_PIN = stringPreferencesKey("admin_pin")
+        val IS_ADMIN_OWNER = booleanPreferencesKey("is_admin_owner")
+        val ADMIN_OWNER_SET = booleanPreferencesKey("admin_owner_explicitly_set")
     }
 
     val settingsFlow: Flow<UserWeatherSettings> = context.weatherDataStore.data.map { prefs ->
@@ -98,6 +102,14 @@ class WeatherPreferences(private val context: Context) {
             lastNotifiedKey = prefs[Keys.ALERT_LAST_KEY].orEmpty()
         )
 
+        val customPin = prefs[Keys.ADMIN_PIN]?.takeIf { it.length >= 4 }
+        val isAdminOwner = when {
+            prefs[Keys.ADMIN_OWNER_SET] == true -> prefs[Keys.IS_ADMIN_OWNER] ?: false
+            prefs[Keys.IS_ADMIN_OWNER] == true -> true
+            customPin != null -> true
+            else -> false
+        }
+
         UserWeatherSettings(
             useFahrenheit = prefs[Keys.USE_FAHRENHEIT] ?: false,
             manualLocation = manual,
@@ -107,7 +119,8 @@ class WeatherPreferences(private val context: Context) {
             friendDeviceId = prefs[Keys.FRIEND_DEVICE_ID].orEmpty(),
             localOpenCount = prefs[Keys.LOCAL_OPEN_COUNT] ?: 0,
             installCounted = prefs[Keys.INSTALL_COUNTED] ?: false,
-            adminPin = prefs[Keys.ADMIN_PIN]?.takeIf { it.length >= 4 } ?: "2026"
+            adminPin = customPin ?: "2026",
+            isAdminOwner = isAdminOwner
         )
     }
 
@@ -166,6 +179,33 @@ class WeatherPreferences(private val context: Context) {
             }
         }
         return newlyCounted
+    }
+
+    suspend fun markFriendV2Counted(): Boolean {
+        var newlyCounted = false
+        context.weatherDataStore.edit { prefs ->
+            if (prefs[Keys.FRIEND_V2_COUNTED] != true) {
+                prefs[Keys.FRIEND_V2_COUNTED] = true
+                newlyCounted = true
+            }
+        }
+        return newlyCounted
+    }
+
+    suspend fun markAdminOwnerDefaultOn() {
+        context.weatherDataStore.edit { prefs ->
+            if (prefs[Keys.ADMIN_OWNER_SET] != true) {
+                prefs[Keys.IS_ADMIN_OWNER] = true
+                prefs[Keys.ADMIN_OWNER_SET] = true
+            }
+        }
+    }
+
+    suspend fun setAdminOwnerExcluded(excluded: Boolean) {
+        context.weatherDataStore.edit { prefs ->
+            prefs[Keys.IS_ADMIN_OWNER] = excluded
+            prefs[Keys.ADMIN_OWNER_SET] = true
+        }
     }
 
     suspend fun setAdminPin(newPin: String) {
