@@ -321,54 +321,33 @@ class WeatherRepository(
             }
 
             val gridDeferred = async {
-                if (!isInsideAustria(lat, lon)) {
-                    emptyList()
-                } else {
-                    runCatching {
-                        val south = (lat - 0.28).coerceIn(46.3, 49.0)
-                        val north = (lat + 0.28).coerceIn(46.4, 49.1)
-                        val west = (lon - 0.40).coerceIn(9.4, 17.2)
-                        val east = (lon + 0.40).coerceIn(9.5, 17.3)
-                        val bbox = String.format(Locale.US, "%.4f,%.4f,%.4f,%.4f", south, west, north, east)
-                        val utcFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:00", Locale.US).apply {
-                            timeZone = TimeZone.getTimeZone("UTC")
-                        }
-                        val nowMs = System.currentTimeMillis()
-                        val startIso = utcFormat.format(Date(nowMs))
-                        val endIso = utcFormat.format(Date(nowMs + 3_600_000L))
-                        val res = geoSphereGridApi.getGrid(
-                            bbox = bbox,
-                            start = startIso,
-                            end = endIso
+                runCatching {
+                    val offsets = listOf(
+                        0.0 to 0.0,
+                        0.055 to 0.0, -0.055 to 0.0, 0.0 to 0.085, 0.0 to -0.085,
+                        0.145 to 0.145, 0.145 to -0.145, -0.145 to 0.145, -0.145 to -0.145,
+                        0.26 to 0.0, -0.26 to 0.0, 0.0 to 0.36, 0.0 to -0.36
+                    )
+                    val lats = offsets.map { String.format(Locale.US, "%.4f", lat + it.first) }
+                    val lons = offsets.map { String.format(Locale.US, "%.4f", lon + it.second) }
+                    val batch = forecastApi.getSpatialGridBatch(
+                        latitudes = lats.joinToString(","),
+                        longitudes = lons.joinToString(",")
+                    )
+                    batch.mapIndexedNotNull { idx, item ->
+                        val cur = item.current ?: return@mapIndexedNotNull null
+                        val ptLat = lats.getOrNull(idx)?.toDoubleOrNull() ?: item.latitude
+                        val ptLon = lons.getOrNull(idx)?.toDoubleOrNull() ?: item.longitude
+                        GeoGridPoint(
+                            lat = ptLat,
+                            lon = ptLon,
+                            tempC = cur.temperature2m,
+                            windSpeedKmh = cur.windSpeed10m,
+                            windDirectionDeg = cur.windDirection10m,
+                            precipMm = cur.precipitation
                         )
-                        val feat = res.features?.firstOrNull() ?: return@runCatching emptyList()
-                        val coords = feat.geometry?.coordinates.orEmpty()
-                        val params = feat.properties?.parameters ?: return@runCatching emptyList()
-                        val tData = params.t2m?.data.orEmpty()
-                        val uData = params.u10m?.data.orEmpty()
-                        val vData = params.v10m?.data.orEmpty()
-                        val step = (coords.size / 65).coerceAtLeast(1)
-                        buildList {
-                            var i = 0
-                            while (i < coords.size) {
-                                val c = coords[i]
-                                val tv = tData.getOrNull(i)
-                                if (c.size >= 2 && tv != null) {
-                                    add(
-                                        GeoGridPoint(
-                                            lat = c[1],
-                                            lon = c[0],
-                                            tempC = tv,
-                                            uWind = uData.getOrNull(i) ?: 0.0,
-                                            vWind = vData.getOrNull(i) ?: 0.0
-                                        )
-                                    )
-                                }
-                                i += step
-                            }
-                        }
-                    }.getOrDefault(emptyList())
-                }
+                    }
+                }.getOrDefault(emptyList())
             }
 
             val (host, frames) = rainDeferred.await()

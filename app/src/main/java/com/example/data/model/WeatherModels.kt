@@ -118,8 +118,9 @@ data class GeoGridPoint(
     val lat: Double,
     val lon: Double,
     val tempC: Double,
-    val uWind: Double,
-    val vWind: Double
+    val windSpeedKmh: Double,
+    val windDirectionDeg: Int,
+    val precipMm: Double = 0.0
 )
 
 data class RadarDataBundle(

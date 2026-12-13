@@ -2,6 +2,7 @@ package com.example.ui.components
 
 import android.graphics.BitmapFactory
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -13,6 +14,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.DeviceThermostat
+import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Radar
@@ -46,6 +49,7 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -58,10 +62,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -75,13 +83,11 @@ import com.example.data.model.RadarDataBundle
 import com.example.data.model.RadarLayer
 import com.example.data.model.WeatherSnapshot
 import com.example.data.remote.OpenMeteoNetwork
-import com.example.ui.theme.AuroraMint
 import com.example.ui.theme.FrostWhite
 import com.example.ui.theme.GlassBorder
 import com.example.ui.theme.LocalAtmosphereColors
 import com.example.ui.theme.MistSilver
 import com.example.ui.theme.SkyObsidian
-import com.example.ui.theme.SunGold
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -91,10 +97,10 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.PI
-import kotlin.math.atan2
+import kotlin.math.atan
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.floor
-import kotlin.math.hypot
 import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -106,26 +112,33 @@ private object RadarTileCache {
 
     fun get(url: String): ImageBitmap? = cache[url]
 
-    suspend fun load(url: String): ImageBitmap? {
-        cache[url]?.let { return it }
+    suspend fun load(primaryUrl: String, fallbackUrl: String? = null): ImageBitmap? {
+        cache[primaryUrl]?.let { return it }
         return withContext(Dispatchers.IO) {
-            runCatching {
-                val request = Request.Builder().url(url).build()
-                OpenMeteoNetwork.sharedHttpClient.newCall(request).execute().use { response ->
-                    if (!response.isSuccessful) return@runCatching null
-                    val bytes = response.body?.bytes() ?: return@runCatching null
-                    val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@runCatching null
-                    val imageBitmap = bmp.asImageBitmap()
-                    if (cache.size > 140) {
-                        cache.clear()
-                    }
-                    cache[url] = imageBitmap
-                    imageBitmap
+            fetchOne(primaryUrl)?.also {
+                if (cache.size > 160) cache.clear()
+                cache[primaryUrl] = it
+            } ?: fallbackUrl?.let { fb ->
+                fetchOne(fb)?.also {
+                    if (cache.size > 160) cache.clear()
+                    cache[primaryUrl] = it
                 }
-            }.getOrNull()
+            }
         }
     }
+
+    private fun fetchOne(url: String): ImageBitmap? = runCatching {
+        val request = Request.Builder().url(url).build()
+        OpenMeteoNetwork.sharedHttpClient.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) return@runCatching null
+            val bytes = response.body?.bytes() ?: return@runCatching null
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+        }
+    }.getOrNull()
 }
+
+private fun isInsideAustriaCoords(lat: Double, lon: Double): Boolean =
+    lat in 46.3..49.1 && lon in 9.4..17.3
 
 private fun lonToTileX(lon: Double, zoom: Int): Double =
     (lon + 180.0) / 360.0 * 2.0.pow(zoom)
@@ -135,20 +148,28 @@ private fun latToTileY(lat: Double, zoom: Int): Double {
     return (1.0 - ln(tan(rad) + 1.0 / cos(rad)) / PI) / 2.0 * 2.0.pow(zoom)
 }
 
-private fun tempToHeatmapColor(tempC: Double): Color = when {
-    tempC <= -4.0 -> Color(0xFF38BDF8)
-    tempC <= 4.0 -> Color(0xFF2DD4BF)
-    tempC <= 12.0 -> Color(0xFF4ADE80)
-    tempC <= 20.0 -> Color(0xFFFACC15)
-    tempC <= 27.0 -> Color(0xFFFB923C)
-    else -> Color(0xFFF87171)
+private fun tileToLatLon(tileX: Double, tileY: Double, zoom: Int): Pair<Double, Double> {
+    val n = 2.0.pow(zoom)
+    val lon = ((tileX / n) * 360.0 - 180.0 + 540.0) % 360.0 - 180.0
+    val nRad = PI - (2.0 * PI * tileY) / n
+    val lat = (180.0 / PI * atan(0.5 * (exp(nRad) - exp(-nRad)))).coerceIn(-82.0, 82.0)
+    return lat to lon
+}
+
+private fun tempToBadgeColor(tempC: Double): Color = when {
+    tempC <= -4.0 -> Color(0xFF2563EB)
+    tempC <= 2.0 -> Color(0xFF0284C7)
+    tempC <= 9.0 -> Color(0xFF059669)
+    tempC <= 16.0 -> Color(0xFF65A30D)
+    tempC <= 23.0 -> Color(0xFFD97706)
+    else -> Color(0xFFDC2626)
 }
 
 private fun windSpeedToColor(speedKmh: Double): Color = when {
-    speedKmh < 15.0 -> Color(0xFF38BDF8)
-    speedKmh < 35.0 -> Color(0xFF2DD4BF)
-    speedKmh < 55.0 -> Color(0xFFFACC15)
-    else -> Color(0xFFF87171)
+    speedKmh < 12.0 -> Color(0xFF0284C7)
+    speedKmh < 28.0 -> Color(0xFF0D9488)
+    speedKmh < 48.0 -> Color(0xFFD97706)
+    else -> Color(0xFFDC2626)
 }
 
 @Composable
@@ -161,19 +182,21 @@ fun LiveRadarCard(
     modifier: Modifier = Modifier
 ) {
     val atmosphere = LocalAtmosphereColors.current
-    var zoom by remember { mutableIntStateOf(10) }
+    val homeLat = snapshot.location.latitude
+    val homeLon = snapshot.location.longitude
+
+    var zoom by remember { mutableIntStateOf(11) }
+    var viewLat by remember(homeLat, homeLon) { mutableDoubleStateOf(homeLat) }
+    var viewLon by remember(homeLat, homeLon) { mutableDoubleStateOf(homeLon) }
     var isPlaying by remember { mutableStateOf(true) }
     var frameIndex by remember(radarData.frames) {
         mutableIntStateOf((radarData.frames.size - 1).coerceAtLeast(0))
     }
 
     val loadedTiles = remember { mutableStateMapOf<String, ImageBitmap>() }
-
-    val centerLat = snapshot.location.latitude
-    val centerLon = snapshot.location.longitude
-    val centerTileX = remember(centerLat, centerLon, zoom) { lonToTileX(centerLon, zoom) }
-    val centerTileY = remember(centerLat, centerLon, zoom) { latToTileY(centerLat, zoom) }
-
+    val centerTileX = remember(viewLat, viewLon, zoom) { lonToTileX(viewLon, zoom) }
+    val centerTileY = remember(viewLat, viewLon, zoom) { latToTileY(viewLat, zoom) }
+    val useAustriaMap = remember(viewLat, viewLon) { isInsideAustriaCoords(viewLat, viewLon) }
     val activeFrame = radarData.frames.getOrNull(frameIndex)
 
     // Animate RainViewer frames while playing on the RAIN layer
@@ -186,8 +209,8 @@ fun LiveRadarCard(
         }
     }
 
-    // Load keyless Esri World Dark Gray Base + Reference label tiles around the center ({z}/{y}/{x})
-    LaunchedEffect(centerTileX.toInt(), centerTileY.toInt(), zoom) {
+    // Load razor-sharp basemap.at street tiles in Austria (with OpenStreetMap fallback / global)
+    LaunchedEffect(centerTileX.toInt(), centerTileY.toInt(), zoom, useAustriaMap) {
         val cx = floor(centerTileX).toInt()
         val cy = floor(centerTileY).toInt()
         val maxTile = (1 shl zoom) - 1
@@ -195,27 +218,29 @@ fun LiveRadarCard(
             for (dx in -1..1) {
                 val tx = ((cx + dx) % (maxTile + 1) + (maxTile + 1)) % (maxTile + 1)
                 val ty = (cy + dy).coerceIn(0, maxTile)
-                val baseUrl = "https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/$zoom/$ty/$tx"
-                val refUrl = "https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/$zoom/$ty/$tx"
-                for (url in listOf(baseUrl, refUrl)) {
-                    if (!loadedTiles.containsKey(url)) {
-                        val cached = RadarTileCache.get(url)
-                        if (cached != null) {
-                            loadedTiles[url] = cached
-                        } else {
-                            val bmp = RadarTileCache.load(url)
-                            if (bmp != null) loadedTiles[url] = bmp
-                        }
+                val osmUrl = "https://tile.openstreetmap.org/$zoom/$tx/$ty.png"
+                val primaryUrl = if (useAustriaMap) {
+                    "https://mapsneu.wien.gv.at/basemap/geolandbasemap/normal/google3857/$zoom/$ty/$tx.png"
+                } else {
+                    osmUrl
+                }
+                if (!loadedTiles.containsKey(primaryUrl)) {
+                    val cached = RadarTileCache.get(primaryUrl)
+                    if (cached != null) {
+                        loadedTiles[primaryUrl] = cached
+                    } else {
+                        val bmp = RadarTileCache.load(primaryUrl, if (useAustriaMap) osmUrl else null)
+                        if (bmp != null) loadedTiles[primaryUrl] = bmp
                     }
                 }
             }
         }
     }
 
-    // Load RainViewer radar tiles capped at max zoom 7 (free tier limit) and overscaled onto zoomed maps
+    // Load RainViewer radar tiles capped at max zoom 7 (free tier limit) and overscaled smoothly
     val rvZoom = zoom.coerceAtMost(7)
-    val rvCenterTileX = remember(centerLat, centerLon, rvZoom) { lonToTileX(centerLon, rvZoom) }
-    val rvCenterTileY = remember(centerLat, centerLon, rvZoom) { latToTileY(centerLat, rvZoom) }
+    val rvCenterTileX = remember(viewLat, viewLon, rvZoom) { lonToTileX(viewLon, rvZoom) }
+    val rvCenterTileY = remember(viewLat, viewLon, rvZoom) { latToTileY(viewLat, rvZoom) }
 
     LaunchedEffect(activeLayer, activeFrame?.path, rvCenterTileX.toInt(), rvCenterTileY.toInt(), rvZoom) {
         if (activeLayer != RadarLayer.RAIN || activeFrame == null) return@LaunchedEffect
@@ -253,7 +278,7 @@ fun LiveRadarCard(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 3600, easing = LinearEasing),
+            animation = tween(durationMillis = 4200, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "wind_flow"
@@ -268,22 +293,24 @@ fun LiveRadarCard(
         label = "pin_pulse"
     )
 
-    val timeLabel = remember(activeLayer, activeFrame, radarData.isGeoSphereGrid) {
+    val statusPillText = remember(activeLayer, activeFrame, snapshot.precipitationMm, snapshot.windSpeedKmh, snapshot.currentTempC, zoom, useFahrenheit) {
         when (activeLayer) {
             RadarLayer.RAIN -> {
                 if (activeFrame != null) {
-                    val fmt = SimpleDateFormat("HH:mm", Locale.GERMAN)
-                    val hm = fmt.format(Date(activeFrame.epochSeconds * 1000L))
-                    if (activeFrame.isNowcast) "Vorschau · $hm" else "Radar · $hm"
+                    val hm = SimpleDateFormat("HH:mm", Locale.GERMAN).format(Date(activeFrame.epochSeconds * 1000L))
+                    if (snapshot.precipitationMm < 0.05) {
+                        if (zoom >= 10) "Radar $hm · Trocken (Tippe Region)" else "Radar $hm · Trocken"
+                    } else {
+                        "Radar $hm · Niederschlag aktiv"
+                    }
                 } else {
                     "RainViewer wird geladen…"
                 }
             }
-            RadarLayer.WIND -> {
-                if (radarData.isGeoSphereGrid) "GeoSphere NWP · 2,5 km" else "Live Wind · ${snapshot.windSpeedKmh} km/h"
-            }
+            RadarLayer.WIND -> "Wind · ${snapshot.windSpeedKmh} km/h"
             RadarLayer.TEMP -> {
-                if (radarData.isGeoSphereGrid) "GeoSphere Thermal · 2,5 km" else "Lokal · ${snapshot.currentTempC.roundToInt()}°C"
+                val tVal = if (useFahrenheit) (snapshot.currentTempC * 9.0 / 5.0 + 32.0).roundToInt() else snapshot.currentTempC.roundToInt()
+                "Temperatur · ${tVal}° (${radarData.geoGridPoints.size.coerceAtLeast(1)} Live-Punkte)"
             }
         }
     }
@@ -331,20 +358,6 @@ fun LiveRadarCard(
                         )
                     }
                 }
-
-                // Live time badge
-                Surface(
-                    shape = RoundedCornerShape(999.dp),
-                    color = Color(0x3008111F),
-                    border = BorderStroke(1.dp, GlassBorder)
-                ) {
-                    Text(
-                        text = timeLabel,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFFBAE6FD),
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                    )
-                }
             }
 
             // 3 Layer Switcher Pills
@@ -374,7 +387,7 @@ fun LiveRadarCard(
                         )
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -382,9 +395,9 @@ fun LiveRadarCard(
                                 imageVector = icon,
                                 contentDescription = null,
                                 tint = if (selected) SkyObsidian else FrostWhite,
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(15.dp)
                             )
-                            Spacer(modifier = Modifier.width(5.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = layer.label,
                                 style = MaterialTheme.typography.labelMedium.copy(
@@ -399,21 +412,46 @@ fun LiveRadarCard(
                 }
             }
 
-            // Interactive Radar Map Canvas
+            // Interactive Razor-Sharp Street Radar Map Canvas with Drag-to-Pan
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(265.dp)
+                    .height(310.dp)
                     .clip(RoundedCornerShape(18.dp))
-                    .background(Color(0xFF0A1220))
+                    .background(Color(0xFFE5ECF2))
+                    .pointerInput(zoom) {
+                        detectDragGestures { change, dragAmount ->
+                            change.consume()
+                            val curX = lonToTileX(viewLon, zoom) - (dragAmount.x / 256.0)
+                            val curY = latToTileY(viewLat, zoom) - (dragAmount.y / 256.0)
+                            val (nLat, nLon) = tileToLatLon(curX, curY, zoom)
+                            viewLat = nLat
+                            viewLon = nLon
+                        }
+                    }
             ) {
-                val textPaint = remember {
+                val badgeBgPaint = remember { Paint(Paint.ANTI_ALIAS_FLAG) }
+                val badgeBorderPaint = remember {
+                    Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        style = Paint.Style.STROKE
+                        strokeWidth = 3f
+                        color = android.graphics.Color.WHITE
+                    }
+                }
+                val badgeTextPaint = remember {
                     Paint(Paint.ANTI_ALIAS_FLAG).apply {
                         color = android.graphics.Color.WHITE
-                        textSize = 26f
+                        textSize = 27f
                         textAlign = Paint.Align.CENTER
                         typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                        setShadowLayer(4f, 0f, 1.5f, android.graphics.Color.BLACK)
+                    }
+                }
+                val windSpeedPaint = remember {
+                    Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        color = android.graphics.Color.WHITE
+                        textSize = 22f
+                        textAlign = Paint.Align.CENTER
+                        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
                     }
                 }
 
@@ -425,15 +463,20 @@ fun LiveRadarCard(
                     val cy = floor(centerTileY).toInt()
                     val maxTile = (1 shl zoom) - 1
 
-                    // 1. Keyless Esri World Dark Gray Base Street Map Tiles ({z}/{y}/{x})
+                    // 1. Razor-Sharp Street Map Tiles (basemap.at in Austria / OSM globally)
                     for (dy in -1..1) {
                         for (dx in -1..1) {
                             val tx = ((cx + dx) % (maxTile + 1) + (maxTile + 1)) % (maxTile + 1)
                             val ty = (cy + dy).coerceIn(0, maxTile)
                             val left = (halfW + ((cx + dx) - centerTileX) * tilePx).roundToInt()
                             val top = (halfH + ((cy + dy) - centerTileY) * tilePx).roundToInt()
-                            val baseUrl = "https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/$zoom/$ty/$tx"
-                            val baseBmp = loadedTiles[baseUrl]
+                            val osmUrl = "https://tile.openstreetmap.org/$zoom/$tx/$ty.png"
+                            val primaryUrl = if (useAustriaMap) {
+                                "https://mapsneu.wien.gv.at/basemap/geolandbasemap/normal/google3857/$zoom/$ty/$tx.png"
+                            } else {
+                                osmUrl
+                            }
+                            val baseBmp = loadedTiles[primaryUrl]
                             if (baseBmp != null) {
                                 drawImage(
                                     image = baseBmp,
@@ -445,6 +488,7 @@ fun LiveRadarCard(
                     }
 
                     // 2. Active Weather Layer Overlay
+                    val pts: List<GeoGridPoint> = radarData.geoGridPoints
                     when (activeLayer) {
                         RadarLayer.RAIN -> {
                             if (activeFrame != null) {
@@ -466,159 +510,202 @@ fun LiveRadarCard(
                                                 image = rainBmp,
                                                 dstOffset = IntOffset(left, top),
                                                 dstSize = IntSize(rvTileSpan.roundToInt() + 1, rvTileSpan.roundToInt() + 1),
-                                                alpha = 0.82f
+                                                alpha = 0.74f
                                             )
                                         }
                                     }
                                 }
                             }
+                            // Live mm/h badges for wet stations
+                            drawIntoCanvas { canvas ->
+                                for (pt in pts) {
+                                    if (pt.precipMm <= 0.05) continue
+                                    val px = (halfW + (lonToTileX(pt.lon, zoom) - centerTileX) * tilePx).toFloat()
+                                    val py = (halfH + (latToTileY(pt.lat, zoom) - centerTileY) * tilePx).toFloat()
+                                    if (px < 36f || px > size.width - 36f || py < 60f || py > size.height - 30f) continue
+                                    val label = String.format(Locale.GERMAN, "%.1f mm", pt.precipMm)
+                                    val wPill = (badgeTextPaint.measureText(label) + 28f).coerceAtLeast(80f)
+                                    val rect = RectF(px - wPill / 2f, py - 24f, px + wPill / 2f, py + 24f)
+                                    badgeBgPaint.color = Color(0xFF0284C7).toArgb()
+                                    canvas.nativeCanvas.drawRoundRect(rect, 99f, 99f, badgeBgPaint)
+                                    canvas.nativeCanvas.drawRoundRect(rect, 99f, 99f, badgeBorderPaint)
+                                    canvas.nativeCanvas.drawText(label, px, py + 9f, badgeTextPaint)
+                                }
+                            }
                         }
 
                         RadarLayer.WIND -> {
-                            val gridPts: List<GeoGridPoint> = radarData.geoGridPoints
-                            // Flowing background wind streamlines
+                            // Subtle flowing wind ribbons (refined, never crude bars)
                             val fallbackRad = ((snapshot.windDirectionDeg + 180) % 360) * PI / 180.0
                             val baseVx = sin(fallbackRad).toFloat()
                             val baseVy = -cos(fallbackRad).toFloat()
                             val flowColor = windSpeedToColor(snapshot.windSpeedKmh.toDouble())
-                            val streamCount = 26
-                            for (i in 0 until streamCount) {
-                                val seedX = ((i * 73) % 100) / 100f
-                                val seedY = ((i * 41 + 17) % 100) / 100f
-                                val t = (animPhase + (i * 0.13f)) % 1f
-                                val startX = ((seedX * size.width + baseVx * t * 140f) % size.width + size.width) % size.width
-                                val startY = ((seedY * size.height + baseVy * t * 140f) % size.height + size.height) % size.height
-                                val len = (22f + snapshot.windSpeedKmh * 0.8f).coerceIn(22f, 64f)
-                                val endX = startX + baseVx * len
-                                val endY = startY + baseVy * len
-                                val fade = sin(t * PI).toFloat().coerceIn(0.15f, 0.85f)
+                            val maxAlpha = if (snapshot.windSpeedKmh < 4) 0.28f else 0.56f
+                            for (i in 0 until 18) {
+                                val seedX = ((i * 73 + 11) % 100) / 100f
+                                val seedY = ((i * 41 + 23) % 100) / 100f
+                                val t = (animPhase + i * 0.17f) % 1f
+                                val startX = ((seedX * size.width + baseVx * t * 110f) % size.width + size.width) % size.width
+                                val startY = ((seedY * size.height + baseVy * t * 110f) % size.height + size.height) % size.height
+                                val len = (18f + snapshot.windSpeedKmh * 0.9f).coerceIn(18f, 68f)
+                                val fade = sin(t * PI).toFloat().coerceIn(0.1f, 1f) * maxAlpha
                                 drawLine(
-                                    color = flowColor.copy(alpha = fade * 0.65f),
+                                    color = flowColor.copy(alpha = fade),
                                     start = Offset(startX, startY),
-                                    end = Offset(endX, endY),
-                                    strokeWidth = 3f,
+                                    end = Offset(startX + baseVx * len, startY + baseVy * len),
+                                    strokeWidth = 3.5f,
                                     cap = StrokeCap.Round
                                 )
                             }
 
-                            // GeoSphere real spatial wind vectors if available
-                            if (gridPts.isNotEmpty()) {
-                                for (pt in gridPts) {
-                                    val px = (halfW + (lonToTileX(pt.lon, zoom) - centerTileX) * tilePx).toFloat()
-                                    val py = (halfH + (latToTileY(pt.lat, zoom) - centerTileY) * tilePx).toFloat()
-                                    if (px < -16f || px > size.width + 16f || py < -16f || py > size.height + 16f) continue
-                                    val speedMs = hypot(pt.uWind, pt.vWind)
-                                    val speedKmh = speedMs * 3.6
-                                    val angle = atan2(-pt.vWind, pt.uWind)
-                                    val arrowLen = (14.0 + speedKmh * 0.5).coerceIn(14.0, 38.0).toFloat()
-                                    val ex = px + cos(angle).toFloat() * arrowLen
-                                    val ey = py + sin(angle).toFloat() * arrowLen
-                                    val vecColor = windSpeedToColor(speedKmh)
-                                    drawLine(
-                                        color = vecColor.copy(alpha = 0.9f),
-                                        start = Offset(px, py),
-                                        end = Offset(ex, ey),
-                                        strokeWidth = 3.2f,
-                                        cap = StrokeCap.Round
-                                    )
-                                    drawCircle(
-                                        color = vecColor,
-                                        radius = 3.5f,
-                                        center = Offset(ex, ey)
-                                    )
+                            // Crisp meteorological Wind Station Badges with directional arrow + km/h pill
+                            val displayWindPts = if (pts.isNotEmpty()) pts else listOf(
+                                GeoGridPoint(homeLat, homeLon, snapshot.currentTempC, snapshot.windSpeedKmh.toDouble(), snapshot.windDirectionDeg, snapshot.precipitationMm)
+                            )
+                            for (pt in displayWindPts) {
+                                val px = (halfW + (lonToTileX(pt.lon, zoom) - centerTileX) * tilePx).toFloat()
+                                val py = (halfH + (latToTileY(pt.lat, zoom) - centerTileY) * tilePx).toFloat()
+                                if (px < 40f || px > size.width - 40f || py < 78f || py > size.height - 46f) continue
+                                val col = windSpeedToColor(pt.windSpeedKmh)
+                                drawCircle(color = Color(0xE80A1426), radius = 28f, center = Offset(px, py))
+                                drawCircle(color = col, radius = 28f, center = Offset(px, py), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 4.5f))
+
+                                // Sleek directional triangle arrow pointing in true wind flow direction
+                                rotate(degrees = (pt.windDirectionDeg + 180f) % 360f, pivot = Offset(px, py - 4f)) {
+                                    val arrowPath = Path().apply {
+                                        moveTo(px, py - 18f)
+                                        lineTo(px + 9f, py + 5f)
+                                        lineTo(px, py - 1f)
+                                        lineTo(px - 9f, py + 5f)
+                                        close()
+                                    }
+                                    drawPath(path = arrowPath, color = Color.White)
+                                }
+
+                                // Speed pill underneath
+                                drawIntoCanvas { canvas ->
+                                    val label = "${pt.windSpeedKmh.roundToInt()} km/h"
+                                    val lw = windSpeedPaint.measureText(label) + 20f
+                                    val rect = RectF(px - lw / 2f, py + 18f, px + lw / 2f, py + 44f)
+                                    badgeBgPaint.color = col.toArgb()
+                                    canvas.nativeCanvas.drawRoundRect(rect, 99f, 99f, badgeBgPaint)
+                                    canvas.nativeCanvas.drawText(label, px, py + 38f, windSpeedPaint)
                                 }
                             }
                         }
 
                         RadarLayer.TEMP -> {
-                            val gridPts = radarData.geoGridPoints
-                            if (gridPts.isNotEmpty()) {
-                                for (pt in gridPts) {
-                                    val px = (halfW + (lonToTileX(pt.lon, zoom) - centerTileX) * tilePx).toFloat()
-                                    val py = (halfH + (latToTileY(pt.lat, zoom) - centerTileY) * tilePx).toFloat()
-                                    if (px < -60f || px > size.width + 60f || py < -60f || py > size.height + 60f) continue
-                                    val c = tempToHeatmapColor(pt.tempC)
-                                    drawCircle(
-                                        brush = Brush.radialGradient(
-                                            colors = listOf(c.copy(alpha = 0.42f), Color.Transparent),
-                                            center = Offset(px, py),
-                                            radius = 74f
-                                        ),
-                                        radius = 74f,
-                                        center = Offset(px, py)
-                                    )
-                                }
-                                // Crisp temperature badges on a subset of grid points
-                                val stride = (gridPts.size / 12).coerceAtLeast(1)
-                                drawIntoCanvas { canvas ->
-                                    for (i in gridPts.indices step stride) {
-                                        val pt = gridPts[i]
-                                        val px = (halfW + (lonToTileX(pt.lon, zoom) - centerTileX) * tilePx).toFloat()
-                                        val py = (halfH + (latToTileY(pt.lat, zoom) - centerTileY) * tilePx).toFloat()
-                                        if (px < 24f || px > size.width - 24f || py < 24f || py > size.height - 24f) continue
-                                        val displayVal = if (useFahrenheit) {
-                                            (pt.tempC * 9.0 / 5.0 + 32.0).roundToInt()
-                                        } else {
-                                            pt.tempC.roundToInt()
-                                        }
-                                        canvas.nativeCanvas.drawText("${displayVal}°", px, py + 8f, textPaint)
-                                    }
-                                }
-                            } else {
-                                val c = tempToHeatmapColor(snapshot.currentTempC)
+                            val displayTempPts = if (pts.isNotEmpty()) pts else listOf(
+                                GeoGridPoint(homeLat, homeLon, snapshot.currentTempC, snapshot.windSpeedKmh.toDouble(), snapshot.windDirectionDeg, snapshot.precipitationMm)
+                            )
+                            // Gentle translucent thermal glow (street names remain 100% sharp underneath!)
+                            for (pt in displayTempPts) {
+                                val px = (halfW + (lonToTileX(pt.lon, zoom) - centerTileX) * tilePx).toFloat()
+                                val py = (halfH + (latToTileY(pt.lat, zoom) - centerTileY) * tilePx).toFloat()
+                                if (px < -80f || px > size.width + 80f || py < -80f || py > size.height + 80f) continue
+                                val c = tempToBadgeColor(pt.tempC)
                                 drawCircle(
                                     brush = Brush.radialGradient(
-                                        colors = listOf(c.copy(alpha = 0.46f), Color.Transparent),
-                                        center = Offset(halfW, halfH),
-                                        radius = size.minDimension * 0.65f
+                                        colors = listOf(c.copy(alpha = 0.28f), Color.Transparent),
+                                        center = Offset(px, py),
+                                        radius = 120f
                                     ),
-                                    radius = size.minDimension * 0.65f,
-                                    center = Offset(halfW, halfH)
+                                    radius = 120f,
+                                    center = Offset(px, py)
                                 )
+                            }
+                            // Glossy Apple-Weather-style temperature pills
+                            drawIntoCanvas { canvas ->
+                                for (pt in displayTempPts) {
+                                    val px = (halfW + (lonToTileX(pt.lon, zoom) - centerTileX) * tilePx).toFloat()
+                                    val py = (halfH + (latToTileY(pt.lat, zoom) - centerTileY) * tilePx).toFloat()
+                                    if (px < 36f || px > size.width - 36f || py < 78f || py > size.height - 32f) continue
+                                    val displayVal = if (useFahrenheit) {
+                                        (pt.tempC * 9.0 / 5.0 + 32.0).roundToInt()
+                                    } else {
+                                        pt.tempC.roundToInt()
+                                    }
+                                    val label = "${displayVal}°"
+                                    val wPill = (badgeTextPaint.measureText(label) + 32f).coerceAtLeast(66f)
+                                    val rect = RectF(px - wPill / 2f, py - 24f, px + wPill / 2f, py + 24f)
+                                    badgeBgPaint.color = tempToBadgeColor(pt.tempC).toArgb()
+                                    canvas.nativeCanvas.drawRoundRect(rect, 99f, 99f, badgeBgPaint)
+                                    canvas.nativeCanvas.drawRoundRect(rect, 99f, 99f, badgeBorderPaint)
+                                    canvas.nativeCanvas.drawText(label, px, py + 10f, badgeTextPaint)
+                                }
                             }
                         }
                     }
 
-                    // 2b. Keyless Esri Dark Gray Reference Labels (City / District / Road names on top)
-                    for (dy in -1..1) {
-                        for (dx in -1..1) {
-                            val tx = ((cx + dx) % (maxTile + 1) + (maxTile + 1)) % (maxTile + 1)
-                            val ty = (cy + dy).coerceIn(0, maxTile)
-                            val left = (halfW + ((cx + dx) - centerTileX) * tilePx).roundToInt()
-                            val top = (halfH + ((cy + dy) - centerTileY) * tilePx).roundToInt()
-                            val refUrl = "https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/$zoom/$ty/$tx"
-                            val refBmp = loadedTiles[refUrl]
-                            if (refBmp != null) {
-                                drawImage(
-                                    image = refBmp,
-                                    dstOffset = IntOffset(left, top),
-                                    dstSize = IntSize(tilePx.roundToInt() + 1, tilePx.roundToInt() + 1),
-                                    alpha = 0.92f
-                                )
-                            }
-                        }
+                    // 3. Exact Home GPS Pin (moves accurately with map pan!)
+                    val homePx = (halfW + (lonToTileX(homeLon, zoom) - centerTileX) * tilePx).toFloat()
+                    val homePy = (halfH + (latToTileY(homeLat, zoom) - centerTileY) * tilePx).toFloat()
+                    if (homePx > -24f && homePx < size.width + 24f && homePy > -24f && homePy < size.height + 24f) {
+                        val pulseRadius = 11f + pinPulse * 20f
+                        drawCircle(
+                            color = Color(0xFF0284C7).copy(alpha = (1f - pinPulse) * 0.5f),
+                            radius = pulseRadius,
+                            center = Offset(homePx, homePy)
+                        )
+                        drawCircle(color = Color.White, radius = 8.5f, center = Offset(homePx, homePy))
+                        drawCircle(color = Color(0xFF0284C7), radius = 5.5f, center = Offset(homePx, homePy))
                     }
-
-                    // 3. Pulsing GPS Location Pin at Center
-                    val pulseRadius = 10f + pinPulse * 22f
-                    drawCircle(
-                        color = Color(0xFF38BDF8).copy(alpha = (1f - pinPulse) * 0.55f),
-                        radius = pulseRadius,
-                        center = Offset(halfW, halfH)
-                    )
-                    drawCircle(
-                        color = Color.White,
-                        radius = 7.5f,
-                        center = Offset(halfW, halfH)
-                    )
-                    drawCircle(
-                        color = Color(0xFF0EA5E9),
-                        radius = 5f,
-                        center = Offset(halfW, halfH)
-                    )
                 }
 
-                // Zoom Controls Overlay (Top-Right)
+                // Top-Left HUD: Live Status Pill + Region / Stadt / Straße Quick Presets
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = Color(0xDF081020),
+                        border = BorderStroke(1.dp, Color(0x40FFFFFF))
+                    ) {
+                        Text(
+                            text = statusPillText,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = FrostWhite,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                        )
+                    }
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        listOf("Region" to 8, "Stadt" to 11, "Straße" to 14).forEach { (lbl, targetZ) ->
+                            val isActive = (lbl == "Region" && zoom <= 9) ||
+                                (lbl == "Stadt" && zoom in 10..12) ||
+                                (lbl == "Straße" && zoom >= 13)
+                            Surface(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .clickable {
+                                        zoom = targetZ
+                                        if (targetZ >= 14) {
+                                            viewLat = homeLat
+                                            viewLon = homeLon
+                                        }
+                                    }
+                                    .testTag("radar_preset_${lbl.lowercase()}"),
+                                shape = RoundedCornerShape(999.dp),
+                                color = if (isActive) Color(0xEA0284C7) else Color(0xD6081020),
+                                border = BorderStroke(1.dp, if (isActive) Color(0xFF7DD3FC) else Color(0x40FFFFFF))
+                            ) {
+                                Text(
+                                    text = lbl,
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = FrostWhite,
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Top-Right Zoom & Re-Center Controls
                 Column(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
@@ -627,13 +714,13 @@ fun LiveRadarCard(
                 ) {
                     Surface(
                         shape = CircleShape,
-                        color = Color(0xCC0D1829),
-                        border = BorderStroke(1.dp, GlassBorder)
+                        color = Color(0xDF081020),
+                        border = BorderStroke(1.dp, Color(0x44FFFFFF))
                     ) {
                         IconButton(
-                            onClick = { if (zoom < 13) zoom++ },
+                            onClick = { if (zoom < 15) zoom++ },
                             modifier = Modifier
-                                .size(40.dp)
+                                .size(38.dp)
                                 .testTag("radar_zoom_in")
                         ) {
                             Icon(
@@ -646,13 +733,13 @@ fun LiveRadarCard(
                     }
                     Surface(
                         shape = CircleShape,
-                        color = Color(0xCC0D1829),
-                        border = BorderStroke(1.dp, GlassBorder)
+                        color = Color(0xDF081020),
+                        border = BorderStroke(1.dp, Color(0x44FFFFFF))
                     ) {
                         IconButton(
                             onClick = { if (zoom > 7) zoom-- },
                             modifier = Modifier
-                                .size(40.dp)
+                                .size(38.dp)
                                 .testTag("radar_zoom_out")
                         ) {
                             Icon(
@@ -663,25 +750,28 @@ fun LiveRadarCard(
                             )
                         }
                     }
-                }
-
-                // Location Pill Overlay (Top-Left)
-                Surface(
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(10.dp),
-                    shape = RoundedCornerShape(999.dp),
-                    color = Color(0xCC0D1829),
-                    border = BorderStroke(1.dp, GlassBorder)
-                ) {
-                    Text(
-                        text = snapshot.location.name,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = FrostWhite,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                    )
+                    Surface(
+                        shape = CircleShape,
+                        color = Color(0xDF081020),
+                        border = BorderStroke(1.dp, Color(0x44FFFFFF))
+                    ) {
+                        IconButton(
+                            onClick = {
+                                viewLat = homeLat
+                                viewLon = homeLon
+                            },
+                            modifier = Modifier
+                                .size(38.dp)
+                                .testTag("radar_recenter")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.MyLocation,
+                                contentDescription = stringResource(R.string.cd_use_current_location),
+                                tint = Color(0xFF7DD3FC),
+                                modifier = Modifier.size(17.dp)
+                            )
+                        }
+                    }
                 }
             }
 
@@ -737,19 +827,19 @@ fun LiveRadarCard(
 private fun RadarLegendBar(activeLayer: RadarLayer) {
     val (leftLabel, rightLabel, gradientColors) = when (activeLayer) {
         RadarLayer.RAIN -> Triple(
-            "Leicht",
-            "Starkregen / Hagel",
-            listOf(Color(0xFF38BDF8), Color(0xFF2563EB), Color(0xFFFACC15), Color(0xFFEF4444))
+            "Leichter Regen",
+            "Stark / Hagel",
+            listOf(Color(0xFF38BDF8), Color(0xFF2563EB), Color(0xFFF59E0B), Color(0xFFEF4444), Color(0xFFA855F7))
         )
         RadarLayer.WIND -> Triple(
-            "Brise",
-            "Sturm > 60 km/h",
-            listOf(Color(0xFF38BDF8), Color(0xFF2DD4BF), Color(0xFFFACC15), Color(0xFFF87171))
+            "Windstill",
+            "Sturm (60+ km/h)",
+            listOf(Color(0xFF0284C7), Color(0xFF0D9488), Color(0xFFD97706), Color(0xFFDC2626))
         )
         RadarLayer.TEMP -> Triple(
-            "Kalt (-4°)",
-            "Heiß (+28°)",
-            listOf(Color(0xFF38BDF8), Color(0xFF2DD4BF), Color(0xFF4ADE80), Color(0xFFFACC15), Color(0xFFF87171))
+            "Frost (-5°)",
+            "Hitze (+30°)",
+            listOf(Color(0xFF2563EB), Color(0xFF0284C7), Color(0xFF059669), Color(0xFFD97706), Color(0xFFDC2626))
         )
     }
 

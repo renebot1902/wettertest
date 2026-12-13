@@ -39,6 +39,9 @@
 
     html, body {
       min-height: 100%;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
       background-color: #040914;
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -49,7 +52,7 @@
     body {
       background: radial-gradient(circle at 18% 0%, var(--bg-top) 0%, var(--bg-mid) 46%, var(--bg-bottom) 100%);
       background-attachment: fixed;
-      padding: 14px 14px 38px;
+      padding: 12px 12px 38px;
       display: flex;
       justify-content: center;
     }
@@ -57,6 +60,7 @@
     .app {
       width: 100%;
       max-width: 1040px;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -65,31 +69,41 @@
     /* Top Navigation Bar */
     .topbar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 2px 2px;
+      gap: 8px;
+      padding: 2px 0;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .brand {
+      min-width: 0;
+      flex: 1 1 170px;
     }
 
     .brand h1 {
-      font-size: 21px;
+      font-size: 20px;
       font-weight: 800;
       letter-spacing: -0.03em;
       display: flex;
       align-items: center;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
     .live-badge {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--mint);
       background: rgba(52, 211, 153, 0.14);
       border: 1px solid rgba(52, 211, 153, 0.35);
       padding: 2px 7px;
       border-radius: 999px;
+      white-space: nowrap;
     }
 
     .privacy-sub {
@@ -101,24 +115,25 @@
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .icon-btn {
-      min-width: 42px;
-      min-height: 42px;
-      padding: 0 12px;
+      min-width: 38px;
+      min-height: 38px;
+      padding: 0 10px;
       border-radius: 999px;
       border: 1px solid var(--card-border);
       background: rgba(255, 255, 255, 0.08);
       color: var(--text);
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12.5px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
     }
 
@@ -323,25 +338,28 @@
     }
 
     .card-pad {
-      padding: 18px;
+      padding: 15px;
     }
 
     .card-header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 6px 10px;
       margin-bottom: 12px;
+      min-width: 0;
     }
 
     .card-title {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       font-size: 14px;
       font-weight: 700;
       letter-spacing: 0.01em;
       color: var(--text);
+      min-width: 0;
     }
 
     .card-title svg {
@@ -886,10 +904,11 @@
 
     .daily-row {
       display: grid;
-      grid-template-columns: 58px 54px 36px 1fr 36px;
+      grid-template-columns: 54px 52px 30px minmax(48px, 1fr) 30px;
       align-items: center;
-      gap: 8px;
-      font-size: 14px;
+      gap: 6px;
+      font-size: 13.5px;
+      width: 100%;
     }
 
     .daily-day { font-weight: 500; }
@@ -1263,18 +1282,19 @@
       cursor: pointer;
     }
 
-    /* LIVE INTERACTIVE RADAR MAP (RainViewer + GeoSphere Wind & Temp Grid) */
+    /* LIVE INTERACTIVE RADAR MAP (basemap.at / OSM + RainViewer + 13-Point Spatial Grid) */
     .radar-tabs {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
       margin-bottom: 10px;
-      flex-wrap: wrap;
+      width: 100%;
     }
 
     .radar-tab {
-      min-height: 36px;
-      padding: 0 12px;
-      border-radius: 999px;
+      min-height: 38px;
+      padding: 0 6px;
+      border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(255, 255, 255, 0.06);
       color: var(--muted);
@@ -1283,7 +1303,11 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .radar-tab.active {
@@ -1295,17 +1319,25 @@
     .radar-stage {
       position: relative;
       width: 100%;
-      height: 290px;
+      height: 330px;
       border-radius: 20px;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: #081224;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #dfe7ef;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     #radarMapCanvas {
       width: 100%;
       height: 100%;
       display: block;
+      cursor: grab;
+    }
+
+    #radarMapCanvas:active {
+      cursor: grabbing;
     }
 
     .radar-hud-top {
@@ -1320,15 +1352,51 @@
       gap: 8px;
     }
 
+    .radar-hud-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: calc(100% - 54px);
+    }
+
     .radar-pill {
-      padding: 5px 10px;
+      padding: 6px 10px;
       border-radius: 999px;
-      background: rgba(5, 11, 24, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(8, 16, 32, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       font-size: 11px;
       font-weight: 700;
-      color: #f5f9ff;
+      color: #f8fbff;
       pointer-events: auto;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .radar-quick-row {
+      display: flex;
+      gap: 5px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+
+    .radar-chip-btn {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      background: rgba(8, 16, 32, 0.84);
+      color: #e2efff;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .radar-chip-btn.active {
+      background: rgba(14, 165, 233, 0.92);
+      border-color: #7dd3fc;
+      color: #ffffff;
     }
 
     .radar-zoom-col {
@@ -1339,11 +1407,11 @@
     }
 
     .radar-zoom-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(5, 11, 24, 0.84);
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(8, 16, 32, 0.86);
       color: #ffffff;
       font-size: 17px;
       font-weight: 800;
@@ -1351,6 +1419,27 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .radar-hud-bottom {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .radar-credit {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(8, 16, 32, 0.72);
+      color: rgba(235, 245, 255, 0.85);
+      font-size: 9.5px;
+      font-weight: 600;
     }
 
     .radar-controls {
@@ -1376,6 +1465,7 @@
 
     .radar-slider {
       flex: 1;
+      min-width: 0;
       accent-color: #38bdf8;
       cursor: pointer;
     }
@@ -1662,14 +1752,26 @@
             <button class="radar-tab" data-layer="temp" type="button">&#127777; Temperatur</button>
           </div>
 
-          <div class="radar-stage">
+          <div class="radar-stage" id="radarStage">
             <canvas id="radarMapCanvas" aria-label="Interaktive Wetterradar-Karte"></canvas>
             <div class="radar-hud-top">
-              <div class="radar-pill" id="radarTimeBadge">Lade Radar...</div>
+              <div class="radar-hud-left">
+                <div class="radar-pill" id="radarTimeBadge">Lade Radar...</div>
+                <div class="radar-quick-row">
+                  <button class="radar-chip-btn" id="radarPresetRegion" type="button">Region</button>
+                  <button class="radar-chip-btn active" id="radarPresetCity" type="button">Stadt</button>
+                  <button class="radar-chip-btn" id="radarPresetStreet" type="button">Stra&szlig;e</button>
+                  <button class="radar-chip-btn" id="radarThemeToggle" type="button">&#127769; Nacht</button>
+                </div>
+              </div>
               <div class="radar-zoom-col">
                 <button class="radar-zoom-btn" id="radarZoomIn" type="button" aria-label="Hereinzoomen">+</button>
                 <button class="radar-zoom-btn" id="radarZoomOut" type="button" aria-label="Herauszoomen">&minus;</button>
+                <button class="radar-zoom-btn" id="radarCenterBtn" type="button" aria-label="Auf meinen Standort zentrieren" style="font-size:14px">&#127919;</button>
               </div>
+            </div>
+            <div class="radar-hud-bottom">
+              <span class="radar-credit" id="radarMapCredit">Karte: basemap.at / OSM &middot; Wischen zum Verschieben</span>
             </div>
           </div>
 
@@ -2108,8 +2210,8 @@
         1:  { label: "\u00DCberwiegend klar", dayIcon: "\uD83C\uDF24\uFE0F", nightIcon: "\uD83C\uDF19", atmoDay: "sunny", atmoNight: "night" },
         2:  { label: "Teils bew\u00F6lkt", dayIcon: "\u26C5", nightIcon: "\u2601\uFE0F", atmoDay: "cloudy", atmoNight: "night" },
         3:  { label: "Bedeckt", dayIcon: "\u2601\uFE0F", nightIcon: "\u2601\uFE0F", atmoDay: "cloudy", atmoNight: "cloudy" },
-        45: { label: "Nebelig", dayIcon: "\uD83C\uDF2B\uFE0F", nightIcon: "\uD83C\uDF2B\uFE0F", atmoDay: "cloudy", atmoNight: "cloudy" },
-        48: { label: "Reifnebel", dayIcon: "\uD83C\uDF2B\uFE0F", nightIcon: "\uD83C\uDF2B\uFE0F", atmoDay: "cloudy", atmoNight: "cloudy" },
+        45: { label: "Nebelig", dayIcon: "\u2601\uFE0F", nightIcon: "\u2601\uFE0F", atmoDay: "cloudy", atmoNight: "cloudy" },
+        48: { label: "Reifnebel", dayIcon: "\u2744\uFE0F", nightIcon: "\u2744\uFE0F", atmoDay: "cloudy", atmoNight: "cloudy" },
         51: { label: "Leichter Nieselregen", dayIcon: "\uD83C\uDF26\uFE0F", nightIcon: "\uD83C\uDF27\uFE0F", atmoDay: "rain", atmoNight: "rain" },
         53: { label: "M\u00E4\u00DFiger Nieselregen", dayIcon: "\uD83C\uDF26\uFE0F", nightIcon: "\uD83C\uDF27\uFE0F", atmoDay: "rain", atmoNight: "rain" },
         55: { label: "Dichter Nieselregen", dayIcon: "\uD83C\uDF27\uFE0F", nightIcon: "\uD83C\uDF27\uFE0F", atmoDay: "rain", atmoNight: "rain" },
@@ -4375,43 +4477,66 @@
          ===================================================================== */
       var radarState = {
         layer: "rain",
-        zoom: 10,
-        lat: 47.0707,
-        lon: 15.4395,
+        zoom: 11,
+        darkMap: false,
+        homeLat: 47.0707,
+        homeLon: 15.4395,
+        viewLat: 47.0707,
+        viewLon: 15.4395,
         frames: [],
         host: "https://tilecache.rainviewer.com",
         frameIdx: 0,
         playing: true,
         lastStepMs: 0,
         tileCache: {},
-        geoGrid: null,
-        windStreams: []
+        spatialPoints: [],
+        windStreams: [],
+        dragging: false,
+        dragStartX: 0,
+        dragStartY: 0,
+        dragStartTileX: 0,
+        dragStartTileY: 0
       };
 
-      for (var rw = 0; rw < 90; rw++) {
+      for (var rw = 0; rw < 34; rw++) {
         radarState.windStreams.push({
           x: Math.random(),
           y: Math.random(),
           life: Math.random(),
-          speed: 0.7 + Math.random() * 0.65
+          speed: 0.75 + Math.random() * 0.5,
+          curve: (Math.random() - 0.5) * 0.45
         });
       }
 
       function latLonToTileFloat(lat, lon, z) {
         var n = Math.pow(2, z);
         var x = ((lon + 180) / 360) * n;
-        var latRad = (lat * Math.PI) / 180;
+        var latRad = (Math.max(-85.0511, Math.min(85.0511, lat)) * Math.PI) / 180;
         var y = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
         return { x: x, y: y };
       }
 
-      function getCachedTile(url) {
+      function tileFloatToLatLon(tx, ty, z) {
+        var n = Math.pow(2, z);
+        var lon = (tx / n) * 360 - 180;
+        var nRad = Math.PI - (2 * Math.PI * ty) / n;
+        var lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(nRad) - Math.exp(-nRad)));
+        return { lat: Math.max(-82, Math.min(82, lat)), lon: ((lon + 540) % 360) - 180 };
+      }
+
+      function getCachedTile(url, fallbackUrl) {
         if (radarState.tileCache[url]) return radarState.tileCache[url];
         var img = new Image();
-        img.crossOrigin = "anonymous";
-        var entry = { img: img, loaded: false, failed: false };
+        var entry = { img: img, loaded: false, failed: false, triedFallback: false };
         img.onload = function () { entry.loaded = true; };
-        img.onerror = function () { entry.failed = true; };
+        img.onerror = function () {
+          if (fallbackUrl && !entry.triedFallback) {
+            entry.triedFallback = true;
+            img.src = fallbackUrl;
+          } else {
+            entry.failed = true;
+          }
+        };
         img.src = url;
         radarState.tileCache[url] = entry;
         return entry;
@@ -4444,87 +4569,85 @@
           .catch(function () {});
       }
 
-      function fetchGeoSphereGridField(lat, lon) {
-        var deltaLat = 0.28;
-        var deltaLon = 0.40;
-        var south = Math.max(46.3, lat - deltaLat).toFixed(3);
-        var north = Math.min(49.1, lat + deltaLat).toFixed(3);
-        var west = Math.max(9.4, lon - deltaLon).toFixed(3);
-        var east = Math.min(17.3, lon + deltaLon).toFixed(3);
-
-        if (!isInsideAustria(lat, lon)) {
-          radarState.geoGrid = null;
-          return Promise.resolve();
+      // Live 13-point spatial weather field (city + regional mountains/valleys) via 1 single Open-Meteo batch call
+      function fetchSpatialWeatherGrid(lat, lon) {
+        var offsets = [
+          [0, 0],
+          [0.055, 0], [-0.055, 0], [0, 0.085], [0, -0.085],
+          [0.145, 0.145], [0.145, -0.145], [-0.145, 0.145], [-0.145, -0.145],
+          [0.26, 0], [-0.26, 0], [0, 0.36], [0, -0.36]
+        ];
+        var lats = [];
+        var lons = [];
+        for (var i = 0; i < offsets.length; i++) {
+          lats.push((lat + offsets[i][0]).toFixed(4));
+          lons.push((lon + offsets[i][1]).toFixed(4));
         }
 
-        // Request a single current UTC hour so GeoSphere stays well within grid-cell limits
-        var nowUtc = new Date();
-        nowUtc.setUTCMinutes(0, 0, 0);
-        var endUtc = new Date(nowUtc.getTime() + 3600000);
-        var startIso = nowUtc.toISOString().slice(0, 16);
-        var endIso = endUtc.toISOString().slice(0, 16);
-
-        var url = "https://dataset.api.hub.geosphere.at/v1/grid/forecast/nwp-v1-1h-2500m"
-          + "?parameters=t2m&parameters=u10m&parameters=v10m"
-          + "&bbox=" + encodeURIComponent(south + "," + west + "," + north + "," + east)
-          + "&start=" + encodeURIComponent(startIso)
-          + "&end=" + encodeURIComponent(endIso)
-          + "&output_format=geojson";
+        var url = "https://api.open-meteo.com/v1/forecast"
+          + "?latitude=" + lats.join(",")
+          + "&longitude=" + lons.join(",")
+          + "&current=temperature_2m,wind_speed_10m,wind_direction_10m,precipitation"
+          + "&timezone=auto";
 
         return fetch(url)
           .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (d) {
-            if (!d || !d.features || !d.features.length) return;
-            var feat = d.features[0];
-            var coords = feat.geometry && feat.geometry.coordinates;
-            var params = feat.properties && feat.properties.parameters;
-            if (!coords || !params || !params.t2m || !params.t2m.data) return;
-
-            var tData = params.t2m.data;
-            var uData = (params.u10m && params.u10m.data) ? params.u10m.data : [];
-            var vData = (params.v10m && params.v10m.data) ? params.v10m.data : [];
-            var step = Math.max(1, Math.floor(coords.length / 80));
-            var points = [];
-            for (var i = 0; i < coords.length; i += step) {
-              var c = coords[i];
-              var tv = tData[i];
-              if (!c || c.length < 2 || tv === null || typeof tv === "undefined") continue;
-              var uv = safeNum(uData[i], 0);
-              var vv = safeNum(vData[i], 0);
-              points.push({
-                lon: Number(c[0]),
-                lat: Number(c[1]),
-                tempC: Number(tv),
-                u: uv,
-                v: vv
+          .then(function (arr) {
+            var list = Array.isArray(arr) ? arr : (arr && arr.current ? [arr] : []);
+            var pts = [];
+            for (var k = 0; k < list.length; k++) {
+              var item = list[k];
+              if (!item || !item.current) continue;
+              pts.push({
+                lat: Number(lats[k]),
+                lon: Number(lons[k]),
+                tempC: safeNum(item.current.temperature_2m, 0),
+                windKmh: safeNum(item.current.wind_speed_10m, 0),
+                windDir: safeNum(item.current.wind_direction_10m, 0),
+                precipMm: safeNum(item.current.precipitation, 0),
+                isCenter: k === 0
               });
             }
-            if (points.length) {
-              radarState.geoGrid = {
-                source: "GeoSphere Austria Grid",
-                points: points
-              };
+            if (pts.length) {
+              radarState.spatialPoints = pts;
+              updateRadarLegendUi();
             }
           })
-          .catch(function () {
-            radarState.geoGrid = null;
-          });
+          .catch(function () {});
+      }
+
+      function syncRadarZoomButtons() {
+        byId("radarPresetRegion").classList.toggle("active", radarState.zoom <= 9);
+        byId("radarPresetCity").classList.toggle("active", radarState.zoom >= 10 && radarState.zoom <= 12);
+        byId("radarPresetStreet").classList.toggle("active", radarState.zoom >= 13);
+        byId("radarThemeToggle").textContent = radarState.darkMap ? "\u2600\uFE0F Hell" : "\uD83C\uDF19 Nacht";
       }
 
       function refreshRadarForLocation(loc) {
         if (!loc) return;
-        radarState.lat = loc.lat;
-        radarState.lon = loc.lon;
+        radarState.homeLat = loc.lat;
+        radarState.homeLon = loc.lon;
+        radarState.viewLat = loc.lat;
+        radarState.viewLon = loc.lon;
+        syncRadarZoomButtons();
         fetchRainViewerFrames();
-        fetchGeoSphereGridField(loc.lat, loc.lon);
+        fetchSpatialWeatherGrid(loc.lat, loc.lon);
       }
 
-      function tempToRgb(tempC) {
-        if (tempC <= -4) return "56, 189, 248";
-        if (tempC <= 4) return "45, 212, 191";
-        if (tempC <= 13) return "52, 211, 153";
-        if (tempC <= 22) return "255, 209, 102";
-        return "255, 107, 107";
+      function tempToColor(tempC) {
+        if (tempC <= -4) return { rgb: "37, 99, 235", hex: "#2563eb" };
+        if (tempC <= 2) return { rgb: "14, 165, 233", hex: "#0284c7" };
+        if (tempC <= 9) return { rgb: "16, 185, 129", hex: "#059669" };
+        if (tempC <= 16) return { rgb: "132, 204, 22", hex: "#65a30d" };
+        if (tempC <= 23) return { rgb: "245, 158, 11", hex: "#d97706" };
+        return { rgb: "239, 68, 68", hex: "#dc2626" };
+      }
+
+      function windToColor(kmh) {
+        if (kmh < 12) return "#0284c7";
+        if (kmh < 28) return "#0d9488";
+        if (kmh < 48) return "#d97706";
+        return "#dc2626";
       }
 
       function updateRadarLegendUi() {
@@ -4532,20 +4655,99 @@
         byId("radarTimeControls").style.display = isRain ? "flex" : "none";
         if (isRain) {
           byId("radarLegendMin").textContent = "Leichter Regen";
-          byId("radarLegendMax").textContent = "Stark / Schnee";
-          byId("radarLegendBar").style.background = "linear-gradient(90deg, #38bdf8, #2dd4bf, #ffd166, #ff6b6b, #d8b4fe)";
+          byId("radarLegendMax").textContent = "Stark / Hagel";
+          byId("radarLegendBar").style.background = "linear-gradient(90deg, #38bdf8, #2563eb, #f59e0b, #ef4444, #a855f7)";
           byId("radarSourceHint").textContent = "RainViewer Live-Radar";
         } else if (radarState.layer === "wind") {
-          byId("radarLegendMin").textContent = "Ruhig (5 km/h)";
+          byId("radarLegendMin").textContent = "Windstill";
           byId("radarLegendMax").textContent = "Sturm (60+ km/h)";
-          byId("radarLegendBar").style.background = "linear-gradient(90deg, #38bdf8, #2dd4bf, #ffb547, #ff6b6b)";
-          byId("radarSourceHint").textContent = radarState.geoGrid ? "GeoSphere Austria Windfeld" : "Live Windfeld";
+          byId("radarLegendBar").style.background = "linear-gradient(90deg, #0284c7, #0d9488, #d97706, #dc2626)";
+          byId("radarSourceHint").textContent = "Live Windstationen & Str\u00F6mung";
         } else {
           byId("radarLegendMin").textContent = "-5\u00B0C Frost";
           byId("radarLegendMax").textContent = "+30\u00B0C Hitze";
-          byId("radarLegendBar").style.background = "linear-gradient(90deg, #38bdf8, #2dd4bf, #34d399, #ffd166, #ff6b6b)";
-          byId("radarSourceHint").textContent = radarState.geoGrid ? "GeoSphere 1\u00D71/2.5 km W\u00E4rme" : "Live Temperatur-Heatmap";
+          byId("radarLegendBar").style.background = "linear-gradient(90deg, #2563eb, #0284c7, #059669, #d97706, #dc2626)";
+          byId("radarSourceHint").textContent = "Live Temperatur-Punkte";
         }
+      }
+
+      function drawRoundedBadge(ctx, cx, cy, text, bgHex, borderHex) {
+        ctx.font = "800 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        var tw = ctx.measureText(text).width;
+        var bw = Math.max(34, tw + 14);
+        var bh = 22;
+        var rx = cx - bw / 2;
+        var ry = cy - bh / 2;
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+        ctx.shadowBlur = 6;
+        ctx.shadowOffsetY = 2;
+        ctx.fillStyle = bgHex;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(rx, ry, bw, bh, 999);
+        } else {
+          ctx.rect(rx, ry, bw, bh);
+        }
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = borderHex || "rgba(255,255,255,0.88)";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, cx, cy + 0.5);
+        ctx.restore();
+      }
+
+      function drawWindStationBadge(ctx, cx, cy, kmh, deg) {
+        var col = windToColor(kmh);
+        var flowRad = ((deg + 180) * Math.PI) / 180;
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.38)";
+        ctx.shadowBlur = 6;
+        ctx.shadowOffsetY = 2;
+        ctx.fillStyle = "rgba(10, 20, 38, 0.90)";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Crisp sleek directional arrow inside circle
+        ctx.translate(cx, cy - 3);
+        ctx.rotate(flowRad - Math.PI / 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(6.5, 0);
+        ctx.lineTo(-4.5, -4);
+        ctx.lineTo(-2.2, 0);
+        ctx.lineTo(-4.5, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Speed pill right underneath
+        ctx.save();
+        ctx.font = "800 9.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        var label = Math.round(kmh) + " km/h";
+        var lw = ctx.measureText(label).width + 10;
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(cx - lw / 2, cy + 10, lw, 14, 999);
+        } else {
+          ctx.rect(cx - lw / 2, cy + 10, lw, 14);
+        }
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, cx, cy + 17.5);
+        ctx.restore();
       }
 
       function animateRadarMap(ts) {
@@ -4556,7 +4758,7 @@
         var w = setup.w;
         var h = setup.h;
 
-        // Advance rain radar animation every 750ms
+        // Advance rain radar animation every 780ms
         if (radarState.layer === "rain" && radarState.playing && radarState.frames.length > 1) {
           if (ts - radarState.lastStepMs > 780) {
             radarState.lastStepMs = ts;
@@ -4565,11 +4767,11 @@
           }
         }
 
-        ctx.fillStyle = "#081224";
+        ctx.fillStyle = radarState.darkMap ? "#0f172a" : "#e5ecf2";
         ctx.fillRect(0, 0, w, h);
 
         var z = radarState.zoom;
-        var centerTile = latLonToTileFloat(radarState.lat, radarState.lon, z);
+        var centerTile = latLonToTileFloat(radarState.viewLat, radarState.viewLon, z);
         var tileSize = 256;
         var centerPxX = centerTile.x * tileSize;
         var centerPxY = centerTile.y * tileSize;
@@ -4581,8 +4783,13 @@
         var startTileY = Math.floor(originY / tileSize);
         var endTileY = Math.floor((originY + h) / tileSize);
         var maxTile = Math.pow(2, z);
+        var useAustriaBasemap = isInsideAustria(radarState.viewLat, radarState.viewLon);
 
-        // 1. Keyless Esri World Dark Gray Base Street Map Tiles ({z}/{y}/{x})
+        // 1. Razor-Sharp Street Map with Full Street Names (basemap.at in Austria, OpenStreetMap globally)
+        ctx.save();
+        if (radarState.darkMap) {
+          ctx.filter = "invert(90%) hue-rotate(180deg) brightness(92%) contrast(98%)";
+        }
         var tx, ty;
         for (tx = startTileX; tx <= endTileX; tx++) {
           for (ty = startTileY; ty <= endTileY; ty++) {
@@ -4590,23 +4797,28 @@
             var wrapX = ((tx % maxTile) + maxTile) % maxTile;
             var dx = Math.round(tx * tileSize - originX);
             var dy = Math.round(ty * tileSize - originY);
-            var baseUrl = "https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/" + z + "/" + ty + "/" + wrapX;
-            var baseEntry = getCachedTile(baseUrl);
+            var osmUrl = "https://tile.openstreetmap.org/" + z + "/" + wrapX + "/" + ty + ".png";
+            var primaryUrl = useAustriaBasemap
+              ? ("https://mapsneu.wien.gv.at/basemap/geolandbasemap/normal/google3857/" + z + "/" + ty + "/" + wrapX + ".png")
+              : osmUrl;
+            var baseEntry = getCachedTile(primaryUrl, useAustriaBasemap ? osmUrl : null);
             if (baseEntry.loaded) {
               ctx.drawImage(baseEntry.img, dx, dy, tileSize + 1, tileSize + 1);
             }
           }
         }
+        ctx.restore();
 
-        // 2. Active Radar Layer Overlay
+        // 2. Active Weather Layer Overlay
+        var pts = radarState.spatialPoints || [];
         if (radarState.layer === "rain") {
           var frame = radarState.frames[radarState.frameIdx];
           if (frame) {
-            // RainViewer free public tier supports max zoom 7; overscale smoothly onto zoomed street maps
+            // RainViewer free tier supports max zoom 7; overscale cleanly onto zoomed street maps
             var rvZ = Math.min(z, 7);
             var rvScale = Math.pow(2, z - rvZ);
             var rvTilePx = tileSize * rvScale;
-            var rvCenter = latLonToTileFloat(radarState.lat, radarState.lon, rvZ);
+            var rvCenter = latLonToTileFloat(radarState.viewLat, radarState.viewLon, rvZ);
             var rvOriginX = rvCenter.x * rvTilePx - w / 2;
             var rvOriginY = rvCenter.y * rvTilePx - h / 2;
             var rvStartX = Math.floor(rvOriginX / rvTilePx);
@@ -4616,7 +4828,7 @@
             var rvMaxTile = Math.pow(2, rvZ);
 
             ctx.save();
-            ctx.globalAlpha = 0.80;
+            ctx.globalAlpha = radarState.darkMap ? 0.85 : 0.72;
             ctx.imageSmoothingEnabled = true;
             for (tx = rvStartX; tx <= rvEndX; tx++) {
               for (ty = rvStartY; ty <= rvEndY; ty++) {
@@ -4625,7 +4837,7 @@
                 var rdx = Math.floor(tx * rvTilePx - rvOriginX);
                 var rdy = Math.floor(ty * rvTilePx - rvOriginY);
                 var rvUrl = radarState.host + frame.path + "/256/" + rvZ + "/" + wrapRvX + "/" + ty + "/2/1_1.png";
-                var rvEntry = getCachedTile(rvUrl);
+                var rvEntry = getCachedTile(rvUrl, null);
                 if (rvEntry.loaded) {
                   ctx.drawImage(rvEntry.img, rdx, rdy, Math.ceil(rvTilePx) + 1, Math.ceil(rvTilePx) + 1);
                 }
@@ -4633,26 +4845,43 @@
             }
             ctx.restore();
 
+            // Show live precipitation mm badges on any wet spatial point
+            var anyRain = false;
+            for (var rp = 0; rp < pts.length; rp++) {
+              if (pts[rp].precipMm > 0.05) {
+                anyRain = true;
+                var rTile = latLonToTileFloat(pts[rp].lat, pts[rp].lon, z);
+                var rx = rTile.x * tileSize - originX;
+                var ry = rTile.y * tileSize - originY;
+                if (rx > 24 && rx < w - 24 && ry > 48 && ry < h - 24) {
+                  drawRoundedBadge(ctx, rx, ry, pts[rp].precipMm.toFixed(1).replace(".", ",") + " mm", "#0284c7", "#ffffff");
+                }
+              }
+            }
+
             var fDate = new Date(frame.time * 1000);
             var fHm = String(fDate.getHours()).padStart(2, "0") + ":" + String(fDate.getMinutes()).padStart(2, "0");
-            byId("radarTimeBadge").textContent = (frame.isForecast ? "Vorhersage \u00B7 " : "Live-Radar \u00B7 ") + fHm + " Uhr";
+            var curPrecip = state.snapshot ? state.snapshot.precipMm : 0;
+            var dryNote = (curPrecip < 0.05 && !anyRain) ? (z >= 10 ? " \u00B7 Trocken (Tippe Region)" : " \u00B7 Trocken") : " \u00B7 Niederschlag aktiv";
+            byId("radarTimeBadge").textContent = "Radar " + fHm + " Uhr" + dryNote;
           } else {
             byId("radarTimeBadge").textContent = "Regenradar l\u00E4dt...";
           }
         } else if (radarState.layer === "wind") {
-          // Animated GeoSphere Austria Wind Vector Streamlines on Street Map
-          var spd = Math.max(5, Math.min(75, state.windSpeed));
+          // Sleek, subtle animated wind ribbons (only visible & gentle, never crude bars)
+          var spd = Math.max(1, Math.min(75, state.windSpeed));
           var flowAngle = ((state.windDir + 90) * Math.PI) / 180;
           var vx = Math.cos(flowAngle);
           var vy = Math.sin(flowAngle);
-          var wCol = spd < 18 ? "#38bdf8" : (spd < 34 ? "#2dd4bf" : (spd < 50 ? "#ffb547" : "#ff6b6b"));
+          var ribbonCol = windToColor(spd);
+          var ribbonAlphaMax = spd < 4 ? 0.32 : 0.62;
 
           for (var wi = 0; wi < radarState.windStreams.length; wi++) {
             var wp = radarState.windStreams[wi];
-            var step = (0.0022 + spd * 0.0003) * wp.speed;
+            var step = (0.0009 + spd * 0.00018) * wp.speed;
             wp.x += vx * step;
             wp.y += vy * step;
-            wp.life += 0.014;
+            wp.life += 0.011;
             if (wp.x < -0.05 || wp.x > 1.05 || wp.y < -0.05 || wp.y > 1.05 || wp.life > 1) {
               wp.x = Math.random();
               wp.y = Math.random();
@@ -4660,131 +4889,136 @@
             }
             var px = wp.x * w;
             var py = wp.y * h;
-            var tx2 = px - vx * (18 + spd * 0.45);
-            var ty2 = py - vy * (18 + spd * 0.45);
-            ctx.globalAlpha = Math.sin(wp.life * Math.PI) * 0.88;
-            ctx.strokeStyle = wCol;
-            ctx.lineWidth = 2;
+            var tailLen = 14 + spd * 0.65;
+            var tx2 = px - vx * tailLen;
+            var ty2 = py - vy * tailLen;
+            var cpx = (px + tx2) / 2 - vy * (tailLen * wp.curve);
+            var cpy = (py + ty2) / 2 + vx * (tailLen * wp.curve);
+            var gradW = ctx.createLinearGradient(tx2, ty2, px, py);
+            var fade = Math.sin(wp.life * Math.PI) * ribbonAlphaMax;
+            gradW.addColorStop(0, "rgba(2, 132, 199, 0)");
+            gradW.addColorStop(1, ribbonCol);
+            ctx.save();
+            ctx.globalAlpha = fade;
+            ctx.strokeStyle = gradW;
+            ctx.lineWidth = 2.1;
             ctx.lineCap = "round";
             ctx.beginPath();
             ctx.moveTo(tx2, ty2);
-            ctx.lineTo(px, py);
+            ctx.quadraticCurveTo(cpx, cpy, px, py);
             ctx.stroke();
+            ctx.restore();
           }
-          ctx.globalAlpha = 1;
 
-          // Overlay real GeoSphere vector arrows if grid points available
-          if (radarState.geoGrid && radarState.geoGrid.points.length) {
-            var pts = radarState.geoGrid.points;
-            for (var gp = 0; gp < pts.length; gp += 3) {
+          // Real live meteorological Wind Station Arrow Badges on the street map
+          if (pts.length) {
+            for (var gp = 0; gp < pts.length; gp++) {
               var pt = pts[gp];
               var tilePos = latLonToTileFloat(pt.lat, pt.lon, z);
               var gx = tilePos.x * tileSize - originX;
               var gy = tilePos.y * tileSize - originY;
-              if (gx < 16 || gx > w - 16 || gy < 16 || gy > h - 16) continue;
-              var gAngle = Math.atan2(-pt.v, pt.u);
-              ctx.save();
-              ctx.translate(gx, gy);
-              ctx.rotate(gAngle);
-              ctx.strokeStyle = "rgba(255,255,255,0.75)";
-              ctx.lineWidth = 1.4;
-              ctx.beginPath();
-              ctx.moveTo(-6, 0);
-              ctx.lineTo(6, 0);
-              ctx.lineTo(2, -3.5);
-              ctx.moveTo(6, 0);
-              ctx.lineTo(2, 3.5);
-              ctx.stroke();
-              ctx.restore();
+              if (gx < 26 || gx > w - 26 || gy < 54 || gy > h - 32) continue;
+              drawWindStationBadge(ctx, gx, gy, pt.windKmh, pt.windDir);
             }
+          } else {
+            drawWindStationBadge(ctx, w / 2, h / 2 - 26, state.windSpeed, state.windDir);
           }
 
-          byId("radarTimeBadge").textContent = "Windfeld \u00B7 " + Math.round(state.windSpeed) + " km/h aus " + compassDir(state.windDir);
+          byId("radarTimeBadge").textContent = "Wind \u00B7 " + Math.round(state.windSpeed) + " km/h aus " + compassDir(state.windDir) + " (" + beaufortText(state.windSpeed) + ")";
         } else {
-          // GeoSphere / Local Thermal Heatmap Layer
+          // Crisp Thermal Tint + Glossy Live Temperature Badges over Readable Street Map
           var baseTemp = state.snapshot ? state.snapshot.tempC : 10;
-          var gridPts = (radarState.geoGrid && radarState.geoGrid.points.length) ? radarState.geoGrid.points : null;
-
-          if (gridPts) {
-            for (var tp = 0; tp < gridPts.length; tp++) {
-              var hp = gridPts[tp];
+          if (pts.length) {
+            for (var tp = 0; tp < pts.length; tp++) {
+              var hp = pts[tp];
               var tTile = latLonToTileFloat(hp.lat, hp.lon, z);
               var hx = tTile.x * tileSize - originX;
               var hy = tTile.y * tileSize - originY;
-              if (hx < -60 || hx > w + 60 || hy < -60 || hy > h + 60) continue;
-              var rgb = tempToRgb(hp.tempC);
-              var rad = ctx.createRadialGradient(hx, hy, 4, hx, hy, 54);
-              rad.addColorStop(0, "rgba(" + rgb + ", 0.38)");
-              rad.addColorStop(1, "rgba(" + rgb + ", 0)");
+              if (hx < -80 || hx > w + 80 || hy < -80 || hy > h + 80) continue;
+              var colT = tempToColor(hp.tempC);
+              var rad = ctx.createRadialGradient(hx, hy, 8, hx, hy, 86);
+              rad.addColorStop(0, "rgba(" + colT.rgb + ", 0.28)");
+              rad.addColorStop(1, "rgba(" + colT.rgb + ", 0)");
               ctx.fillStyle = rad;
               ctx.beginPath();
-              ctx.arc(hx, hy, 54, 0, Math.PI * 2);
+              ctx.arc(hx, hy, 86, 0, Math.PI * 2);
               ctx.fill();
             }
-            // Crisp neighborhood temperature tags
-            ctx.font = "700 10px -apple-system, sans-serif";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            for (var lb = 0; lb < gridPts.length; lb += 6) {
-              var lp = gridPts[lb];
+            for (var lb = 0; lb < pts.length; lb++) {
+              var lp = pts[lb];
               var lTile = latLonToTileFloat(lp.lat, lp.lon, z);
               var lx = lTile.x * tileSize - originX;
               var ly = lTile.y * tileSize - originY;
-              if (lx < 28 || lx > w - 28 || ly < 42 || ly > h - 20) continue;
-              ctx.fillStyle = "rgba(5, 11, 24, 0.78)";
-              ctx.beginPath();
-              ctx.roundRect ? ctx.roundRect(lx - 18, ly - 9, 36, 18, 6) : ctx.rect(lx - 18, ly - 9, 36, 18);
-              ctx.fill();
-              ctx.fillStyle = "#ffffff";
-              ctx.fillText(fmtTemp(lp.tempC), lx, ly);
+              if (lx < 24 || lx > w - 24 || ly < 54 || ly > h - 26) continue;
+              var cInfo = tempToColor(lp.tempC);
+              drawRoundedBadge(ctx, lx, ly, fmtTemp(lp.tempC), cInfo.hex, "#ffffff");
             }
           } else {
-            var rgbNow = tempToRgb(baseTemp);
-            var hGrad = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, Math.max(w, h) * 0.65);
-            hGrad.addColorStop(0, "rgba(" + rgbNow + ", 0.44)");
-            hGrad.addColorStop(1, "rgba(" + rgbNow + ", 0.1)");
-            ctx.fillStyle = hGrad;
-            ctx.fillRect(0, 0, w, h);
+            var cNow = tempToColor(baseTemp);
+            drawRoundedBadge(ctx, w / 2, h / 2 - 24, fmtTemp(baseTemp), cNow.hex, "#ffffff");
           }
 
-          byId("radarTimeBadge").textContent = "Temperatur-Karte \u00B7 " + fmtTemp(baseTemp);
+          byId("radarTimeBadge").textContent = "Temperatur \u00B7 " + fmtTemp(baseTemp) + " (" + (pts.length || 1) + " Live-Punkte)";
         }
 
-        // 2b. Crisp Keyless Esri Dark Gray Reference Labels (City / District / Road names on top)
-        ctx.save();
-        ctx.globalAlpha = 0.92;
-        for (tx = startTileX; tx <= endTileX; tx++) {
-          for (ty = startTileY; ty <= endTileY; ty++) {
-            if (ty < 0 || ty >= maxTile) continue;
-            var wrapRefX = ((tx % maxTile) + maxTile) % maxTile;
-            var refDx = Math.round(tx * tileSize - originX);
-            var refDy = Math.round(ty * tileSize - originY);
-            var refUrl = "https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/" + z + "/" + ty + "/" + wrapRefX;
-            var refEntry = getCachedTile(refUrl);
-            if (refEntry.loaded) {
-              ctx.drawImage(refEntry.img, refDx, refDy, tileSize + 1, tileSize + 1);
-            }
-          }
+        // 3. Crisp Glowing GPS Pin at User's Exact Home Coordinates (stays pinned to real GPS even while panning!)
+        var homeTile = latLonToTileFloat(radarState.homeLat, radarState.homeLon, z);
+        var homeX = homeTile.x * tileSize - originX;
+        var homeY = homeTile.y * tileSize - originY;
+        if (homeX > -20 && homeX < w + 20 && homeY > -20 && homeY < h + 20) {
+          var pulse = 0.5 + 0.5 * Math.sin(ts * 0.005);
+          ctx.fillStyle = "rgba(14, 165, 233, " + (0.28 + pulse * 0.22).toFixed(2) + ")";
+          ctx.beginPath();
+          ctx.arc(homeX, homeY, 12 + pulse * 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(homeX, homeY, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#0284c7";
+          ctx.beginPath();
+          ctx.arc(homeX, homeY, 4.2, 0, Math.PI * 2);
+          ctx.fill();
         }
-        ctx.restore();
-
-        // 3. Glowing Exact GPS Location Marker in Center
-        var pulse = 0.5 + 0.5 * Math.sin(ts * 0.005);
-        ctx.fillStyle = "rgba(56, 189, 248, " + (0.28 + pulse * 0.2).toFixed(2) + ")";
-        ctx.beginPath();
-        ctx.arc(w / 2, h / 2, 13 + pulse * 6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(w / 2, h / 2, 6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#ffb547";
-        ctx.beginPath();
-        ctx.arc(w / 2, h / 2, 3.5, 0, Math.PI * 2);
-        ctx.fill();
 
         requestAnimationFrame(animateRadarMap);
       }
+
+      // Interactive Touch & Mouse Drag-to-Pan on Radar Map
+      (function bindRadarPanning() {
+        var canvas = byId("radarMapCanvas");
+        if (!canvas) return;
+        function startDrag(clientX, clientY) {
+          radarState.dragging = true;
+          radarState.dragStartX = clientX;
+          radarState.dragStartY = clientY;
+          var ct = latLonToTileFloat(radarState.viewLat, radarState.viewLon, radarState.zoom);
+          radarState.dragStartTileX = ct.x;
+          radarState.dragStartTileY = ct.y;
+        }
+        function moveDrag(clientX, clientY) {
+          if (!radarState.dragging) return;
+          var dx = clientX - radarState.dragStartX;
+          var dy = clientY - radarState.dragStartY;
+          var newTileX = radarState.dragStartTileX - dx / 256;
+          var newTileY = radarState.dragStartTileY - dy / 256;
+          var ll = tileFloatToLatLon(newTileX, newTileY, radarState.zoom);
+          radarState.viewLat = ll.lat;
+          radarState.viewLon = ll.lon;
+        }
+        function endDrag() {
+          radarState.dragging = false;
+        }
+        canvas.addEventListener("pointerdown", function (e) {
+          startDrag(e.clientX, e.clientY);
+          if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+        });
+        canvas.addEventListener("pointermove", function (e) {
+          moveDrag(e.clientX, e.clientY);
+        });
+        canvas.addEventListener("pointerup", endDrag);
+        canvas.addEventListener("pointercancel", endDrag);
+      })();
 
       byId("radarTabs").addEventListener("click", function (e) {
         var btn = e.target.closest(".radar-tab");
@@ -4799,11 +5033,40 @@
       });
 
       byId("radarZoomIn").addEventListener("click", function () {
-        radarState.zoom = Math.min(13, radarState.zoom + 1);
+        radarState.zoom = Math.min(15, radarState.zoom + 1);
+        syncRadarZoomButtons();
       });
 
       byId("radarZoomOut").addEventListener("click", function () {
         radarState.zoom = Math.max(7, radarState.zoom - 1);
+        syncRadarZoomButtons();
+      });
+
+      byId("radarPresetRegion").addEventListener("click", function () {
+        radarState.zoom = 8;
+        syncRadarZoomButtons();
+      });
+
+      byId("radarPresetCity").addEventListener("click", function () {
+        radarState.zoom = 11;
+        syncRadarZoomButtons();
+      });
+
+      byId("radarPresetStreet").addEventListener("click", function () {
+        radarState.zoom = 14;
+        radarState.viewLat = radarState.homeLat;
+        radarState.viewLon = radarState.homeLon;
+        syncRadarZoomButtons();
+      });
+
+      byId("radarThemeToggle").addEventListener("click", function () {
+        radarState.darkMap = !radarState.darkMap;
+        syncRadarZoomButtons();
+      });
+
+      byId("radarCenterBtn").addEventListener("click", function () {
+        radarState.viewLat = radarState.homeLat;
+        radarState.viewLon = radarState.homeLon;
       });
 
       byId("radarPlayBtn").addEventListener("click", function () {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wetterblick-app-v3';
+const CACHE_NAME = 'wetterblick-app-v5';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -45,8 +45,12 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
+  const fetchReq = req.mode === 'navigate'
+    ? new Request(req, { cache: 'no-cache' })
+    : req;
+
   event.respondWith(
-    fetch(req)
+    fetch(fetchReq)
       .then(function (networkRes) {
         if (networkRes && networkRes.status === 200) {
           const copy = networkRes.clone();

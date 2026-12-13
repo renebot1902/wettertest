@@ -130,6 +130,21 @@ data class NominatimAddressDto(
     val country: String? = null
 )
 
+@JsonClass(generateAdapter = true)
+data class BatchPointResponse(
+    val latitude: Double = 0.0,
+    val longitude: Double = 0.0,
+    val current: BatchCurrentDto? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class BatchCurrentDto(
+    @Json(name = "temperature_2m") val temperature2m: Double = 0.0,
+    @Json(name = "wind_speed_10m") val windSpeed10m: Double = 0.0,
+    @Json(name = "wind_direction_10m") val windDirection10m: Int = 0,
+    val precipitation: Double = 0.0
+)
+
 interface OpenMeteoForecastApi {
     @GET("forecast")
     suspend fun getForecast(
@@ -144,6 +159,14 @@ interface OpenMeteoForecastApi {
         @Query("timezone") timezone: String = "auto",
         @Query("forecast_days") forecastDays: Int = 7
     ): OpenMeteoResponse
+
+    @GET("forecast")
+    suspend fun getSpatialGridBatch(
+        @Query("latitude") latitudes: String,
+        @Query("longitude") longitudes: String,
+        @Query("current") current: String = "temperature_2m,wind_speed_10m,wind_direction_10m,precipitation",
+        @Query("timezone") timezone: String = "auto"
+    ): List<BatchPointResponse>
 }
 
 interface OpenMeteoGeocodingApi {
