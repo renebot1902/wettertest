@@ -35,12 +35,12 @@
     <string name="day_tomorrow">Morgen</string>
     <string name="hour_now">Jetzt</string>
     <string name="permission_title">Dein lokales Wetter</string>
-    <string name="permission_subtitle">Erlaube den ungefähren Standortzugriff, damit WetterBlick automatisch das Live-Wetter an deinem Ort anzeigt — oder suche direkt einen Ort.</string>
+    <string name="permission_subtitle">Erlaube den genauen Standortzugriff, damit WetterBlick automatisch Straße, Stadtteil und Live-Wetter erkennt — oder suche direkt nach einer Adresse.</string>
     <string name="action_enable_location">Standort freigeben</string>
-    <string name="action_search_city">Ort manuell wählen</string>
+    <string name="action_search_city">Adresse oder Ort wählen</string>
     <string name="action_retry">Erneut versuchen</string>
-    <string name="search_sheet_title">Ort wechseln</string>
-    <string name="search_placeholder">Stadt oder Ort suchen…</string>
+    <string name="search_sheet_title">Adresse oder Ort suchen</string>
+    <string name="search_placeholder">Straße, Stadtteil oder Ort (z. B. Liebenau)…</string>
     <string name="search_use_gps">Meinen aktuellen Standort nutzen</string>
     <string name="search_no_results">Keine Orte gefunden</string>
     <string name="search_hint_typing">Gib mindestens 2 Zeichen ein</string>

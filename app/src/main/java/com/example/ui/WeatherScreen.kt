@@ -91,9 +91,14 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
     val useFahrenheit by viewModel.useFahrenheit.collectAsStateWithLifecycle()
     val searchState by viewModel.searchState.collectAsStateWithLifecycle()
 
+    val locationPermissions = arrayOf(
+        Manifest.permission.ACCESS_FINE_LOCATION,
+        Manifest.permission.ACCESS_COARSE_LOCATION
+    )
     val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { granted ->
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        val granted = results.values.any { it }
         viewModel.onPermissionResult(granted)
     }
 
@@ -142,7 +147,7 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
                         is WeatherUiState.NeedsLocationPermission -> {
                             PermissionOnboardingView(
                                 onEnableLocation = {
-                                    permissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                                    permissionLauncher.launch(locationPermissions)
                                 },
                                 onChooseCity = viewModel::openSearch
                             )
@@ -176,7 +181,7 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
                         onSelectResult = viewModel::selectManualLocation,
                         onUseCurrentLocation = {
                             viewModel.useGpsLocation {
-                                permissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                                permissionLauncher.launch(locationPermissions)
                             }
                         },
                         onDismiss = viewModel::closeSearch

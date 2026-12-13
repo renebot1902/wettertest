@@ -11,10 +11,10 @@ import com.example.data.remote.OpenMeteoForecastApi
 import com.example.data.remote.OpenMeteoGeocodingApi
 import com.example.data.remote.OpenMeteoNetwork
 import com.example.data.remote.OpenMeteoResponse
+import com.example.data.remote.PhotonGeocodingApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
-import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -23,7 +23,8 @@ class WeatherRepository(
     private val locationTracker: LocationTracker,
     val preferences: WeatherPreferences,
     private val forecastApi: OpenMeteoForecastApi = OpenMeteoNetwork.forecastApi,
-    private val geocodingApi: OpenMeteoGeocodingApi = OpenMeteoNetwork.geocodingApi
+    private val geocodingApi: OpenMeteoGeocodingApi = OpenMeteoNetwork.geocodingApi,
+    private val photonApi: PhotonGeocodingApi = OpenMeteoNetwork.photonApi
 ) {
 
     fun hasLocationPermission(): Boolean = locationTracker.hasLocationPermission()
@@ -48,6 +49,57 @@ class WeatherRepository(
     suspend fun searchCities(query: String): List<LocationSearchResult> = withContext(Dispatchers.IO) {
         val trimmed = query.trim()
         if (trimmed.length < 2) return@withContext emptyList()
+
+        // 1. Street, district & exact address autocomplete via Photon (OpenStreetMap)
+        val photonResults = runCatching {
+            photonApi.searchAddresses(query = trimmed).features.orEmpty().mapIndexedNotNull { idx, feature ->
+                val coords = feature.geometry?.coordinates
+                val props = feature.properties
+                if (coords == null || coords.size < 2 || props == null) return@mapIndexedNotNull null
+                val lon = coords[0]
+                val lat = coords[1]
+
+                val streetLine = listOfNotNull(props.street, props.housenumber)
+                    .filter { it.isNotBlank() }
+                    .joinToString(" ")
+                    .ifBlank { null }
+                val district = props.district ?: props.locality
+                val city = props.city ?: props.name
+
+                val displayTitle = when {
+                    !city.isNullOrBlank() && !district.isNullOrBlank() && !city.equals(district, ignoreCase = true) ->
+                        "$city · $district"
+                    !props.name.isNullOrBlank() && !city.isNullOrBlank() && !props.name.equals(city, ignoreCase = true) ->
+                        "$city · ${props.name}"
+                    !city.isNullOrBlank() -> city
+                    !props.name.isNullOrBlank() -> props.name
+                    else -> streetLine ?: return@mapIndexedNotNull null
+                }
+
+                val detailParts = buildList {
+                    if (streetLine != null && !displayTitle.contains(streetLine, ignoreCase = true)) {
+                        add(streetLine)
+                    } else if (!props.name.isNullOrBlank() && !displayTitle.contains(props.name, ignoreCase = true)) {
+                        add(props.name)
+                    }
+                    val plzCity = listOfNotNull(props.postcode, props.city).joinToString(" ").trim()
+                    if (plzCity.isNotBlank()) add(plzCity)
+                    if (!props.country.isNullOrBlank()) add(props.country)
+                }
+
+                LocationSearchResult(
+                    id = props.osmId ?: (idx.toLong() + 1L),
+                    name = displayTitle,
+                    region = detailParts.joinToString(" · "),
+                    latitude = lat,
+                    longitude = lon
+                )
+            }
+        }.getOrDefault(emptyList())
+
+        if (photonResults.isNotEmpty()) return@withContext photonResults
+
+        // 2. Fallback to Open-Meteo city geocoding
         val response = geocodingApi.searchLocations(query = trimmed)
         response.results.orEmpty().map { dto ->
             val regionParts = listOfNotNull(dto.admin1, dto.country)

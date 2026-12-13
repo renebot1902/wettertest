@@ -73,6 +73,62 @@ data class GeocodingResultDto(
     val admin1: String? = null
 )
 
+@JsonClass(generateAdapter = true)
+data class PhotonResponse(
+    val features: List<PhotonFeatureDto>? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class PhotonFeatureDto(
+    val geometry: PhotonGeometryDto? = null,
+    val properties: PhotonPropertiesDto? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class PhotonGeometryDto(
+    val coordinates: List<Double>? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class PhotonPropertiesDto(
+    @Json(name = "osm_id") val osmId: Long? = null,
+    val name: String? = null,
+    val street: String? = null,
+    val housenumber: String? = null,
+    val district: String? = null,
+    val locality: String? = null,
+    val city: String? = null,
+    val postcode: String? = null,
+    val state: String? = null,
+    val country: String? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class NominatimReverseResponse(
+    val address: NominatimAddressDto? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class NominatimAddressDto(
+    val road: String? = null,
+    val pedestrian: String? = null,
+    val footway: String? = null,
+    val path: String? = null,
+    @Json(name = "house_number") val houseNumber: String? = null,
+    val suburb: String? = null,
+    @Json(name = "city_district") val cityDistrict: String? = null,
+    val quarter: String? = null,
+    val neighbourhood: String? = null,
+    val borough: String? = null,
+    val city: String? = null,
+    val town: String? = null,
+    val village: String? = null,
+    val municipality: String? = null,
+    val postcode: String? = null,
+    val state: String? = null,
+    val country: String? = null
+)
+
 interface OpenMeteoForecastApi {
     @GET("forecast")
     suspend fun getForecast(
@@ -99,11 +155,38 @@ interface OpenMeteoGeocodingApi {
     ): GeocodingResponse
 }
 
+interface PhotonGeocodingApi {
+    @GET("api/")
+    suspend fun searchAddresses(
+        @Query("q") query: String,
+        @Query("limit") limit: Int = 8,
+        @Query("lang") lang: String = "de"
+    ): PhotonResponse
+}
+
+interface NominatimReverseApi {
+    @GET("reverse")
+    suspend fun reverseGeocode(
+        @Query("lat") latitude: Double,
+        @Query("lon") longitude: Double,
+        @Query("format") format: String = "jsonv2",
+        @Query("zoom") zoom: Int = 18,
+        @Query("addressdetails") addressDetails: Int = 1,
+        @Query("accept-language") acceptLanguage: String = "de"
+    ): NominatimReverseResponse
+}
+
 object OpenMeteoNetwork {
     private val httpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(12, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
+            .addInterceptor { chain ->
+                val request = chain.request().newBuilder()
+                    .header("User-Agent", "WetterBlickAndroid/1.0")
+                    .build()
+                chain.proceed(request)
+            }
             .build()
     }
 
@@ -123,5 +206,23 @@ object OpenMeteoNetwork {
             .addConverterFactory(MoshiConverterFactory.create())
             .build()
             .create(OpenMeteoGeocodingApi::class.java)
+    }
+
+    val photonApi: PhotonGeocodingApi by lazy {
+        Retrofit.Builder()
+            .baseUrl("https://photon.komoot.io/")
+            .client(httpClient)
+            .addConverterFactory(MoshiConverterFactory.create())
+            .build()
+            .create(PhotonGeocodingApi::class.java)
+    }
+
+    val nominatimApi: NominatimReverseApi by lazy {
+        Retrofit.Builder()
+            .baseUrl("https://nominatim.openstreetmap.org/")
+            .client(httpClient)
+            .addConverterFactory(MoshiConverterFactory.create())
+            .build()
+            .create(NominatimReverseApi::class.java)
     }
 }

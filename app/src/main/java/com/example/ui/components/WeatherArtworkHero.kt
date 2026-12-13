@@ -103,16 +103,16 @@ fun WeatherHeroCard(
                 modifier = Modifier.fillMaxSize()
             )
 
-            // Scrim for crisp editorial text readability
+            // Light editorial scrim: keeps illustration vivid and sharp while preserving contrast
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
-                            0.0f to Color(0x88060E1C),
-                            0.35f to Color(0x33081224),
-                            0.72f to Color(0xB8081122),
-                            1.0f to Color(0xEB070F1D)
+                            0.0f to Color(0x66060E1C),
+                            0.36f to Color(0x12081224),
+                            0.72f to Color(0x94081122),
+                            1.0f to Color(0xE0070F1D)
                         )
                     )
             )
@@ -124,63 +124,85 @@ fun WeatherHeroCard(
                     .padding(22.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                // Top location & condition pill
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = Color(0x7A091326),
-                        border = BorderStroke(1.dp, Color(0x38FFFFFF))
+                // Top location, exact street line & condition pill
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        Surface(
+                            modifier = Modifier.weight(1f, fill = false),
+                            shape = CircleShape,
+                            color = Color(0x8A091326),
+                            border = BorderStroke(1.dp, Color(0x40FFFFFF))
                         ) {
-                            Icon(
-                                imageVector = if (snapshot.location.isGps) {
-                                    Icons.Rounded.MyLocation
-                                } else {
-                                    Icons.Rounded.Place
-                                },
-                                contentDescription = null,
-                                tint = atmosphereColors.accentPrimary,
-                                modifier = Modifier.size(15.dp)
-                            )
-                            Text(
-                                text = snapshot.location.name,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = FrostWhite,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (snapshot.location.isGps) {
+                                        Icons.Rounded.MyLocation
+                                    } else {
+                                        Icons.Rounded.Place
+                                    },
+                                    contentDescription = null,
+                                    tint = atmosphereColors.accentPrimary,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                                Text(
+                                    text = snapshot.location.name,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = FrostWhite,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.size(8.dp))
+
+                        Surface(
+                            shape = CircleShape,
+                            color = Color(0x8A091326),
+                            border = BorderStroke(1.dp, Color(0x36FFFFFF))
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Icon(
+                                    imageVector = symbol.icon,
+                                    contentDescription = null,
+                                    tint = symbol.tint,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = snapshot.conditionLabel,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = FrostWhite,
+                                    maxLines = 1
+                                )
+                            }
                         }
                     }
 
-                    Surface(
-                        shape = CircleShape,
-                        color = Color(0x7A091326),
-                        border = BorderStroke(1.dp, Color(0x30FFFFFF))
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    if (snapshot.location.region.isNotBlank()) {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = Color(0x78091326),
+                            border = BorderStroke(1.dp, Color(0x28FFFFFF))
                         ) {
-                            Icon(
-                                imageVector = symbol.icon,
-                                contentDescription = null,
-                                tint = symbol.tint,
-                                modifier = Modifier.size(16.dp)
-                            )
                             Text(
-                                text = snapshot.conditionLabel,
+                                text = snapshot.location.region,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = FrostWhite,
-                                maxLines = 1
+                                color = MistSilver,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                             )
                         }
                     }
