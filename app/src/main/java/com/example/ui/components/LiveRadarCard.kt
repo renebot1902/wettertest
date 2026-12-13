@@ -186,7 +186,7 @@ fun LiveRadarCard(
         }
     }
 
-    // Load dark CartoDB street base map tiles around the center
+    // Load keyless Esri World Dark Gray Base + Reference label tiles around the center ({z}/{y}/{x})
     LaunchedEffect(centerTileX.toInt(), centerTileY.toInt(), zoom) {
         val cx = floor(centerTileX).toInt()
         val cy = floor(centerTileY).toInt()
@@ -195,26 +195,33 @@ fun LiveRadarCard(
             for (dx in -1..1) {
                 val tx = ((cx + dx) % (maxTile + 1) + (maxTile + 1)) % (maxTile + 1)
                 val ty = (cy + dy).coerceIn(0, maxTile)
-                val baseUrl = "https://basemaps.cartocdn.com/dark_all/$zoom/$tx/$ty@2x.png"
-                if (!loadedTiles.containsKey(baseUrl)) {
-                    val cached = RadarTileCache.get(baseUrl)
-                    if (cached != null) {
-                        loadedTiles[baseUrl] = cached
-                    } else {
-                        val bmp = RadarTileCache.load(baseUrl)
-                        if (bmp != null) loadedTiles[baseUrl] = bmp
+                val baseUrl = "https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/$zoom/$ty/$tx"
+                val refUrl = "https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/$zoom/$ty/$tx"
+                for (url in listOf(baseUrl, refUrl)) {
+                    if (!loadedTiles.containsKey(url)) {
+                        val cached = RadarTileCache.get(url)
+                        if (cached != null) {
+                            loadedTiles[url] = cached
+                        } else {
+                            val bmp = RadarTileCache.load(url)
+                            if (bmp != null) loadedTiles[url] = bmp
+                        }
                     }
                 }
             }
         }
     }
 
-    // Load RainViewer radar tiles for active frame + prefetch next frame
-    LaunchedEffect(activeLayer, activeFrame?.path, centerTileX.toInt(), centerTileY.toInt(), zoom) {
+    // Load RainViewer radar tiles capped at max zoom 7 (free tier limit) and overscaled onto zoomed maps
+    val rvZoom = zoom.coerceAtMost(7)
+    val rvCenterTileX = remember(centerLat, centerLon, rvZoom) { lonToTileX(centerLon, rvZoom) }
+    val rvCenterTileY = remember(centerLat, centerLon, rvZoom) { latToTileY(centerLat, rvZoom) }
+
+    LaunchedEffect(activeLayer, activeFrame?.path, rvCenterTileX.toInt(), rvCenterTileY.toInt(), rvZoom) {
         if (activeLayer != RadarLayer.RAIN || activeFrame == null) return@LaunchedEffect
-        val cx = floor(centerTileX).toInt()
-        val cy = floor(centerTileY).toInt()
-        val maxTile = (1 shl zoom) - 1
+        val rcx = floor(rvCenterTileX).toInt()
+        val rcy = floor(rvCenterTileY).toInt()
+        val rvMaxTile = (1 shl rvZoom) - 1
         val framesToLoad = buildList {
             add(activeFrame)
             if (radarData.frames.size > 1) {
@@ -224,9 +231,9 @@ fun LiveRadarCard(
         for (frame in framesToLoad) {
             for (dy in -1..1) {
                 for (dx in -1..1) {
-                    val tx = ((cx + dx) % (maxTile + 1) + (maxTile + 1)) % (maxTile + 1)
-                    val ty = (cy + dy).coerceIn(0, maxTile)
-                    val rainUrl = "${radarData.rainViewerHost}${frame.path}/256/$zoom/$tx/$ty/2/1_1.png"
+                    val tx = ((rcx + dx) % (rvMaxTile + 1) + (rvMaxTile + 1)) % (rvMaxTile + 1)
+                    val ty = (rcy + dy).coerceIn(0, rvMaxTile)
+                    val rainUrl = "${radarData.rainViewerHost}${frame.path}/256/$rvZoom/$tx/$ty/2/1_1.png"
                     if (!loadedTiles.containsKey(rainUrl)) {
                         val cached = RadarTileCache.get(rainUrl)
                         if (cached != null) {
@@ -418,14 +425,14 @@ fun LiveRadarCard(
                     val cy = floor(centerTileY).toInt()
                     val maxTile = (1 shl zoom) - 1
 
-                    // 1. Base Dark Street Map Tiles
+                    // 1. Keyless Esri World Dark Gray Base Street Map Tiles ({z}/{y}/{x})
                     for (dy in -1..1) {
                         for (dx in -1..1) {
                             val tx = ((cx + dx) % (maxTile + 1) + (maxTile + 1)) % (maxTile + 1)
                             val ty = (cy + dy).coerceIn(0, maxTile)
                             val left = (halfW + ((cx + dx) - centerTileX) * tilePx).roundToInt()
                             val top = (halfH + ((cy + dy) - centerTileY) * tilePx).roundToInt()
-                            val baseUrl = "https://basemaps.cartocdn.com/dark_all/$zoom/$tx/$ty@2x.png"
+                            val baseUrl = "https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/$zoom/$ty/$tx"
                             val baseBmp = loadedTiles[baseUrl]
                             if (baseBmp != null) {
                                 drawImage(
@@ -441,20 +448,25 @@ fun LiveRadarCard(
                     when (activeLayer) {
                         RadarLayer.RAIN -> {
                             if (activeFrame != null) {
+                                val rvScale = 2.0.pow(zoom - rvZoom).toFloat()
+                                val rvTileSpan = tilePx * rvScale
+                                val rcx = floor(rvCenterTileX).toInt()
+                                val rcy = floor(rvCenterTileY).toInt()
+                                val rvMaxTile = (1 shl rvZoom) - 1
                                 for (dy in -1..1) {
                                     for (dx in -1..1) {
-                                        val tx = ((cx + dx) % (maxTile + 1) + (maxTile + 1)) % (maxTile + 1)
-                                        val ty = (cy + dy).coerceIn(0, maxTile)
-                                        val left = (halfW + ((cx + dx) - centerTileX) * tilePx).roundToInt()
-                                        val top = (halfH + ((cy + dy) - centerTileY) * tilePx).roundToInt()
-                                        val rainUrl = "${radarData.rainViewerHost}${activeFrame.path}/256/$zoom/$tx/$ty/2/1_1.png"
+                                        val tx = ((rcx + dx) % (rvMaxTile + 1) + (rvMaxTile + 1)) % (rvMaxTile + 1)
+                                        val ty = (rcy + dy).coerceIn(0, rvMaxTile)
+                                        val left = (halfW + ((rcx + dx) - rvCenterTileX) * rvTileSpan).roundToInt()
+                                        val top = (halfH + ((rcy + dy) - rvCenterTileY) * rvTileSpan).roundToInt()
+                                        val rainUrl = "${radarData.rainViewerHost}${activeFrame.path}/256/$rvZoom/$tx/$ty/2/1_1.png"
                                         val rainBmp = loadedTiles[rainUrl]
                                         if (rainBmp != null) {
                                             drawImage(
                                                 image = rainBmp,
                                                 dstOffset = IntOffset(left, top),
-                                                dstSize = IntSize(tilePx.roundToInt() + 1, tilePx.roundToInt() + 1),
-                                                alpha = 0.84f
+                                                dstSize = IntSize(rvTileSpan.roundToInt() + 1, rvTileSpan.roundToInt() + 1),
+                                                alpha = 0.82f
                                             )
                                         }
                                     }
@@ -562,6 +574,26 @@ fun LiveRadarCard(
                                     ),
                                     radius = size.minDimension * 0.65f,
                                     center = Offset(halfW, halfH)
+                                )
+                            }
+                        }
+                    }
+
+                    // 2b. Keyless Esri Dark Gray Reference Labels (City / District / Road names on top)
+                    for (dy in -1..1) {
+                        for (dx in -1..1) {
+                            val tx = ((cx + dx) % (maxTile + 1) + (maxTile + 1)) % (maxTile + 1)
+                            val ty = (cy + dy).coerceIn(0, maxTile)
+                            val left = (halfW + ((cx + dx) - centerTileX) * tilePx).roundToInt()
+                            val top = (halfH + ((cy + dy) - centerTileY) * tilePx).roundToInt()
+                            val refUrl = "https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/$zoom/$ty/$tx"
+                            val refBmp = loadedTiles[refUrl]
+                            if (refBmp != null) {
+                                drawImage(
+                                    image = refBmp,
+                                    dstOffset = IntOffset(left, top),
+                                    dstSize = IntSize(tilePx.roundToInt() + 1, tilePx.roundToInt() + 1),
+                                    alpha = 0.92f
                                 )
                             }
                         }

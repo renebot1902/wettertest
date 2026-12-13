@@ -325,12 +325,22 @@ class WeatherRepository(
                     emptyList()
                 } else {
                     runCatching {
-                        val south = (lat - 0.30).coerceIn(46.3, 49.0)
-                        val north = (lat + 0.30).coerceIn(46.4, 49.1)
-                        val west = (lon - 0.42).coerceIn(9.4, 17.2)
-                        val east = (lon + 0.42).coerceIn(9.5, 17.3)
+                        val south = (lat - 0.28).coerceIn(46.3, 49.0)
+                        val north = (lat + 0.28).coerceIn(46.4, 49.1)
+                        val west = (lon - 0.40).coerceIn(9.4, 17.2)
+                        val east = (lon + 0.40).coerceIn(9.5, 17.3)
                         val bbox = String.format(Locale.US, "%.4f,%.4f,%.4f,%.4f", south, west, north, east)
-                        val res = geoSphereGridApi.getGrid(bbox = bbox)
+                        val utcFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:00", Locale.US).apply {
+                            timeZone = TimeZone.getTimeZone("UTC")
+                        }
+                        val nowMs = System.currentTimeMillis()
+                        val startIso = utcFormat.format(Date(nowMs))
+                        val endIso = utcFormat.format(Date(nowMs + 3_600_000L))
+                        val res = geoSphereGridApi.getGrid(
+                            bbox = bbox,
+                            start = startIso,
+                            end = endIso
+                        )
                         val feat = res.features?.firstOrNull() ?: return@runCatching emptyList()
                         val coords = feat.geometry?.coordinates.orEmpty()
                         val params = feat.properties?.parameters ?: return@runCatching emptyList()

@@ -4445,21 +4445,30 @@
       }
 
       function fetchGeoSphereGridField(lat, lon) {
-        var deltaLat = 0.42;
-        var deltaLon = 0.62;
-        var south = (lat - deltaLat).toFixed(3);
-        var north = (lat + deltaLat).toFixed(3);
-        var west = (lon - deltaLon).toFixed(3);
-        var east = (lon + deltaLon).toFixed(3);
+        var deltaLat = 0.28;
+        var deltaLon = 0.40;
+        var south = Math.max(46.3, lat - deltaLat).toFixed(3);
+        var north = Math.min(49.1, lat + deltaLat).toFixed(3);
+        var west = Math.max(9.4, lon - deltaLon).toFixed(3);
+        var east = Math.min(17.3, lon + deltaLon).toFixed(3);
 
         if (!isInsideAustria(lat, lon)) {
           radarState.geoGrid = null;
           return Promise.resolve();
         }
 
+        // Request a single current UTC hour so GeoSphere stays well within grid-cell limits
+        var nowUtc = new Date();
+        nowUtc.setUTCMinutes(0, 0, 0);
+        var endUtc = new Date(nowUtc.getTime() + 3600000);
+        var startIso = nowUtc.toISOString().slice(0, 16);
+        var endIso = endUtc.toISOString().slice(0, 16);
+
         var url = "https://dataset.api.hub.geosphere.at/v1/grid/forecast/nwp-v1-1h-2500m"
           + "?parameters=t2m&parameters=u10m&parameters=v10m"
           + "&bbox=" + encodeURIComponent(south + "," + west + "," + north + "," + east)
+          + "&start=" + encodeURIComponent(startIso)
+          + "&end=" + encodeURIComponent(endIso)
           + "&output_format=geojson";
 
         return fetch(url)
@@ -4573,7 +4582,7 @@
         var endTileY = Math.floor((originY + h) / tileSize);
         var maxTile = Math.pow(2, z);
 
-        // 1. Crisp CartoDB Dark Matter Street Map Base Tiles
+        // 1. Keyless Esri World Dark Gray Base Street Map Tiles ({z}/{y}/{x})
         var tx, ty;
         for (tx = startTileX; tx <= endTileX; tx++) {
           for (ty = startTileY; ty <= endTileY; ty++) {
@@ -4581,10 +4590,10 @@
             var wrapX = ((tx % maxTile) + maxTile) % maxTile;
             var dx = Math.round(tx * tileSize - originX);
             var dy = Math.round(ty * tileSize - originY);
-            var baseUrl = "https://basemaps.cartocdn.com/dark_all/" + z + "/" + wrapX + "/" + ty + "@2x.png";
+            var baseUrl = "https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/" + z + "/" + ty + "/" + wrapX;
             var baseEntry = getCachedTile(baseUrl);
             if (baseEntry.loaded) {
-              ctx.drawImage(baseEntry.img, dx, dy, tileSize, tileSize);
+              ctx.drawImage(baseEntry.img, dx, dy, tileSize + 1, tileSize + 1);
             }
           }
         }
@@ -4593,18 +4602,32 @@
         if (radarState.layer === "rain") {
           var frame = radarState.frames[radarState.frameIdx];
           if (frame) {
+            // RainViewer free public tier supports max zoom 7; overscale smoothly onto zoomed street maps
+            var rvZ = Math.min(z, 7);
+            var rvScale = Math.pow(2, z - rvZ);
+            var rvTilePx = tileSize * rvScale;
+            var rvCenter = latLonToTileFloat(radarState.lat, radarState.lon, rvZ);
+            var rvOriginX = rvCenter.x * rvTilePx - w / 2;
+            var rvOriginY = rvCenter.y * rvTilePx - h / 2;
+            var rvStartX = Math.floor(rvOriginX / rvTilePx);
+            var rvEndX = Math.floor((rvOriginX + w) / rvTilePx);
+            var rvStartY = Math.floor(rvOriginY / rvTilePx);
+            var rvEndY = Math.floor((rvOriginY + h) / rvTilePx);
+            var rvMaxTile = Math.pow(2, rvZ);
+
             ctx.save();
-            ctx.globalAlpha = 0.78;
-            for (tx = startTileX; tx <= endTileX; tx++) {
-              for (ty = startTileY; ty <= endTileY; ty++) {
-                if (ty < 0 || ty >= maxTile) continue;
-                var wrapX2 = ((tx % maxTile) + maxTile) % maxTile;
-                var rdx = Math.round(tx * tileSize - originX);
-                var rdy = Math.round(ty * tileSize - originY);
-                var rvUrl = radarState.host + frame.path + "/256/" + z + "/" + wrapX2 + "/" + ty + "/2/1_1.png";
+            ctx.globalAlpha = 0.80;
+            ctx.imageSmoothingEnabled = true;
+            for (tx = rvStartX; tx <= rvEndX; tx++) {
+              for (ty = rvStartY; ty <= rvEndY; ty++) {
+                if (ty < 0 || ty >= rvMaxTile) continue;
+                var wrapRvX = ((tx % rvMaxTile) + rvMaxTile) % rvMaxTile;
+                var rdx = Math.floor(tx * rvTilePx - rvOriginX);
+                var rdy = Math.floor(ty * rvTilePx - rvOriginY);
+                var rvUrl = radarState.host + frame.path + "/256/" + rvZ + "/" + wrapRvX + "/" + ty + "/2/1_1.png";
                 var rvEntry = getCachedTile(rvUrl);
                 if (rvEntry.loaded) {
-                  ctx.drawImage(rvEntry.img, rdx, rdy, tileSize, tileSize);
+                  ctx.drawImage(rvEntry.img, rdx, rdy, Math.ceil(rvTilePx) + 1, Math.ceil(rvTilePx) + 1);
                 }
               }
             }
@@ -4726,6 +4749,24 @@
 
           byId("radarTimeBadge").textContent = "Temperatur-Karte \u00B7 " + fmtTemp(baseTemp);
         }
+
+        // 2b. Crisp Keyless Esri Dark Gray Reference Labels (City / District / Road names on top)
+        ctx.save();
+        ctx.globalAlpha = 0.92;
+        for (tx = startTileX; tx <= endTileX; tx++) {
+          for (ty = startTileY; ty <= endTileY; ty++) {
+            if (ty < 0 || ty >= maxTile) continue;
+            var wrapRefX = ((tx % maxTile) + maxTile) % maxTile;
+            var refDx = Math.round(tx * tileSize - originX);
+            var refDy = Math.round(ty * tileSize - originY);
+            var refUrl = "https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/" + z + "/" + ty + "/" + wrapRefX;
+            var refEntry = getCachedTile(refUrl);
+            if (refEntry.loaded) {
+              ctx.drawImage(refEntry.img, refDx, refDy, tileSize + 1, tileSize + 1);
+            }
+          }
+        }
+        ctx.restore();
 
         // 3. Glowing Exact GPS Location Marker in Center
         var pulse = 0.5 + 0.5 * Math.sin(ts * 0.005);

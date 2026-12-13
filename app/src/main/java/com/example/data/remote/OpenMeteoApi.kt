@@ -269,6 +269,8 @@ interface GeoSphereGridApi {
     @GET("nwp-v1-1h-2500m")
     suspend fun getGrid(
         @Query("bbox") bbox: String,
+        @Query("start") start: String,
+        @Query("end") end: String,
         @Query("parameters") parameters: List<String> = listOf("t2m", "u10m", "v10m"),
         @Query("output_format") outputFormat: String = "geojson"
     ): GeoSphereGridResponse
