@@ -6,6 +6,7 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import retrofit2.http.GET
+import retrofit2.http.Path
 import retrofit2.http.Query
 import java.util.concurrent.TimeUnit
 
@@ -212,8 +213,83 @@ interface NominatimReverseApi {
     ): NominatimReverseResponse
 }
 
+@JsonClass(generateAdapter = true)
+data class RainViewerResponse(
+    val host: String? = null,
+    val radar: RainViewerRadarDto? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class RainViewerRadarDto(
+    val past: List<RainViewerFrameDto>? = null,
+    val nowcast: List<RainViewerFrameDto>? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class RainViewerFrameDto(
+    val time: Long = 0L,
+    val path: String = ""
+)
+
+interface RainViewerApi {
+    @GET("weather-maps.json")
+    suspend fun getWeatherMaps(): RainViewerResponse
+}
+
+@JsonClass(generateAdapter = true)
+data class GeoSphereGridResponse(
+    val timestamps: List<String>? = null,
+    val features: List<GeoSphereGridFeatureDto>? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class GeoSphereGridFeatureDto(
+    val geometry: GeoSphereGridGeometryDto? = null,
+    val properties: GeoSphereGridPropertiesDto? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class GeoSphereGridGeometryDto(
+    val coordinates: List<List<Double>>? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class GeoSphereGridPropertiesDto(
+    val parameters: GeoSphereGridParametersDto? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class GeoSphereGridParametersDto(
+    val t2m: GeoSphereSeriesDto? = null,
+    val u10m: GeoSphereSeriesDto? = null,
+    val v10m: GeoSphereSeriesDto? = null
+)
+
+interface GeoSphereGridApi {
+    @GET("nwp-v1-1h-2500m")
+    suspend fun getGrid(
+        @Query("bbox") bbox: String,
+        @Query("parameters") parameters: List<String> = listOf("t2m", "u10m", "v10m"),
+        @Query("output_format") outputFormat: String = "geojson"
+    ): GeoSphereGridResponse
+}
+
+@JsonClass(generateAdapter = true)
+data class CountApiResponse(
+    val key: String? = null,
+    val value: Int? = null
+)
+
+interface FriendsTelemetryApi {
+    @GET("hit/{key}")
+    suspend fun hit(@Path("key") key: String): CountApiResponse
+
+    @GET("get/{key}")
+    suspend fun get(@Path("key") key: String): CountApiResponse
+}
+
 object OpenMeteoNetwork {
-    private val httpClient: OkHttpClient by lazy {
+    val sharedHttpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(12, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
@@ -229,7 +305,7 @@ object OpenMeteoNetwork {
     val forecastApi: OpenMeteoForecastApi by lazy {
         Retrofit.Builder()
             .baseUrl("https://api.open-meteo.com/v1/")
-            .client(httpClient)
+            .client(sharedHttpClient)
             .addConverterFactory(MoshiConverterFactory.create())
             .build()
             .create(OpenMeteoForecastApi::class.java)
@@ -238,7 +314,7 @@ object OpenMeteoNetwork {
     val geocodingApi: OpenMeteoGeocodingApi by lazy {
         Retrofit.Builder()
             .baseUrl("https://geocoding-api.open-meteo.com/v1/")
-            .client(httpClient)
+            .client(sharedHttpClient)
             .addConverterFactory(MoshiConverterFactory.create())
             .build()
             .create(OpenMeteoGeocodingApi::class.java)
@@ -247,7 +323,7 @@ object OpenMeteoNetwork {
     val photonApi: PhotonGeocodingApi by lazy {
         Retrofit.Builder()
             .baseUrl("https://photon.komoot.io/")
-            .client(httpClient)
+            .client(sharedHttpClient)
             .addConverterFactory(MoshiConverterFactory.create())
             .build()
             .create(PhotonGeocodingApi::class.java)
@@ -256,7 +332,7 @@ object OpenMeteoNetwork {
     val nominatimApi: NominatimReverseApi by lazy {
         Retrofit.Builder()
             .baseUrl("https://nominatim.openstreetmap.org/")
-            .client(httpClient)
+            .client(sharedHttpClient)
             .addConverterFactory(MoshiConverterFactory.create())
             .build()
             .create(NominatimReverseApi::class.java)
@@ -265,9 +341,36 @@ object OpenMeteoNetwork {
     val geoSphereApi: GeoSphereNowcastApi by lazy {
         Retrofit.Builder()
             .baseUrl("https://dataset.api.hub.geosphere.at/v1/timeseries/forecast/")
-            .client(httpClient)
+            .client(sharedHttpClient)
             .addConverterFactory(MoshiConverterFactory.create())
             .build()
             .create(GeoSphereNowcastApi::class.java)
+    }
+
+    val geoSphereGridApi: GeoSphereGridApi by lazy {
+        Retrofit.Builder()
+            .baseUrl("https://dataset.api.hub.geosphere.at/v1/grid/forecast/")
+            .client(sharedHttpClient)
+            .addConverterFactory(MoshiConverterFactory.create())
+            .build()
+            .create(GeoSphereGridApi::class.java)
+    }
+
+    val rainViewerApi: RainViewerApi by lazy {
+        Retrofit.Builder()
+            .baseUrl("https://api.rainviewer.com/public/")
+            .client(sharedHttpClient)
+            .addConverterFactory(MoshiConverterFactory.create())
+            .build()
+            .create(RainViewerApi::class.java)
+    }
+
+    val telemetryApi: FriendsTelemetryApi by lazy {
+        Retrofit.Builder()
+            .baseUrl("https://countapi.mileshilliard.com/api/v1/")
+            .client(sharedHttpClient)
+            .addConverterFactory(MoshiConverterFactory.create())
+            .build()
+            .create(FriendsTelemetryApi::class.java)
     }
 }

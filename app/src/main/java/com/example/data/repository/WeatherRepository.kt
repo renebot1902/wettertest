@@ -3,17 +3,24 @@ package com.example.data.repository
 import com.example.data.local.WeatherPreferences
 import com.example.data.location.LocationTracker
 import com.example.data.model.DailyForecastItem
+import com.example.data.model.FriendsAdminStats
+import com.example.data.model.GeoGridPoint
 import com.example.data.model.GeoSphereStep
 import com.example.data.model.HourlyPoint
 import com.example.data.model.LocationSearchResult
+import com.example.data.model.RadarDataBundle
+import com.example.data.model.RadarFrame
 import com.example.data.model.SavedLocation
 import com.example.data.model.WeatherSnapshot
+import com.example.data.remote.FriendsTelemetryApi
+import com.example.data.remote.GeoSphereGridApi
 import com.example.data.remote.GeoSphereNowcastApi
 import com.example.data.remote.OpenMeteoForecastApi
 import com.example.data.remote.OpenMeteoGeocodingApi
 import com.example.data.remote.OpenMeteoNetwork
 import com.example.data.remote.OpenMeteoResponse
 import com.example.data.remote.PhotonGeocodingApi
+import com.example.data.remote.RainViewerApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -26,13 +33,24 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
+object TelemetryKeys {
+    const val OPENS = "wetterblick_graz_opens_v1"
+    const val FRIENDS = "wetterblick_graz_friends_v1"
+    const val INSTALLS = "wetterblick_graz_installs_v1"
+    const val RADAR = "wetterblick_graz_radar_v1"
+    const val ALERTS = "wetterblick_graz_alerts_v1"
+}
+
 class WeatherRepository(
     private val locationTracker: LocationTracker,
     val preferences: WeatherPreferences,
     private val forecastApi: OpenMeteoForecastApi = OpenMeteoNetwork.forecastApi,
     private val geocodingApi: OpenMeteoGeocodingApi = OpenMeteoNetwork.geocodingApi,
     private val photonApi: PhotonGeocodingApi = OpenMeteoNetwork.photonApi,
-    private val geoSphereApi: GeoSphereNowcastApi = OpenMeteoNetwork.geoSphereApi
+    private val geoSphereApi: GeoSphereNowcastApi = OpenMeteoNetwork.geoSphereApi,
+    private val geoSphereGridApi: GeoSphereGridApi = OpenMeteoNetwork.geoSphereGridApi,
+    private val rainViewerApi: RainViewerApi = OpenMeteoNetwork.rainViewerApi,
+    private val telemetryApi: FriendsTelemetryApi = OpenMeteoNetwork.telemetryApi
 ) {
 
     fun hasLocationPermission(): Boolean = locationTracker.hasLocationPermission()
@@ -284,5 +302,97 @@ class WeatherRepository(
         val set = toMinutes(sunsetHm)
         if (set <= rise) return 0.5f
         return ((now - rise).toFloat() / (set - rise).toFloat()).coerceIn(0f, 1f)
+    }
+
+    suspend fun fetchRadarData(lat: Double, lon: Double): RadarDataBundle = withContext(Dispatchers.IO) {
+        coroutineScope {
+            val rainDeferred = async {
+                runCatching {
+                    val res = rainViewerApi.getWeatherMaps()
+                    val host = res.host?.takeIf { it.isNotBlank() } ?: "https://tilecache.rainviewer.com"
+                    val past = res.radar?.past.orEmpty().takeLast(6).map {
+                        RadarFrame(epochSeconds = it.time, path = it.path, isNowcast = false)
+                    }
+                    val nowcast = res.radar?.nowcast.orEmpty().take(4).map {
+                        RadarFrame(epochSeconds = it.time, path = it.path, isNowcast = true)
+                    }
+                    host to (past + nowcast).filter { it.path.isNotBlank() }
+                }.getOrDefault("https://tilecache.rainviewer.com" to emptyList())
+            }
+
+            val gridDeferred = async {
+                if (!isInsideAustria(lat, lon)) {
+                    emptyList()
+                } else {
+                    runCatching {
+                        val south = (lat - 0.30).coerceIn(46.3, 49.0)
+                        val north = (lat + 0.30).coerceIn(46.4, 49.1)
+                        val west = (lon - 0.42).coerceIn(9.4, 17.2)
+                        val east = (lon + 0.42).coerceIn(9.5, 17.3)
+                        val bbox = String.format(Locale.US, "%.4f,%.4f,%.4f,%.4f", south, west, north, east)
+                        val res = geoSphereGridApi.getGrid(bbox = bbox)
+                        val feat = res.features?.firstOrNull() ?: return@runCatching emptyList()
+                        val coords = feat.geometry?.coordinates.orEmpty()
+                        val params = feat.properties?.parameters ?: return@runCatching emptyList()
+                        val tData = params.t2m?.data.orEmpty()
+                        val uData = params.u10m?.data.orEmpty()
+                        val vData = params.v10m?.data.orEmpty()
+                        val step = (coords.size / 65).coerceAtLeast(1)
+                        buildList {
+                            var i = 0
+                            while (i < coords.size) {
+                                val c = coords[i]
+                                val tv = tData.getOrNull(i)
+                                if (c.size >= 2 && tv != null) {
+                                    add(
+                                        GeoGridPoint(
+                                            lat = c[1],
+                                            lon = c[0],
+                                            tempC = tv,
+                                            uWind = uData.getOrNull(i) ?: 0.0,
+                                            vWind = vData.getOrNull(i) ?: 0.0
+                                        )
+                                    )
+                                }
+                                i += step
+                            }
+                        }
+                    }.getOrDefault(emptyList())
+                }
+            }
+
+            val (host, frames) = rainDeferred.await()
+            val gridPoints = gridDeferred.await()
+            RadarDataBundle(
+                rainViewerHost = host,
+                frames = frames,
+                geoGridPoints = gridPoints,
+                isGeoSphereGrid = gridPoints.isNotEmpty()
+            )
+        }
+    }
+
+    suspend fun recordTelemetryHit(key: String) = withContext(Dispatchers.IO) {
+        runCatching { telemetryApi.hit(key) }
+    }
+
+    suspend fun fetchAdminStats(): FriendsAdminStats = withContext(Dispatchers.IO) {
+        coroutineScope {
+            val opens = async { runCatching { telemetryApi.get(TelemetryKeys.OPENS).value }.getOrNull() }
+            val friends = async { runCatching { telemetryApi.get(TelemetryKeys.FRIENDS).value }.getOrNull() }
+            val installs = async { runCatching { telemetryApi.get(TelemetryKeys.INSTALLS).value }.getOrNull() }
+            val radar = async { runCatching { telemetryApi.get(TelemetryKeys.RADAR).value }.getOrNull() }
+            val alerts = async { runCatching { telemetryApi.get(TelemetryKeys.ALERTS).value }.getOrNull() }
+            val stamp = SimpleDateFormat("HH:mm:ss", Locale.GERMAN).format(Date())
+            FriendsAdminStats(
+                totalOpens = opens.await(),
+                totalFriends = friends.await(),
+                totalInstalls = installs.await(),
+                totalRadarViews = radar.await(),
+                totalAlertsTriggered = alerts.await(),
+                isLoading = false,
+                lastRefreshedLabel = stamp
+            )
+        }
     }
 }

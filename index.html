@@ -1262,6 +1262,279 @@
       font-size: 14px;
       cursor: pointer;
     }
+
+    /* LIVE INTERACTIVE RADAR MAP (RainViewer + GeoSphere Wind & Temp Grid) */
+    .radar-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .radar-tab {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .radar-tab.active {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .radar-stage {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #081224;
+    }
+
+    #radarMapCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .radar-hud-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 8px;
+    }
+
+    .radar-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(5, 11, 24, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 11px;
+      font-weight: 700;
+      color: #f5f9ff;
+      pointer-events: auto;
+    }
+
+    .radar-zoom-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .radar-zoom-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(5, 11, 24, 0.84);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .radar-controls {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .radar-play-btn {
+      min-width: 40px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.18);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .radar-slider {
+      flex: 1;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    .radar-legend {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .radar-legend-bar {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #2dd4bf, #34d399, #ffd166, #ff6b6b);
+    }
+
+    /* Footer Links & Private Friends Cookie Banner */
+    .footer-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding-top: 6px;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .footer-link-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cookie-banner {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      z-index: 90;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px;
+      border-radius: 22px;
+      background: rgba(7, 16, 33, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
+      display: none;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .cookie-banner.visible {
+      display: flex;
+    }
+
+    .cookie-banner strong {
+      font-size: 14px;
+      color: #ffffff;
+    }
+
+    .cookie-banner p {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .cookie-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-cookie-ok {
+      flex: 1;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 13px;
+      border: none;
+      background: #34d399;
+      color: #04121c;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-cookie-min {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Private Admin Stats Grid */
+    .admin-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .admin-stat-box {
+      padding: 13px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .admin-stat-box span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .admin-stat-box strong {
+      font-size: 24px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .admin-pin-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .admin-pin-input {
+      flex: 1;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(5, 11, 24, 0.85);
+      color: #ffffff;
+      font-size: 16px;
+      letter-spacing: 0.2em;
+      outline: none;
+    }
   </style>
 </head>
 <body>
@@ -1370,6 +1643,45 @@
                 </div>
               </div>
             </div>
+          </div>
+        </section>
+
+        <!-- INTERACTIVE LIVE RADAR MAP (RainViewer + GeoSphere 1x1 km Wind & Temp) -->
+        <section class="card card-pad" id="liveRadarCard" aria-label="Live Regen-, Wind- und Temperaturradar">
+          <div class="card-header" style="margin-bottom:8px">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v4m0 10v4M3 12h4m10 0h4"></path><circle cx="12" cy="12" r="2"></circle></svg>
+              <span>Live-Radar &amp; GeoSphere Karte</span>
+            </div>
+            <span class="card-hint" id="radarSourceHint">RainViewer &amp; GeoSphere</span>
+          </div>
+
+          <div class="radar-tabs" id="radarTabs">
+            <button class="radar-tab active" data-layer="rain" type="button">&#127783; Regenradar</button>
+            <button class="radar-tab" data-layer="wind" type="button">&#128168; Windfeld</button>
+            <button class="radar-tab" data-layer="temp" type="button">&#127777; Temperatur</button>
+          </div>
+
+          <div class="radar-stage">
+            <canvas id="radarMapCanvas" aria-label="Interaktive Wetterradar-Karte"></canvas>
+            <div class="radar-hud-top">
+              <div class="radar-pill" id="radarTimeBadge">Lade Radar...</div>
+              <div class="radar-zoom-col">
+                <button class="radar-zoom-btn" id="radarZoomIn" type="button" aria-label="Hereinzoomen">+</button>
+                <button class="radar-zoom-btn" id="radarZoomOut" type="button" aria-label="Herauszoomen">&minus;</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="radar-controls" id="radarTimeControls">
+            <button class="radar-play-btn" id="radarPlayBtn" type="button">&#9646;&#9646; Pause</button>
+            <input class="radar-slider" id="radarSlider" type="range" min="0" max="10" value="0" aria-label="Radar Zeitstrahl">
+          </div>
+
+          <div class="radar-legend">
+            <span id="radarLegendMin">Leicht</span>
+            <div class="radar-legend-bar" id="radarLegendBar"></div>
+            <span id="radarLegendMax">Stark</span>
           </div>
         </section>
 
@@ -1599,8 +1911,88 @@
       </div>
     </div>
 
-    <footer class="footer-note" id="coordsNote">GeoSphere Austria &amp; Open-Meteo Live &middot; Privat auf deinem Ger&auml;t</footer>
+    <footer class="footer-bar">
+      <div class="footer-note" id="coordsNote">GeoSphere Austria &amp; Open-Meteo Live &middot; Privat f&uuml;r Freunde &amp; Bekannte (nicht kommerziell)</div>
+      <div class="footer-links">
+        <button class="footer-link-btn" id="openCookiePrefsBtn" type="button">Datenschutz &amp; Cookies</button>
+        <button class="footer-link-btn" id="openAdminBtn" type="button">&#128274; Admin-Statistik</button>
+      </div>
+    </footer>
   </main>
+
+  <!-- PRIVATE FRIENDS & FAMILY COOKIE NOTICE BANNER -->
+  <aside class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Privater Hinweis und Cookies">
+    <strong>Privat-App f&uuml;r Freunde &amp; Bekannte (kein kommerzieller Zweck)</strong>
+    <p>Diese Wetter-App wird rein privat im Freundeskreis geteilt. Mit deinem Einverst&auml;ndnis setzen wir ein kleines anonymes Statistik-Cookie, damit der Ersteller sehen kann, wie oft die App ge&ouml;ffnet, installiert und das Radar genutzt wurde. Es werden keine Werbedaten gesammelt.</p>
+    <div class="cookie-actions">
+      <button class="btn-cookie-ok" id="cookieAcceptBtn" type="button">Einverstanden</button>
+      <button class="btn-cookie-min" id="cookieDeclineBtn" type="button">Nur notwendig</button>
+    </div>
+  </aside>
+
+  <!-- PRIVATE PIN-PROTECTED ADMIN ANALYTICS MODAL -->
+  <div class="modal-backdrop" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="alert-modal">
+      <div class="modal-head">
+        <h2 id="adminModalTitle">&#128274; Admin-Bereich (Privat)</h2>
+        <button class="btn-dismiss" id="closeAdminModalBtn" type="button" aria-label="Schlie&szlig;en">&times;</button>
+      </div>
+
+      <div id="adminLockView" style="display:flex;flex-direction:column;gap:12px">
+        <p style="font-size:13px;color:#9eb6d4">Gib deinen Admin-PIN ein, um die Live-Nutzungs- und Download-Statistik deiner Freunde zu sehen.</p>
+        <div class="admin-pin-box">
+          <input class="admin-pin-input" id="adminPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN eingeben">
+          <button class="btn-install" id="adminUnlockBtn" type="button">&Ouml;ffnen</button>
+        </div>
+        <div id="adminPinError" style="font-size:12px;color:#ff6b6b;display:none">Falscher PIN.</div>
+      </div>
+
+      <div id="adminDashboardView" style="display:none;flex-direction:column;gap:14px">
+        <div class="admin-stats-grid">
+          <div class="admin-stat-box">
+            <span>App-Aufrufe (alle Freunde)</span>
+            <strong id="statGlobalOpens">--</strong>
+          </div>
+          <div class="admin-stat-box">
+            <span>Freunde / Ger&auml;te (Cookies)</span>
+            <strong id="statGlobalUsers">--</strong>
+          </div>
+          <div class="admin-stat-box">
+            <span>App-Installationen / Downloads</span>
+            <strong id="statGlobalInstalls">--</strong>
+          </div>
+          <div class="admin-stat-box">
+            <span>Radar-Aufrufe</span>
+            <strong id="statGlobalRadar">--</strong>
+          </div>
+          <div class="admin-stat-box">
+            <span>Aktive Wetter-Alarme</span>
+            <strong id="statGlobalAlerts">--</strong>
+          </div>
+          <div class="admin-stat-box">
+            <span>Aufrufe dieses Ger&auml;ts</span>
+            <strong id="statLocalOpens">--</strong>
+          </div>
+        </div>
+
+        <div class="perm-box" style="flex-direction:column;align-items:flex-start;gap:4px">
+          <strong style="font-size:13px">Ger&auml;te- &amp; Cookie-Status</strong>
+          <span style="font-size:12px;color:#9eb6d4" id="adminCookieStatus">Cookie-ID: --</span>
+          <span style="font-size:12px;color:#9eb6d4" id="adminDataSource">Wetterquelle: --</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div class="modal-section-title" style="margin-bottom:2px">Admin-PIN &auml;ndern</div>
+          <div class="admin-pin-box">
+            <input class="admin-pin-input" id="adminNewPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Neuer PIN (4-8 Ziffern)">
+            <button class="sound-play-btn" id="adminSavePinBtn" type="button">Speichern</button>
+          </div>
+        </div>
+
+        <button class="btn-test-alert" id="adminRefreshStatsBtn" type="button">Live-Zahlen aktualisieren</button>
+      </div>
+    </div>
+  </div>
 
   <!-- WEATHER ALERT & ACOUSTIC SIGNAL STUDIO MODAL -->
   <div class="modal-backdrop" id="alertModal" role="dialog" aria-modal="true" aria-labelledby="alertModalTitle">
@@ -3539,6 +3931,7 @@
             savePrefs();
             renderSnapshot();
             evaluateWeatherAlerts(state.snapshot, state.geosphere, true);
+            refreshRadarForLocation(loc);
             setStatus("", false);
           })
           .catch(function () {
@@ -3960,6 +4353,7 @@
       window.addEventListener("appinstalled", function () {
         state.deferredInstallPrompt = null;
         byId("installBanner").classList.remove("visible");
+        trackGlobalMetric("installs");
       });
 
       byId("installAppBtn").addEventListener("click", function () {
@@ -3976,8 +4370,598 @@
         byId("installBanner").classList.remove("visible");
       });
 
+      /* =====================================================================
+         INTERACTIVE LIVE RADAR MAP (CartoDB Dark + RainViewer + GeoSphere Grid)
+         ===================================================================== */
+      var radarState = {
+        layer: "rain",
+        zoom: 10,
+        lat: 47.0707,
+        lon: 15.4395,
+        frames: [],
+        host: "https://tilecache.rainviewer.com",
+        frameIdx: 0,
+        playing: true,
+        lastStepMs: 0,
+        tileCache: {},
+        geoGrid: null,
+        windStreams: []
+      };
+
+      for (var rw = 0; rw < 90; rw++) {
+        radarState.windStreams.push({
+          x: Math.random(),
+          y: Math.random(),
+          life: Math.random(),
+          speed: 0.7 + Math.random() * 0.65
+        });
+      }
+
+      function latLonToTileFloat(lat, lon, z) {
+        var n = Math.pow(2, z);
+        var x = ((lon + 180) / 360) * n;
+        var latRad = (lat * Math.PI) / 180;
+        var y = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+        return { x: x, y: y };
+      }
+
+      function getCachedTile(url) {
+        if (radarState.tileCache[url]) return radarState.tileCache[url];
+        var img = new Image();
+        img.crossOrigin = "anonymous";
+        var entry = { img: img, loaded: false, failed: false };
+        img.onload = function () { entry.loaded = true; };
+        img.onerror = function () { entry.failed = true; };
+        img.src = url;
+        radarState.tileCache[url] = entry;
+        return entry;
+      }
+
+      function fetchRainViewerFrames() {
+        return fetch("https://api.rainviewer.com/public/weather-maps.json")
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (!d || !d.radar) return;
+            radarState.host = d.host || "https://tilecache.rainviewer.com";
+            var past = d.radar.past || [];
+            var nowcast = d.radar.nowcast || [];
+            var combined = [];
+            var i;
+            for (i = Math.max(0, past.length - 8); i < past.length; i++) {
+              combined.push({ time: past[i].time, path: past[i].path, isForecast: false });
+            }
+            for (i = 0; i < nowcast.length; i++) {
+              combined.push({ time: nowcast[i].time, path: nowcast[i].path, isForecast: true });
+            }
+            if (combined.length) {
+              radarState.frames = combined;
+              radarState.frameIdx = Math.max(0, Math.min(past.length > 0 ? Math.min(7, past.length - 1) : 0, combined.length - 1));
+              var slider = byId("radarSlider");
+              slider.max = String(combined.length - 1);
+              slider.value = String(radarState.frameIdx);
+            }
+          })
+          .catch(function () {});
+      }
+
+      function fetchGeoSphereGridField(lat, lon) {
+        var deltaLat = 0.42;
+        var deltaLon = 0.62;
+        var south = (lat - deltaLat).toFixed(3);
+        var north = (lat + deltaLat).toFixed(3);
+        var west = (lon - deltaLon).toFixed(3);
+        var east = (lon + deltaLon).toFixed(3);
+
+        if (!isInsideAustria(lat, lon)) {
+          radarState.geoGrid = null;
+          return Promise.resolve();
+        }
+
+        var url = "https://dataset.api.hub.geosphere.at/v1/grid/forecast/nwp-v1-1h-2500m"
+          + "?parameters=t2m&parameters=u10m&parameters=v10m"
+          + "&bbox=" + encodeURIComponent(south + "," + west + "," + north + "," + east)
+          + "&output_format=geojson";
+
+        return fetch(url)
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (!d || !d.features || !d.features.length) return;
+            var feat = d.features[0];
+            var coords = feat.geometry && feat.geometry.coordinates;
+            var params = feat.properties && feat.properties.parameters;
+            if (!coords || !params || !params.t2m || !params.t2m.data) return;
+
+            var tData = params.t2m.data;
+            var uData = (params.u10m && params.u10m.data) ? params.u10m.data : [];
+            var vData = (params.v10m && params.v10m.data) ? params.v10m.data : [];
+            var step = Math.max(1, Math.floor(coords.length / 80));
+            var points = [];
+            for (var i = 0; i < coords.length; i += step) {
+              var c = coords[i];
+              var tv = tData[i];
+              if (!c || c.length < 2 || tv === null || typeof tv === "undefined") continue;
+              var uv = safeNum(uData[i], 0);
+              var vv = safeNum(vData[i], 0);
+              points.push({
+                lon: Number(c[0]),
+                lat: Number(c[1]),
+                tempC: Number(tv),
+                u: uv,
+                v: vv
+              });
+            }
+            if (points.length) {
+              radarState.geoGrid = {
+                source: "GeoSphere Austria Grid",
+                points: points
+              };
+            }
+          })
+          .catch(function () {
+            radarState.geoGrid = null;
+          });
+      }
+
+      function refreshRadarForLocation(loc) {
+        if (!loc) return;
+        radarState.lat = loc.lat;
+        radarState.lon = loc.lon;
+        fetchRainViewerFrames();
+        fetchGeoSphereGridField(loc.lat, loc.lon);
+      }
+
+      function tempToRgb(tempC) {
+        if (tempC <= -4) return "56, 189, 248";
+        if (tempC <= 4) return "45, 212, 191";
+        if (tempC <= 13) return "52, 211, 153";
+        if (tempC <= 22) return "255, 209, 102";
+        return "255, 107, 107";
+      }
+
+      function updateRadarLegendUi() {
+        var isRain = radarState.layer === "rain";
+        byId("radarTimeControls").style.display = isRain ? "flex" : "none";
+        if (isRain) {
+          byId("radarLegendMin").textContent = "Leichter Regen";
+          byId("radarLegendMax").textContent = "Stark / Schnee";
+          byId("radarLegendBar").style.background = "linear-gradient(90deg, #38bdf8, #2dd4bf, #ffd166, #ff6b6b, #d8b4fe)";
+          byId("radarSourceHint").textContent = "RainViewer Live-Radar";
+        } else if (radarState.layer === "wind") {
+          byId("radarLegendMin").textContent = "Ruhig (5 km/h)";
+          byId("radarLegendMax").textContent = "Sturm (60+ km/h)";
+          byId("radarLegendBar").style.background = "linear-gradient(90deg, #38bdf8, #2dd4bf, #ffb547, #ff6b6b)";
+          byId("radarSourceHint").textContent = radarState.geoGrid ? "GeoSphere Austria Windfeld" : "Live Windfeld";
+        } else {
+          byId("radarLegendMin").textContent = "-5\u00B0C Frost";
+          byId("radarLegendMax").textContent = "+30\u00B0C Hitze";
+          byId("radarLegendBar").style.background = "linear-gradient(90deg, #38bdf8, #2dd4bf, #34d399, #ffd166, #ff6b6b)";
+          byId("radarSourceHint").textContent = radarState.geoGrid ? "GeoSphere 1\u00D71/2.5 km W\u00E4rme" : "Live Temperatur-Heatmap";
+        }
+      }
+
+      function animateRadarMap(ts) {
+        var canvas = byId("radarMapCanvas");
+        if (!canvas) return;
+        var setup = setupHiDpiCanvas(canvas);
+        var ctx = setup.ctx;
+        var w = setup.w;
+        var h = setup.h;
+
+        // Advance rain radar animation every 750ms
+        if (radarState.layer === "rain" && radarState.playing && radarState.frames.length > 1) {
+          if (ts - radarState.lastStepMs > 780) {
+            radarState.lastStepMs = ts;
+            radarState.frameIdx = (radarState.frameIdx + 1) % radarState.frames.length;
+            byId("radarSlider").value = String(radarState.frameIdx);
+          }
+        }
+
+        ctx.fillStyle = "#081224";
+        ctx.fillRect(0, 0, w, h);
+
+        var z = radarState.zoom;
+        var centerTile = latLonToTileFloat(radarState.lat, radarState.lon, z);
+        var tileSize = 256;
+        var centerPxX = centerTile.x * tileSize;
+        var centerPxY = centerTile.y * tileSize;
+        var originX = centerPxX - w / 2;
+        var originY = centerPxY - h / 2;
+
+        var startTileX = Math.floor(originX / tileSize);
+        var endTileX = Math.floor((originX + w) / tileSize);
+        var startTileY = Math.floor(originY / tileSize);
+        var endTileY = Math.floor((originY + h) / tileSize);
+        var maxTile = Math.pow(2, z);
+
+        // 1. Crisp CartoDB Dark Matter Street Map Base Tiles
+        var tx, ty;
+        for (tx = startTileX; tx <= endTileX; tx++) {
+          for (ty = startTileY; ty <= endTileY; ty++) {
+            if (ty < 0 || ty >= maxTile) continue;
+            var wrapX = ((tx % maxTile) + maxTile) % maxTile;
+            var dx = Math.round(tx * tileSize - originX);
+            var dy = Math.round(ty * tileSize - originY);
+            var baseUrl = "https://basemaps.cartocdn.com/dark_all/" + z + "/" + wrapX + "/" + ty + "@2x.png";
+            var baseEntry = getCachedTile(baseUrl);
+            if (baseEntry.loaded) {
+              ctx.drawImage(baseEntry.img, dx, dy, tileSize, tileSize);
+            }
+          }
+        }
+
+        // 2. Active Radar Layer Overlay
+        if (radarState.layer === "rain") {
+          var frame = radarState.frames[radarState.frameIdx];
+          if (frame) {
+            ctx.save();
+            ctx.globalAlpha = 0.78;
+            for (tx = startTileX; tx <= endTileX; tx++) {
+              for (ty = startTileY; ty <= endTileY; ty++) {
+                if (ty < 0 || ty >= maxTile) continue;
+                var wrapX2 = ((tx % maxTile) + maxTile) % maxTile;
+                var rdx = Math.round(tx * tileSize - originX);
+                var rdy = Math.round(ty * tileSize - originY);
+                var rvUrl = radarState.host + frame.path + "/256/" + z + "/" + wrapX2 + "/" + ty + "/2/1_1.png";
+                var rvEntry = getCachedTile(rvUrl);
+                if (rvEntry.loaded) {
+                  ctx.drawImage(rvEntry.img, rdx, rdy, tileSize, tileSize);
+                }
+              }
+            }
+            ctx.restore();
+
+            var fDate = new Date(frame.time * 1000);
+            var fHm = String(fDate.getHours()).padStart(2, "0") + ":" + String(fDate.getMinutes()).padStart(2, "0");
+            byId("radarTimeBadge").textContent = (frame.isForecast ? "Vorhersage \u00B7 " : "Live-Radar \u00B7 ") + fHm + " Uhr";
+          } else {
+            byId("radarTimeBadge").textContent = "Regenradar l\u00E4dt...";
+          }
+        } else if (radarState.layer === "wind") {
+          // Animated GeoSphere Austria Wind Vector Streamlines on Street Map
+          var spd = Math.max(5, Math.min(75, state.windSpeed));
+          var flowAngle = ((state.windDir + 90) * Math.PI) / 180;
+          var vx = Math.cos(flowAngle);
+          var vy = Math.sin(flowAngle);
+          var wCol = spd < 18 ? "#38bdf8" : (spd < 34 ? "#2dd4bf" : (spd < 50 ? "#ffb547" : "#ff6b6b"));
+
+          for (var wi = 0; wi < radarState.windStreams.length; wi++) {
+            var wp = radarState.windStreams[wi];
+            var step = (0.0022 + spd * 0.0003) * wp.speed;
+            wp.x += vx * step;
+            wp.y += vy * step;
+            wp.life += 0.014;
+            if (wp.x < -0.05 || wp.x > 1.05 || wp.y < -0.05 || wp.y > 1.05 || wp.life > 1) {
+              wp.x = Math.random();
+              wp.y = Math.random();
+              wp.life = 0;
+            }
+            var px = wp.x * w;
+            var py = wp.y * h;
+            var tx2 = px - vx * (18 + spd * 0.45);
+            var ty2 = py - vy * (18 + spd * 0.45);
+            ctx.globalAlpha = Math.sin(wp.life * Math.PI) * 0.88;
+            ctx.strokeStyle = wCol;
+            ctx.lineWidth = 2;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(tx2, ty2);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+
+          // Overlay real GeoSphere vector arrows if grid points available
+          if (radarState.geoGrid && radarState.geoGrid.points.length) {
+            var pts = radarState.geoGrid.points;
+            for (var gp = 0; gp < pts.length; gp += 3) {
+              var pt = pts[gp];
+              var tilePos = latLonToTileFloat(pt.lat, pt.lon, z);
+              var gx = tilePos.x * tileSize - originX;
+              var gy = tilePos.y * tileSize - originY;
+              if (gx < 16 || gx > w - 16 || gy < 16 || gy > h - 16) continue;
+              var gAngle = Math.atan2(-pt.v, pt.u);
+              ctx.save();
+              ctx.translate(gx, gy);
+              ctx.rotate(gAngle);
+              ctx.strokeStyle = "rgba(255,255,255,0.75)";
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.moveTo(-6, 0);
+              ctx.lineTo(6, 0);
+              ctx.lineTo(2, -3.5);
+              ctx.moveTo(6, 0);
+              ctx.lineTo(2, 3.5);
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+
+          byId("radarTimeBadge").textContent = "Windfeld \u00B7 " + Math.round(state.windSpeed) + " km/h aus " + compassDir(state.windDir);
+        } else {
+          // GeoSphere / Local Thermal Heatmap Layer
+          var baseTemp = state.snapshot ? state.snapshot.tempC : 10;
+          var gridPts = (radarState.geoGrid && radarState.geoGrid.points.length) ? radarState.geoGrid.points : null;
+
+          if (gridPts) {
+            for (var tp = 0; tp < gridPts.length; tp++) {
+              var hp = gridPts[tp];
+              var tTile = latLonToTileFloat(hp.lat, hp.lon, z);
+              var hx = tTile.x * tileSize - originX;
+              var hy = tTile.y * tileSize - originY;
+              if (hx < -60 || hx > w + 60 || hy < -60 || hy > h + 60) continue;
+              var rgb = tempToRgb(hp.tempC);
+              var rad = ctx.createRadialGradient(hx, hy, 4, hx, hy, 54);
+              rad.addColorStop(0, "rgba(" + rgb + ", 0.38)");
+              rad.addColorStop(1, "rgba(" + rgb + ", 0)");
+              ctx.fillStyle = rad;
+              ctx.beginPath();
+              ctx.arc(hx, hy, 54, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            // Crisp neighborhood temperature tags
+            ctx.font = "700 10px -apple-system, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            for (var lb = 0; lb < gridPts.length; lb += 6) {
+              var lp = gridPts[lb];
+              var lTile = latLonToTileFloat(lp.lat, lp.lon, z);
+              var lx = lTile.x * tileSize - originX;
+              var ly = lTile.y * tileSize - originY;
+              if (lx < 28 || lx > w - 28 || ly < 42 || ly > h - 20) continue;
+              ctx.fillStyle = "rgba(5, 11, 24, 0.78)";
+              ctx.beginPath();
+              ctx.roundRect ? ctx.roundRect(lx - 18, ly - 9, 36, 18, 6) : ctx.rect(lx - 18, ly - 9, 36, 18);
+              ctx.fill();
+              ctx.fillStyle = "#ffffff";
+              ctx.fillText(fmtTemp(lp.tempC), lx, ly);
+            }
+          } else {
+            var rgbNow = tempToRgb(baseTemp);
+            var hGrad = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, Math.max(w, h) * 0.65);
+            hGrad.addColorStop(0, "rgba(" + rgbNow + ", 0.44)");
+            hGrad.addColorStop(1, "rgba(" + rgbNow + ", 0.1)");
+            ctx.fillStyle = hGrad;
+            ctx.fillRect(0, 0, w, h);
+          }
+
+          byId("radarTimeBadge").textContent = "Temperatur-Karte \u00B7 " + fmtTemp(baseTemp);
+        }
+
+        // 3. Glowing Exact GPS Location Marker in Center
+        var pulse = 0.5 + 0.5 * Math.sin(ts * 0.005);
+        ctx.fillStyle = "rgba(56, 189, 248, " + (0.28 + pulse * 0.2).toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.arc(w / 2, h / 2, 13 + pulse * 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(w / 2, h / 2, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffb547";
+        ctx.beginPath();
+        ctx.arc(w / 2, h / 2, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        requestAnimationFrame(animateRadarMap);
+      }
+
+      byId("radarTabs").addEventListener("click", function (e) {
+        var btn = e.target.closest(".radar-tab");
+        if (!btn) return;
+        radarState.layer = btn.getAttribute("data-layer") || "rain";
+        var tabs = byId("radarTabs").children;
+        for (var i = 0; i < tabs.length; i++) {
+          tabs[i].classList.toggle("active", tabs[i] === btn);
+        }
+        updateRadarLegendUi();
+        trackGlobalMetric("radar");
+      });
+
+      byId("radarZoomIn").addEventListener("click", function () {
+        radarState.zoom = Math.min(13, radarState.zoom + 1);
+      });
+
+      byId("radarZoomOut").addEventListener("click", function () {
+        radarState.zoom = Math.max(7, radarState.zoom - 1);
+      });
+
+      byId("radarPlayBtn").addEventListener("click", function () {
+        radarState.playing = !radarState.playing;
+        byId("radarPlayBtn").textContent = radarState.playing ? "\u23F8 Pause" : "\u25B6 Play";
+      });
+
+      byId("radarSlider").addEventListener("input", function (e) {
+        radarState.playing = false;
+        byId("radarPlayBtn").textContent = "\u25B6 Play";
+        radarState.frameIdx = parseInt(e.target.value, 10) || 0;
+      });
+
+      /* =====================================================================
+         FRIENDS & FAMILY COOKIES + PRIVATE PIN ADMIN ANALYTICS
+         ===================================================================== */
+      var METRIC_KEYS = {
+        opens: "wetterblick_graz_opens_v1",
+        users: "wetterblick_graz_friends_v1",
+        installs: "wetterblick_graz_installs_v1",
+        radar: "wetterblick_graz_radar_v1",
+        alerts: "wetterblick_graz_alerts_v1"
+      };
+      var ADMIN_PIN_STORAGE = "wetterblick_admin_pin_v1";
+      var LOCAL_OPENS_STORAGE = "wetterblick_local_opens_v1";
+
+      function setCookie(name, value, days) {
+        var expires = "";
+        if (days) {
+          var d = new Date();
+          d.setTime(d.getTime() + days * 86400000);
+          expires = "; expires=" + d.toUTCString();
+        }
+        document.cookie = name + "=" + encodeURIComponent(value) + expires + "; path=/; SameSite=Lax";
+      }
+
+      function getCookie(name) {
+        var eq = name + "=";
+        var parts = document.cookie.split(";");
+        for (var i = 0; i < parts.length; i++) {
+          var c = parts[i].trim();
+          if (c.indexOf(eq) === 0) return decodeURIComponent(c.substring(eq.length));
+        }
+        return "";
+      }
+
+      function getAdminPin() {
+        try { return localStorage.getItem(ADMIN_PIN_STORAGE) || "2026"; } catch (e) { return "2026"; }
+      }
+
+      function bumpLocalOpens() {
+        try {
+          var c = parseInt(localStorage.getItem(LOCAL_OPENS_STORAGE) || "0", 10) + 1;
+          localStorage.setItem(LOCAL_OPENS_STORAGE, String(c));
+          return c;
+        } catch (e) { return 1; }
+      }
+
+      function trackGlobalMetric(metricName) {
+        if (getCookie("wb_cookie_consent") !== "accepted") return;
+        var key = METRIC_KEYS[metricName];
+        if (!key) return;
+        fetch("https://countapi.mileshilliard.com/api/v1/hit/" + encodeURIComponent(key))
+          .catch(function () {});
+      }
+
+      function fetchGlobalMetric(metricName) {
+        var key = METRIC_KEYS[metricName];
+        return fetch("https://countapi.mileshilliard.com/api/v1/get/" + encodeURIComponent(key))
+          .then(function (r) { return r.ok ? r.json() : { value: 0 }; })
+          .then(function (d) { return safeNum(d && d.value, 0); })
+          .catch(function () { return 0; });
+      }
+
+      function initFriendsCookieSession() {
+        bumpLocalOpens();
+        var consent = getCookie("wb_cookie_consent");
+        if (!consent) {
+          byId("cookieBanner").classList.add("visible");
+          return;
+        }
+        if (consent === "accepted") {
+          var fid = getCookie("wb_friend_id");
+          if (!fid) {
+            fid = "wb-" + Math.random().toString(36).slice(2, 10);
+            setCookie("wb_friend_id", fid, 365);
+            trackGlobalMetric("users");
+          }
+          trackGlobalMetric("opens");
+          if (isStandaloneMode && !getCookie("wb_pwa_counted")) {
+            setCookie("wb_pwa_counted", "1", 365);
+            trackGlobalMetric("installs");
+          }
+        }
+      }
+
+      byId("cookieAcceptBtn").addEventListener("click", function () {
+        setCookie("wb_cookie_consent", "accepted", 365);
+        byId("cookieBanner").classList.remove("visible");
+        var fid = getCookie("wb_friend_id");
+        if (!fid) {
+          fid = "wb-" + Math.random().toString(36).slice(2, 10);
+          setCookie("wb_friend_id", fid, 365);
+          trackGlobalMetric("users");
+        }
+        trackGlobalMetric("opens");
+      });
+
+      byId("cookieDeclineBtn").addEventListener("click", function () {
+        setCookie("wb_cookie_consent", "essential", 365);
+        setCookie("wb_friend_id", "", -1);
+        byId("cookieBanner").classList.remove("visible");
+      });
+
+      byId("openCookiePrefsBtn").addEventListener("click", function () {
+        byId("cookieBanner").classList.add("visible");
+      });
+
+      function loadAdminDashboardNumbers() {
+        byId("statGlobalOpens").textContent = "...";
+        byId("statGlobalUsers").textContent = "...";
+        byId("statGlobalInstalls").textContent = "...";
+        byId("statGlobalRadar").textContent = "...";
+        byId("statGlobalAlerts").textContent = "...";
+
+        var localOpens = 1;
+        try { localOpens = parseInt(localStorage.getItem(LOCAL_OPENS_STORAGE) || "1", 10); } catch (e) {}
+        byId("statLocalOpens").textContent = String(localOpens);
+
+        var consent = getCookie("wb_cookie_consent") || "noch nicht gew\u00E4hlt";
+        var fid = getCookie("wb_friend_id") || "deaktiviert";
+        byId("adminCookieStatus").textContent = "Status: " + consent + " \u00B7 Cookie-ID: " + fid;
+        byId("adminDataSource").textContent = "Wetterquelle: " + (state.geosphere && state.geosphere.active ? "GeoSphere Austria (1\u00D71 km)" : "Open-Meteo HD");
+
+        Promise.all([
+          fetchGlobalMetric("opens"),
+          fetchGlobalMetric("users"),
+          fetchGlobalMetric("installs"),
+          fetchGlobalMetric("radar"),
+          fetchGlobalMetric("alerts")
+        ]).then(function (vals) {
+          byId("statGlobalOpens").textContent = String(vals[0]);
+          byId("statGlobalUsers").textContent = String(vals[1]);
+          byId("statGlobalInstalls").textContent = String(vals[2]);
+          byId("statGlobalRadar").textContent = String(vals[3]);
+          byId("statGlobalAlerts").textContent = String(vals[4]);
+        });
+      }
+
+      byId("openAdminBtn").addEventListener("click", function () {
+        byId("adminPinError").style.display = "none";
+        byId("adminPinInput").value = "";
+        byId("adminLockView").style.display = "flex";
+        byId("adminDashboardView").style.display = "none";
+        byId("adminModal").classList.add("open");
+      });
+
+      byId("closeAdminModalBtn").addEventListener("click", function () {
+        byId("adminModal").classList.remove("open");
+      });
+
+      byId("adminModal").addEventListener("click", function (e) {
+        if (e.target === byId("adminModal")) byId("adminModal").classList.remove("open");
+      });
+
+      function tryUnlockAdmin() {
+        if (byId("adminPinInput").value.trim() === getAdminPin()) {
+          byId("adminPinError").style.display = "none";
+          byId("adminLockView").style.display = "none";
+          byId("adminDashboardView").style.display = "flex";
+          loadAdminDashboardNumbers();
+        } else {
+          byId("adminPinError").style.display = "block";
+        }
+      }
+
+      byId("adminUnlockBtn").addEventListener("click", tryUnlockAdmin);
+      byId("adminPinInput").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") tryUnlockAdmin();
+      });
+
+      byId("adminRefreshStatsBtn").addEventListener("click", loadAdminDashboardNumbers);
+      byId("adminSavePinBtn").addEventListener("click", function () {
+        var np = byId("adminNewPinInput").value.trim();
+        if (np.length >= 4) {
+          try { localStorage.setItem(ADMIN_PIN_STORAGE, np); } catch (e) {}
+          byId("adminNewPinInput").value = "";
+          setStatus("Neuer Admin-PIN wurde lokal gespeichert.", false);
+        }
+      });
+
+      byId("enablePushBtn").addEventListener("click", function () {
+        trackGlobalMetric("alerts");
+      });
+
       /* Boot */
       loadPrefs();
+      initFriendsCookieSession();
+      updateRadarLegendUi();
       byId("unitBtn").textContent = state.useFahrenheit ? "\u00B0F" : "\u00B0C";
       renderAlertModalUi();
       applyTheme("sunny");
@@ -3985,6 +4969,7 @@
       requestAnimationFrame(drawHeroScene);
       requestAnimationFrame(animateWindTunnel);
       requestAnimationFrame(animateHumidity);
+      requestAnimationFrame(animateRadarMap);
 
       if (state.location) {
         loadWeather(state.location);

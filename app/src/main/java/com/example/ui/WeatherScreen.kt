@@ -66,13 +66,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
+import com.example.data.model.RadarDataBundle
+import com.example.data.model.RadarLayer
 import com.example.data.model.UpcomingHazard
 import com.example.data.model.WeatherAtmosphere
 import com.example.data.model.WeatherSnapshot
+import com.example.ui.components.AdminAnalyticsSheet
 import com.example.ui.components.DailyForecastCard
+import com.example.ui.components.FriendsFooterRow
+import com.example.ui.components.FriendsPrivacyConsentCard
 import com.example.ui.components.GlassWeatherCard
 import com.example.ui.components.HourlyTemperatureSplineCard
 import com.example.ui.components.HumidityWaveCard
+import com.example.ui.components.LiveRadarCard
 import com.example.ui.components.LocationSearchSheet
 import com.example.ui.components.PressureAndCloudsRow
 import com.example.ui.components.SunArcCard
@@ -100,6 +106,15 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
     val upcomingHazard by viewModel.upcomingHazard.collectAsStateWithLifecycle()
     val isAlertSheetVisible by viewModel.isAlertSheetVisible.collectAsStateWithLifecycle()
     val hasNotificationPermission by viewModel.hasNotificationPermission.collectAsStateWithLifecycle()
+    val radarData by viewModel.radarData.collectAsStateWithLifecycle()
+    val activeRadarLayer by viewModel.activeRadarLayer.collectAsStateWithLifecycle()
+    val analyticsConsent by viewModel.analyticsConsent.collectAsStateWithLifecycle()
+    val showConsentCard by viewModel.showConsentCard.collectAsStateWithLifecycle()
+    val friendDeviceId by viewModel.friendDeviceId.collectAsStateWithLifecycle()
+    val localOpenCount by viewModel.localOpenCount.collectAsStateWithLifecycle()
+    val adminPin by viewModel.adminPin.collectAsStateWithLifecycle()
+    val isAdminSheetVisible by viewModel.isAdminSheetVisible.collectAsStateWithLifecycle()
+    val adminStats by viewModel.adminStats.collectAsStateWithLifecycle()
 
     val locationPermissions = arrayOf(
         Manifest.permission.ACCESS_FINE_LOCATION,
@@ -189,6 +204,14 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
                                     snapshot = state.snapshot,
                                     upcomingHazard = upcomingHazard,
                                     useFahrenheit = useFahrenheit,
+                                    radarData = radarData,
+                                    activeRadarLayer = activeRadarLayer,
+                                    showConsentCard = showConsentCard,
+                                    onSelectRadarLayer = viewModel::selectRadarLayer,
+                                    onAcceptConsent = viewModel::acceptFriendsAnalytics,
+                                    onDeclineConsent = viewModel::declineFriendsAnalytics,
+                                    onOpenPrivacyNotice = viewModel::showPrivacyConsentCard,
+                                    onOpenAdmin = viewModel::openAdminSheet,
                                     onOpenAlerts = viewModel::openAlertSheet
                                 )
                             }
@@ -239,6 +262,20 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
                             viewModel.sendTestAlert()
                         },
                         onDismiss = viewModel::closeAlertSheet
+                    )
+                }
+
+                if (isAdminSheetVisible) {
+                    AdminAnalyticsSheet(
+                        expectedPin = adminPin,
+                        stats = adminStats,
+                        localOpenCount = localOpenCount,
+                        consent = analyticsConsent,
+                        friendDeviceId = friendDeviceId,
+                        isGeoSphereActive = successSnapshot?.isGeoSphereActive == true,
+                        onRefreshStats = viewModel::refreshAdminStats,
+                        onChangePin = viewModel::changeAdminPin,
+                        onDismiss = viewModel::closeAdminSheet
                     )
                 }
             }
@@ -399,6 +436,14 @@ private fun WeatherDashboardContent(
     snapshot: WeatherSnapshot,
     upcomingHazard: UpcomingHazard?,
     useFahrenheit: Boolean,
+    radarData: RadarDataBundle,
+    activeRadarLayer: RadarLayer,
+    showConsentCard: Boolean,
+    onSelectRadarLayer: (RadarLayer) -> Unit,
+    onAcceptConsent: () -> Unit,
+    onDeclineConsent: () -> Unit,
+    onOpenPrivacyNotice: () -> Unit,
+    onOpenAdmin: () -> Unit,
     onOpenAlerts: () -> Unit
 ) {
     val scrollState = rememberScrollState()
@@ -415,41 +460,65 @@ private fun WeatherDashboardContent(
 
         if (isWide) {
             // Canonical 2-column tablet/foldable layout
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .widthIn(max = 1120.dp)
                     .align(Alignment.TopCenter),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.Top
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                if (showConsentCard) {
+                    FriendsPrivacyConsentCard(
+                        onAccept = onAcceptConsent,
+                        onEssentialOnly = onDeclineConsent
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.Top
                 ) {
-                    if (upcomingHazard != null) {
-                        UpcomingHazardBanner(
-                            hazard = upcomingHazard,
-                            onOpenSettings = onOpenAlerts
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        if (upcomingHazard != null) {
+                            UpcomingHazardBanner(
+                                hazard = upcomingHazard,
+                                onOpenSettings = onOpenAlerts
+                            )
+                        }
+                        WeatherHeroCard(snapshot = snapshot, useFahrenheit = useFahrenheit)
+                        LiveRadarCard(
+                            snapshot = snapshot,
+                            radarData = radarData,
+                            activeLayer = activeRadarLayer,
+                            useFahrenheit = useFahrenheit,
+                            onSelectLayer = onSelectRadarLayer
+                        )
+                        DailyForecastCard(
+                            daily = snapshot.dailyForecast,
+                            currentTempC = snapshot.currentTempC,
+                            useFahrenheit = useFahrenheit
                         )
                     }
-                    WeatherHeroCard(snapshot = snapshot, useFahrenheit = useFahrenheit)
-                    DailyForecastCard(
-                        daily = snapshot.dailyForecast,
-                        currentTempC = snapshot.currentTempC,
-                        useFahrenheit = useFahrenheit
-                    )
+                    Column(
+                        modifier = Modifier.weight(1.1f),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        HourlyTemperatureSplineCard(
+                            hourly = snapshot.hourlyForecast,
+                            useFahrenheit = useFahrenheit
+                        )
+                        GraphicsGridSection(snapshot = snapshot)
+                    }
                 }
-                Column(
-                    modifier = Modifier.weight(1.1f),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    HourlyTemperatureSplineCard(
-                        hourly = snapshot.hourlyForecast,
-                        useFahrenheit = useFahrenheit
-                    )
-                    GraphicsGridSection(snapshot = snapshot)
-                }
+
+                FriendsFooterRow(
+                    onOpenPrivacyNotice = onOpenPrivacyNotice,
+                    onOpenAdmin = onOpenAdmin
+                )
             }
         } else {
             // Mobile-first vertical atmospheric scroll
@@ -460,6 +529,13 @@ private fun WeatherDashboardContent(
                     .align(Alignment.TopCenter),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                if (showConsentCard) {
+                    FriendsPrivacyConsentCard(
+                        onAccept = onAcceptConsent,
+                        onEssentialOnly = onDeclineConsent
+                    )
+                }
+
                 if (upcomingHazard != null) {
                     UpcomingHazardBanner(
                         hazard = upcomingHazard,
@@ -468,6 +544,14 @@ private fun WeatherDashboardContent(
                 }
 
                 WeatherHeroCard(snapshot = snapshot, useFahrenheit = useFahrenheit)
+
+                LiveRadarCard(
+                    snapshot = snapshot,
+                    radarData = radarData,
+                    activeLayer = activeRadarLayer,
+                    useFahrenheit = useFahrenheit,
+                    onSelectLayer = onSelectRadarLayer
+                )
 
                 HourlyTemperatureSplineCard(
                     hourly = snapshot.hourlyForecast,
@@ -487,6 +571,11 @@ private fun WeatherDashboardContent(
                     daily = snapshot.dailyForecast,
                     currentTempC = snapshot.currentTempC,
                     useFahrenheit = useFahrenheit
+                )
+
+                FriendsFooterRow(
+                    onOpenPrivacyNotice = onOpenPrivacyNotice,
+                    onOpenAdmin = onOpenAdmin
                 )
             }
         }

@@ -64,4 +64,36 @@
     <string name="alerts_test_button">Test-Alarm &amp; Ton jetzt abspielen</string>
     <string name="alerts_enable_push">Push-Benachrichtigungen erlauben</string>
     <string name="alerts_push_active">Push-Alarme sind aktiv</string>
+
+    <string name="radar_title">Live-Wetterradar</string>
+    <string name="radar_subtitle_rain">RainViewer HD · Niederschlag &amp; Vorschau</string>
+    <string name="radar_subtitle_wind">GeoSphere Austria · Windfeld &amp; Strömung</string>
+    <string name="radar_subtitle_temp">GeoSphere Austria · Temperatur-Heatmap</string>
+    <string name="cd_radar_zoom_in">Karte vergrößern</string>
+    <string name="cd_radar_zoom_out">Karte verkleinern</string>
+    <string name="cd_radar_play_pause">Radar-Animation starten oder pausieren</string>
+
+    <string name="privacy_friends_title">Privat für Freunde &amp; Bekannte</string>
+    <string name="privacy_friends_body">WetterBlick ist ein rein privates Hobby-Projekt ohne Werbung und ohne kommerziellen Zweck. Wenn du zustimmst, zählt eine anonyme Geräte-ID mit, wie oft Freunde die App nutzen und installieren.</string>
+    <string name="privacy_accept">Einverstanden</string>
+    <string name="privacy_essential">Nur notwendig</string>
+    <string name="footer_privacy_btn">Datenschutz &amp; Statistik</string>
+    <string name="footer_admin_btn">Admin-Statistik</string>
+    <string name="footer_private_note">Privat-App für Freunde &amp; Familie · Kein kommerzieller Zweck</string>
+
+    <string name="admin_title">Admin-Statistik</string>
+    <string name="admin_pin_prompt">Privater Bereich für Freunde-Auswertung (Standard-PIN: 2026)</string>
+    <string name="admin_pin_placeholder">PIN eingeben</string>
+    <string name="admin_pin_unlock">Entsperren</string>
+    <string name="admin_pin_error">Falscher PIN. Standard ist 2026.</string>
+    <string name="admin_stat_opens">App-Aufrufe</string>
+    <string name="admin_stat_friends">Freunde / Geräte</string>
+    <string name="admin_stat_installs">Installationen</string>
+    <string name="admin_stat_radar">Radar-Aufrufe</string>
+    <string name="admin_stat_alerts">Wetter-Alarme</string>
+    <string name="admin_stat_local">Aufrufe dieses Gerät</string>
+    <string name="admin_change_pin_label">Neuen PIN speichern (min. 4 Ziffern)</string>
+    <string name="admin_save_pin">PIN ändern</string>
+    <string name="admin_pin_saved">Neuer PIN gespeichert!</string>
+    <string name="cd_close_admin">Admin-Bereich schließen</string>
 </resources>

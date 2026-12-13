@@ -9,12 +9,14 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.data.model.AnalyticsConsent
 import com.example.data.model.SavedLocation
 import com.example.data.model.WeatherAlertSettings
 import com.example.data.model.WeatherAlertSound
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import java.util.UUID
 
 private val Context.weatherDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "wetterblick_prefs"
@@ -24,7 +26,12 @@ data class UserWeatherSettings(
     val useFahrenheit: Boolean = false,
     val manualLocation: SavedLocation? = null,
     val lastKnownGpsLocation: SavedLocation? = null,
-    val alertSettings: WeatherAlertSettings = WeatherAlertSettings()
+    val alertSettings: WeatherAlertSettings = WeatherAlertSettings(),
+    val analyticsConsent: AnalyticsConsent = AnalyticsConsent.UNSET,
+    val friendDeviceId: String = "",
+    val localOpenCount: Int = 0,
+    val installCounted: Boolean = false,
+    val adminPin: String = "2026"
 )
 
 class WeatherPreferences(private val context: Context) {
@@ -51,6 +58,12 @@ class WeatherPreferences(private val context: Context) {
         val ALERT_THRESHOLD = intPreferencesKey("alert_threshold")
         val ALERT_SOUND = stringPreferencesKey("alert_sound")
         val ALERT_LAST_KEY = stringPreferencesKey("alert_last_key")
+
+        val ANALYTICS_CONSENT = stringPreferencesKey("analytics_consent")
+        val FRIEND_DEVICE_ID = stringPreferencesKey("friend_device_id")
+        val LOCAL_OPEN_COUNT = intPreferencesKey("local_open_count")
+        val INSTALL_COUNTED = booleanPreferencesKey("install_counted")
+        val ADMIN_PIN = stringPreferencesKey("admin_pin")
     }
 
     val settingsFlow: Flow<UserWeatherSettings> = context.weatherDataStore.data.map { prefs ->
@@ -89,7 +102,12 @@ class WeatherPreferences(private val context: Context) {
             useFahrenheit = prefs[Keys.USE_FAHRENHEIT] ?: false,
             manualLocation = manual,
             lastKnownGpsLocation = lastGps,
-            alertSettings = alertSettings
+            alertSettings = alertSettings,
+            analyticsConsent = AnalyticsConsent.fromId(prefs[Keys.ANALYTICS_CONSENT]),
+            friendDeviceId = prefs[Keys.FRIEND_DEVICE_ID].orEmpty(),
+            localOpenCount = prefs[Keys.LOCAL_OPEN_COUNT] ?: 0,
+            installCounted = prefs[Keys.INSTALL_COUNTED] ?: false,
+            adminPin = prefs[Keys.ADMIN_PIN]?.takeIf { it.length >= 4 } ?: "2026"
         )
     }
 
@@ -111,6 +129,49 @@ class WeatherPreferences(private val context: Context) {
             prefs[Keys.ALERT_THRESHOLD] = settings.thresholdPercent
             prefs[Keys.ALERT_SOUND] = settings.sound.id
             prefs[Keys.ALERT_LAST_KEY] = settings.lastNotifiedKey
+        }
+    }
+
+    suspend fun setAnalyticsConsent(consent: AnalyticsConsent): Boolean {
+        var isNewFriend = false
+        context.weatherDataStore.edit { prefs ->
+            prefs[Keys.ANALYTICS_CONSENT] = consent.id
+            if (consent == AnalyticsConsent.ACCEPTED) {
+                if (prefs[Keys.FRIEND_DEVICE_ID].isNullOrBlank()) {
+                    prefs[Keys.FRIEND_DEVICE_ID] = "wb_" + UUID.randomUUID().toString().take(8)
+                    isNewFriend = true
+                }
+            } else if (consent == AnalyticsConsent.ESSENTIAL) {
+                prefs.remove(Keys.FRIEND_DEVICE_ID)
+            }
+        }
+        return isNewFriend
+    }
+
+    suspend fun incrementLocalOpenCount(): Int {
+        var newCount = 1
+        context.weatherDataStore.edit { prefs ->
+            newCount = (prefs[Keys.LOCAL_OPEN_COUNT] ?: 0) + 1
+            prefs[Keys.LOCAL_OPEN_COUNT] = newCount
+        }
+        return newCount
+    }
+
+    suspend fun markInstallCounted(): Boolean {
+        var newlyCounted = false
+        context.weatherDataStore.edit { prefs ->
+            if (prefs[Keys.INSTALL_COUNTED] != true) {
+                prefs[Keys.INSTALL_COUNTED] = true
+                newlyCounted = true
+            }
+        }
+        return newlyCounted
+    }
+
+    suspend fun setAdminPin(newPin: String) {
+        if (newPin.length < 4) return
+        context.weatherDataStore.edit { prefs ->
+            prefs[Keys.ADMIN_PIN] = newPin
         }
     }
 

@@ -10,12 +10,17 @@ import com.example.alerts.WeatherHazardEvaluator
 import com.example.alerts.WeatherNotificationDispatcher
 import com.example.data.local.WeatherPreferences
 import com.example.data.location.LocationTracker
+import com.example.data.model.AnalyticsConsent
+import com.example.data.model.FriendsAdminStats
 import com.example.data.model.LocationSearchResult
+import com.example.data.model.RadarDataBundle
+import com.example.data.model.RadarLayer
 import com.example.data.model.SavedLocation
 import com.example.data.model.UpcomingHazard
 import com.example.data.model.WeatherAlertSettings
 import com.example.data.model.WeatherAlertSound
 import com.example.data.model.WeatherSnapshot
+import com.example.data.repository.TelemetryKeys
 import com.example.data.repository.WeatherRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -79,20 +84,70 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     private val _hasNotificationPermission = MutableStateFlow(notificationDispatcher.hasNotificationPermission())
     val hasNotificationPermission: StateFlow<Boolean> = _hasNotificationPermission.asStateFlow()
 
+    private val _radarData = MutableStateFlow(RadarDataBundle())
+    val radarData: StateFlow<RadarDataBundle> = _radarData.asStateFlow()
+
+    private val _activeRadarLayer = MutableStateFlow(RadarLayer.RAIN)
+    val activeRadarLayer: StateFlow<RadarLayer> = _activeRadarLayer.asStateFlow()
+
+    private val _analyticsConsent = MutableStateFlow(AnalyticsConsent.UNSET)
+    val analyticsConsent: StateFlow<AnalyticsConsent> = _analyticsConsent.asStateFlow()
+
+    private val _showConsentCard = MutableStateFlow(false)
+    val showConsentCard: StateFlow<Boolean> = _showConsentCard.asStateFlow()
+
+    private val _friendDeviceId = MutableStateFlow("")
+    val friendDeviceId: StateFlow<String> = _friendDeviceId.asStateFlow()
+
+    private val _localOpenCount = MutableStateFlow(0)
+    val localOpenCount: StateFlow<Int> = _localOpenCount.asStateFlow()
+
+    private val _adminPin = MutableStateFlow("2026")
+    val adminPin: StateFlow<String> = _adminPin.asStateFlow()
+
+    private val _isAdminSheetVisible = MutableStateFlow(false)
+    val isAdminSheetVisible: StateFlow<Boolean> = _isAdminSheetVisible.asStateFlow()
+
+    private val _adminStats = MutableStateFlow(FriendsAdminStats())
+    val adminStats: StateFlow<FriendsAdminStats> = _adminStats.asStateFlow()
+
     private var searchJob: Job? = null
     private var loadJob: Job? = null
+    private var radarJob: Job? = null
+    private var sessionTelemetrySent = false
 
     init {
         viewModelScope.launch {
             repository.preferences.settingsFlow.collect { settings ->
                 _useFahrenheit.value = settings.useFahrenheit
                 _alertSettings.value = settings.alertSettings
+                _analyticsConsent.value = settings.analyticsConsent
+                _friendDeviceId.value = settings.friendDeviceId
+                _localOpenCount.value = settings.localOpenCount
+                _adminPin.value = settings.adminPin
+                if (settings.analyticsConsent == AnalyticsConsent.UNSET) {
+                    _showConsentCard.value = true
+                }
                 val currentSnap = (_uiState.value as? WeatherUiState.Success)?.snapshot
                 if (currentSnap != null) {
                     _upcomingHazard.value = WeatherHazardEvaluator.evaluate(currentSnap, settings.alertSettings)
                 }
             }
         }
+
+        // Count local app open and send anonymous global telemetry if user consented
+        viewModelScope.launch {
+            repository.preferences.incrementLocalOpenCount()
+            val settings = repository.preferences.getSettings()
+            if (settings.analyticsConsent == AnalyticsConsent.ACCEPTED && !sessionTelemetrySent) {
+                sessionTelemetrySent = true
+                repository.recordTelemetryHit(TelemetryKeys.OPENS)
+                if (repository.preferences.markInstallCounted()) {
+                    repository.recordTelemetryHit(TelemetryKeys.INSTALLS)
+                }
+            }
+        }
+
         loadWeather(isRefresh = false)
 
         // Periodic background check every 10 minutes while active
@@ -162,6 +217,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                     isRefreshing = false
                 )
                 evaluateAndNotify(snapshot, settings.alertSettings)
+                loadRadarData(targetLocation.latitude, targetLocation.longitude)
             }.onFailure {
                 if (existingSuccess != null && isRefresh) {
                     _uiState.value = existingSuccess.copy(isRefreshing = false)
@@ -172,6 +228,75 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                     )
                 }
             }
+        }
+    }
+
+    private fun loadRadarData(lat: Double, lon: Double) {
+        radarJob?.cancel()
+        radarJob = viewModelScope.launch {
+            val bundle = runCatching { repository.fetchRadarData(lat, lon) }.getOrNull()
+            if (bundle != null) {
+                _radarData.value = bundle
+            }
+        }
+    }
+
+    fun selectRadarLayer(layer: RadarLayer) {
+        _activeRadarLayer.value = layer
+        if (_analyticsConsent.value == AnalyticsConsent.ACCEPTED) {
+            viewModelScope.launch {
+                repository.recordTelemetryHit(TelemetryKeys.RADAR)
+            }
+        }
+    }
+
+    fun acceptFriendsAnalytics() {
+        _showConsentCard.value = false
+        viewModelScope.launch {
+            val isNewFriend = repository.preferences.setAnalyticsConsent(AnalyticsConsent.ACCEPTED)
+            if (isNewFriend) {
+                repository.recordTelemetryHit(TelemetryKeys.FRIENDS)
+            }
+            if (!sessionTelemetrySent) {
+                sessionTelemetrySent = true
+                repository.recordTelemetryHit(TelemetryKeys.OPENS)
+            }
+            if (repository.preferences.markInstallCounted()) {
+                repository.recordTelemetryHit(TelemetryKeys.INSTALLS)
+            }
+        }
+    }
+
+    fun declineFriendsAnalytics() {
+        _showConsentCard.value = false
+        viewModelScope.launch {
+            repository.preferences.setAnalyticsConsent(AnalyticsConsent.ESSENTIAL)
+        }
+    }
+
+    fun showPrivacyConsentCard() {
+        _showConsentCard.value = true
+    }
+
+    fun openAdminSheet() {
+        _isAdminSheetVisible.value = true
+    }
+
+    fun closeAdminSheet() {
+        _isAdminSheetVisible.value = false
+    }
+
+    fun refreshAdminStats() {
+        viewModelScope.launch {
+            _adminStats.update { it.copy(isLoading = true) }
+            val fresh = repository.fetchAdminStats()
+            _adminStats.value = fresh
+        }
+    }
+
+    fun changeAdminPin(newPin: String) {
+        viewModelScope.launch {
+            repository.preferences.setAdminPin(newPin)
         }
     }
 
@@ -188,6 +313,9 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                     body = hazard.message,
                     sound = settings.sound
                 )
+                if (_analyticsConsent.value == AnalyticsConsent.ACCEPTED) {
+                    repository.recordTelemetryHit(TelemetryKeys.ALERTS)
+                }
             }
         }
     }

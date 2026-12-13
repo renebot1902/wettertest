@@ -102,6 +102,54 @@ data class UpcomingHazard(
     val etaMinutes: Int
 )
 
+enum class RadarLayer(val id: String, val label: String) {
+    RAIN("rain", "Regenradar"),
+    WIND("wind", "Windfeld"),
+    TEMP("temp", "Temperatur")
+}
+
+data class RadarFrame(
+    val epochSeconds: Long,
+    val path: String,
+    val isNowcast: Boolean
+)
+
+data class GeoGridPoint(
+    val lat: Double,
+    val lon: Double,
+    val tempC: Double,
+    val uWind: Double,
+    val vWind: Double
+)
+
+data class RadarDataBundle(
+    val rainViewerHost: String = "https://tilecache.rainviewer.com",
+    val frames: List<RadarFrame> = emptyList(),
+    val geoGridPoints: List<GeoGridPoint> = emptyList(),
+    val isGeoSphereGrid: Boolean = false
+)
+
+enum class AnalyticsConsent(val id: String) {
+    UNSET("unset"),
+    ACCEPTED("accepted"),
+    ESSENTIAL("essential");
+
+    companion object {
+        fun fromId(id: String?): AnalyticsConsent =
+            entries.firstOrNull { it.id == id } ?: UNSET
+    }
+}
+
+data class FriendsAdminStats(
+    val totalOpens: Int? = null,
+    val totalFriends: Int? = null,
+    val totalInstalls: Int? = null,
+    val totalRadarViews: Int? = null,
+    val totalAlertsTriggered: Int? = null,
+    val isLoading: Boolean = false,
+    val lastRefreshedLabel: String = ""
+)
+
 data class WeatherSnapshot(
     val location: SavedLocation,
     val currentTempC: Double,
