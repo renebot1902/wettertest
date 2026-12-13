@@ -53,4 +53,15 @@
     <string name="pressure_unit">%1$d hPa</string>
     <string name="speed_unit">%1$d km/h</string>
     <string name="percent_unit">%1$d%%</string>
+    <string name="cd_open_alerts">Wetter-Alarm Einstellungen öffnen</string>
+    <string name="cd_play_sound">Warnsignal probehören</string>
+    <string name="geosphere_badge">GeoSphere Austria · 1×1 km</string>
+    <string name="alerts_title">Wetter-Alarm &amp; Signale</string>
+    <string name="alerts_section_hazards">Warnungen auswählen</string>
+    <string name="alerts_section_lead_time">Vorlaufzeit (wie früh warnen?)</string>
+    <string name="alerts_section_threshold">Empfindlichkeit</string>
+    <string name="alerts_section_sounds">Akustisches Warnsignal wählen</string>
+    <string name="alerts_test_button">Test-Alarm &amp; Ton jetzt abspielen</string>
+    <string name="alerts_enable_push">Push-Benachrichtigungen erlauben</string>
+    <string name="alerts_push_active">Push-Alarme sind aktiv</string>
 </resources>

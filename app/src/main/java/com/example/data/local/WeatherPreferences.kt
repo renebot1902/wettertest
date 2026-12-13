@@ -6,9 +6,12 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.data.model.SavedLocation
+import com.example.data.model.WeatherAlertSettings
+import com.example.data.model.WeatherAlertSound
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -20,7 +23,8 @@ private val Context.weatherDataStore: DataStore<Preferences> by preferencesDataS
 data class UserWeatherSettings(
     val useFahrenheit: Boolean = false,
     val manualLocation: SavedLocation? = null,
-    val lastKnownGpsLocation: SavedLocation? = null
+    val lastKnownGpsLocation: SavedLocation? = null,
+    val alertSettings: WeatherAlertSettings = WeatherAlertSettings()
 )
 
 class WeatherPreferences(private val context: Context) {
@@ -38,6 +42,15 @@ class WeatherPreferences(private val context: Context) {
         val GPS_REGION = stringPreferencesKey("gps_region")
         val GPS_LAT = doublePreferencesKey("gps_lat")
         val GPS_LON = doublePreferencesKey("gps_lon")
+
+        val ALERT_RAIN = booleanPreferencesKey("alert_rain")
+        val ALERT_SNOW = booleanPreferencesKey("alert_snow")
+        val ALERT_ICE = booleanPreferencesKey("alert_ice")
+        val ALERT_STORM = booleanPreferencesKey("alert_storm")
+        val ALERT_LEAD_MIN = intPreferencesKey("alert_lead_min")
+        val ALERT_THRESHOLD = intPreferencesKey("alert_threshold")
+        val ALERT_SOUND = stringPreferencesKey("alert_sound")
+        val ALERT_LAST_KEY = stringPreferencesKey("alert_last_key")
     }
 
     val settingsFlow: Flow<UserWeatherSettings> = context.weatherDataStore.data.map { prefs ->
@@ -61,10 +74,22 @@ class WeatherPreferences(private val context: Context) {
             )
         } else null
 
+        val alertSettings = WeatherAlertSettings(
+            rainEnabled = prefs[Keys.ALERT_RAIN] ?: true,
+            snowEnabled = prefs[Keys.ALERT_SNOW] ?: true,
+            blackIceEnabled = prefs[Keys.ALERT_ICE] ?: true,
+            stormEnabled = prefs[Keys.ALERT_STORM] ?: true,
+            leadMinutes = prefs[Keys.ALERT_LEAD_MIN] ?: 120,
+            thresholdPercent = prefs[Keys.ALERT_THRESHOLD] ?: 45,
+            sound = WeatherAlertSound.fromId(prefs[Keys.ALERT_SOUND]),
+            lastNotifiedKey = prefs[Keys.ALERT_LAST_KEY].orEmpty()
+        )
+
         UserWeatherSettings(
             useFahrenheit = prefs[Keys.USE_FAHRENHEIT] ?: false,
             manualLocation = manual,
-            lastKnownGpsLocation = lastGps
+            lastKnownGpsLocation = lastGps,
+            alertSettings = alertSettings
         )
     }
 
@@ -73,6 +98,19 @@ class WeatherPreferences(private val context: Context) {
     suspend fun setUseFahrenheit(useFahrenheit: Boolean) {
         context.weatherDataStore.edit { prefs ->
             prefs[Keys.USE_FAHRENHEIT] = useFahrenheit
+        }
+    }
+
+    suspend fun saveAlertSettings(settings: WeatherAlertSettings) {
+        context.weatherDataStore.edit { prefs ->
+            prefs[Keys.ALERT_RAIN] = settings.rainEnabled
+            prefs[Keys.ALERT_SNOW] = settings.snowEnabled
+            prefs[Keys.ALERT_ICE] = settings.blackIceEnabled
+            prefs[Keys.ALERT_STORM] = settings.stormEnabled
+            prefs[Keys.ALERT_LEAD_MIN] = settings.leadMinutes
+            prefs[Keys.ALERT_THRESHOLD] = settings.thresholdPercent
+            prefs[Keys.ALERT_SOUND] = settings.sound.id
+            prefs[Keys.ALERT_LAST_KEY] = settings.lastNotifiedKey
         }
     }
 

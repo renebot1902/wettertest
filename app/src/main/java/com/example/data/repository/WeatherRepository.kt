@@ -3,20 +3,27 @@ package com.example.data.repository
 import com.example.data.local.WeatherPreferences
 import com.example.data.location.LocationTracker
 import com.example.data.model.DailyForecastItem
+import com.example.data.model.GeoSphereStep
 import com.example.data.model.HourlyPoint
 import com.example.data.model.LocationSearchResult
 import com.example.data.model.SavedLocation
 import com.example.data.model.WeatherSnapshot
+import com.example.data.remote.GeoSphereNowcastApi
 import com.example.data.remote.OpenMeteoForecastApi
 import com.example.data.remote.OpenMeteoGeocodingApi
 import com.example.data.remote.OpenMeteoNetwork
 import com.example.data.remote.OpenMeteoResponse
 import com.example.data.remote.PhotonGeocodingApi
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 class WeatherRepository(
@@ -24,10 +31,14 @@ class WeatherRepository(
     val preferences: WeatherPreferences,
     private val forecastApi: OpenMeteoForecastApi = OpenMeteoNetwork.forecastApi,
     private val geocodingApi: OpenMeteoGeocodingApi = OpenMeteoNetwork.geocodingApi,
-    private val photonApi: PhotonGeocodingApi = OpenMeteoNetwork.photonApi
+    private val photonApi: PhotonGeocodingApi = OpenMeteoNetwork.photonApi,
+    private val geoSphereApi: GeoSphereNowcastApi = OpenMeteoNetwork.geoSphereApi
 ) {
 
     fun hasLocationPermission(): Boolean = locationTracker.hasLocationPermission()
+
+    private fun isInsideAustria(lat: Double, lon: Double): Boolean =
+        lat in 46.3..49.1 && lon in 9.4..17.3
 
     suspend fun resolveCurrentGpsLocation(): SavedLocation? {
         val fresh = locationTracker.getCurrentLocation()
@@ -39,11 +50,60 @@ class WeatherRepository(
     }
 
     suspend fun fetchWeather(location: SavedLocation): WeatherSnapshot = withContext(Dispatchers.IO) {
-        val response = forecastApi.getForecast(
-            latitude = location.latitude,
-            longitude = location.longitude
-        )
-        mapResponseToSnapshot(location, response)
+        coroutineScope {
+            val openMeteoDeferred = async {
+                forecastApi.getForecast(
+                    latitude = location.latitude,
+                    longitude = location.longitude
+                )
+            }
+            val geoSphereDeferred = async {
+                if (isInsideAustria(location.latitude, location.longitude)) {
+                    fetchGeoSphereSteps(location.latitude, location.longitude)
+                } else {
+                    emptyList()
+                }
+            }
+            val response = openMeteoDeferred.await()
+            val geoSteps = geoSphereDeferred.await()
+            mapResponseToSnapshot(location, response, geoSteps)
+        }
+    }
+
+    private suspend fun fetchGeoSphereSteps(lat: Double, lon: Double): List<GeoSphereStep> {
+        return runCatching {
+            val latLon = String.format(Locale.US, "%.5f,%.5f", lat, lon)
+            val res = geoSphereApi.getNowcast(latLon = latLon)
+            val timestamps = res.timestamps.orEmpty()
+            val params = res.features?.firstOrNull()?.properties?.parameters ?: return@runCatching emptyList()
+            val temps = params.t2m?.data.orEmpty()
+            val precips = params.rr?.data.orEmpty()
+            val isoUtc = SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US).apply {
+                timeZone = TimeZone.getTimeZone("UTC")
+            }
+            val nowMs = System.currentTimeMillis()
+            buildList {
+                for (i in timestamps.indices) {
+                    val tempVal = temps.getOrNull(i) ?: continue
+                    val precipVal = (precips.getOrNull(i) ?: 0.0).coerceAtLeast(0.0)
+                    val parsedMs = runCatching {
+                        isoUtc.parse(timestamps[i].take(16))?.time
+                    }.getOrNull()
+                    val minsAhead = if (parsedMs != null) {
+                        ((parsedMs - nowMs) / 60000L).toInt()
+                    } else {
+                        i * 15
+                    }
+                    add(
+                        GeoSphereStep(
+                            minutesAhead = minsAhead,
+                            tempC = tempVal,
+                            precipMm = precipVal
+                        )
+                    )
+                }
+            }
+        }.getOrDefault(emptyList())
     }
 
     suspend fun searchCities(query: String): List<LocationSearchResult> = withContext(Dispatchers.IO) {
@@ -116,13 +176,18 @@ class WeatherRepository(
 
     private fun mapResponseToSnapshot(
         location: SavedLocation,
-        response: OpenMeteoResponse
+        response: OpenMeteoResponse,
+        geoSteps: List<GeoSphereStep>
     ): WeatherSnapshot {
         val current = response.current
-        val currentHourPrefix = current.time.take(13) // e.g. "2026-12-13T14"
+        val currentHourPrefix = current.time.take(13)
         val startIndex = response.hourly.time
             .indexOfFirst { it.startsWith(currentHourPrefix) }
             .coerceAtLeast(0)
+
+        val isGeoActive = geoSteps.isNotEmpty()
+        val liveTemp = geoSteps.firstOrNull()?.tempC ?: current.temperature2m
+        val livePrecip = max(geoSteps.firstOrNull()?.precipMm ?: 0.0, current.precipitation)
 
         val hourlyPoints = (startIndex until (startIndex + 24).coerceAtMost(response.hourly.time.size))
             .mapIndexed { offset, idx ->
@@ -131,7 +196,7 @@ class WeatherRepository(
                 HourlyPoint(
                     isoTime = iso,
                     hourLabel = if (offset == 0) "Jetzt" else hourPart,
-                    temperatureC = response.hourly.temperature2m.getOrElse(idx) { current.temperature2m },
+                    temperatureC = if (offset == 0) liveTemp else response.hourly.temperature2m.getOrElse(idx) { liveTemp },
                     precipitationChance = response.hourly.precipitationProbability.getOrNull(idx) ?: 0,
                     weatherCode = response.hourly.weatherCode.getOrElse(idx) { current.weatherCode },
                     uvIndex = response.hourly.uvIndex.getOrNull(idx) ?: 0.0,
@@ -158,8 +223,8 @@ class WeatherRepository(
                 isoDate = isoDate,
                 dayLabel = dayLabel,
                 weatherCode = response.daily.weatherCode.getOrElse(idx) { current.weatherCode },
-                minTempC = response.daily.temperature2mMin.getOrElse(idx) { current.temperature2m },
-                maxTempC = response.daily.temperature2mMax.getOrElse(idx) { current.temperature2m },
+                minTempC = response.daily.temperature2mMin.getOrElse(idx) { liveTemp },
+                maxTempC = response.daily.temperature2mMax.getOrElse(idx) { liveTemp },
                 precipitationChance = response.daily.precipitationProbabilityMax.getOrNull(idx) ?: 0,
                 uvIndexMax = response.daily.uvIndexMax.getOrNull(idx) ?: 0.0,
                 sunriseTime = response.daily.sunrise.getOrNull(idx)
@@ -180,10 +245,10 @@ class WeatherRepository(
 
         return WeatherSnapshot(
             location = location,
-            currentTempC = current.temperature2m,
+            currentTempC = liveTemp,
             feelsLikeC = current.apparentTemperature,
             humidityPercent = current.relativeHumidity2m,
-            precipitationMm = current.precipitation,
+            precipitationMm = livePrecip,
             weatherCode = current.weatherCode,
             isDay = current.isDay == 1,
             cloudCoverPercent = current.cloudCover,
@@ -194,14 +259,16 @@ class WeatherRepository(
             currentUvIndex = currentHourPoint?.uvIndex ?: (today?.uvIndexMax ?: 0.0),
             currentRainChance = currentHourPoint?.precipitationChance
                 ?: (today?.precipitationChance ?: 0),
-            todayHighC = today?.maxTempC ?: current.temperature2m,
-            todayLowC = today?.minTempC ?: current.temperature2m,
+            todayHighC = max(today?.maxTempC ?: liveTemp, liveTemp),
+            todayLowC = min(today?.minTempC ?: liveTemp, liveTemp),
             sunriseLabel = sunriseLabel,
             sunsetLabel = sunsetLabel,
             sunProgress = sunProgress,
             updatedAtLabel = updatedLabel,
             hourlyForecast = hourlyPoints,
-            dailyForecast = dailyItems
+            dailyForecast = dailyItems,
+            isGeoSphereActive = isGeoActive,
+            geoSphereSteps = geoSteps
         )
     }
 

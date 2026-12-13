@@ -1,6 +1,7 @@
 package com.example.ui
 
 import android.Manifest
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -33,6 +34,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
@@ -63,6 +66,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
+import com.example.data.model.UpcomingHazard
 import com.example.data.model.WeatherAtmosphere
 import com.example.data.model.WeatherSnapshot
 import com.example.ui.components.DailyForecastCard
@@ -72,7 +76,9 @@ import com.example.ui.components.HumidityWaveCard
 import com.example.ui.components.LocationSearchSheet
 import com.example.ui.components.PressureAndCloudsRow
 import com.example.ui.components.SunArcCard
+import com.example.ui.components.UpcomingHazardBanner
 import com.example.ui.components.UvIndexGaugeCard
+import com.example.ui.components.WeatherAlertSheet
 import com.example.ui.components.WeatherHeroCard
 import com.example.ui.components.WindCompassCard
 import com.example.ui.theme.AuroraMint
@@ -81,7 +87,7 @@ import com.example.ui.theme.GlassBorder
 import com.example.ui.theme.LocalAtmosphereColors
 import com.example.ui.theme.MistSilver
 import com.example.ui.theme.SkyObsidian
-import com.example.ui.theme.SlateMuted
+import com.example.ui.theme.SunGold
 import com.example.ui.theme.WetterBlickTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -90,6 +96,10 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val useFahrenheit by viewModel.useFahrenheit.collectAsStateWithLifecycle()
     val searchState by viewModel.searchState.collectAsStateWithLifecycle()
+    val alertSettings by viewModel.alertSettings.collectAsStateWithLifecycle()
+    val upcomingHazard by viewModel.upcomingHazard.collectAsStateWithLifecycle()
+    val isAlertSheetVisible by viewModel.isAlertSheetVisible.collectAsStateWithLifecycle()
+    val hasNotificationPermission by viewModel.hasNotificationPermission.collectAsStateWithLifecycle()
 
     val locationPermissions = arrayOf(
         Manifest.permission.ACCESS_FINE_LOCATION,
@@ -102,8 +112,14 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
         viewModel.onPermissionResult(granted)
     }
 
-    val currentAtmosphere = (uiState as? WeatherUiState.Success)?.snapshot?.atmosphere
-        ?: WeatherAtmosphere.SUNNY
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        viewModel.onNotificationPermissionResult(granted)
+    }
+
+    val successSnapshot = (uiState as? WeatherUiState.Success)?.snapshot
+    val currentAtmosphere = successSnapshot?.atmosphere ?: WeatherAtmosphere.SUNNY
 
     WetterBlickTheme(atmosphere = currentAtmosphere) {
         val atmosphereColors = LocalAtmosphereColors.current
@@ -135,7 +151,11 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
                     TopAtmosphericBar(
                         useFahrenheit = useFahrenheit,
                         showRefresh = uiState is WeatherUiState.Success,
+                        isGeoSphereActive = successSnapshot?.isGeoSphereActive == true,
+                        alertsActive = alertSettings.anyEnabled,
+                        hasHazardWarning = upcomingHazard != null,
                         onToggleUnit = viewModel::toggleTemperatureUnit,
+                        onOpenAlerts = viewModel::openAlertSheet,
                         onOpenSearch = viewModel::openSearch,
                         onRefresh = { viewModel.loadWeather(isRefresh = true) }
                     )
@@ -167,7 +187,9 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
                             ) {
                                 WeatherDashboardContent(
                                     snapshot = state.snapshot,
-                                    useFahrenheit = useFahrenheit
+                                    upcomingHazard = upcomingHazard,
+                                    useFahrenheit = useFahrenheit,
+                                    onOpenAlerts = viewModel::openAlertSheet
                                 )
                             }
                         }
@@ -187,6 +209,38 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
                         onDismiss = viewModel::closeSearch
                     )
                 }
+
+                if (isAlertSheetVisible) {
+                    WeatherAlertSheet(
+                        settings = alertSettings,
+                        hasNotificationPermission = hasNotificationPermission,
+                        onRequestNotificationPermission = {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else {
+                                viewModel.onNotificationPermissionResult(true)
+                            }
+                        },
+                        onToggleRain = { viewModel.updateAlertSettings { it.copy(rainEnabled = !it.rainEnabled) } },
+                        onToggleSnow = { viewModel.updateAlertSettings { it.copy(snowEnabled = !it.snowEnabled) } },
+                        onToggleBlackIce = { viewModel.updateAlertSettings { it.copy(blackIceEnabled = !it.blackIceEnabled) } },
+                        onToggleStorm = { viewModel.updateAlertSettings { it.copy(stormEnabled = !it.stormEnabled) } },
+                        onSelectLeadMinutes = { mins -> viewModel.updateAlertSettings { it.copy(leadMinutes = mins) } },
+                        onSelectThreshold = { pct -> viewModel.updateAlertSettings { it.copy(thresholdPercent = pct) } },
+                        onSelectSound = { snd ->
+                            viewModel.updateAlertSettings { it.copy(sound = snd) }
+                            viewModel.previewAlertSound(snd)
+                        },
+                        onPreviewSound = viewModel::previewAlertSound,
+                        onSendTestAlert = {
+                            if (!hasNotificationPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            }
+                            viewModel.sendTestAlert()
+                        },
+                        onDismiss = viewModel::closeAlertSheet
+                    )
+                }
             }
         }
     }
@@ -196,7 +250,11 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
 private fun TopAtmosphericBar(
     useFahrenheit: Boolean,
     showRefresh: Boolean,
+    isGeoSphereActive: Boolean,
+    alertsActive: Boolean,
+    hasHazardWarning: Boolean,
     onToggleUnit: () -> Unit,
+    onOpenAlerts: () -> Unit,
     onOpenSearch: () -> Unit,
     onRefresh: () -> Unit
 ) {
@@ -208,7 +266,7 @@ private fun TopAtmosphericBar(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.titleLarge,
@@ -221,21 +279,50 @@ private fun TopAtmosphericBar(
                 Icon(
                     imageVector = Icons.Rounded.Lock,
                     contentDescription = null,
-                    tint = AuroraMint,
+                    tint = if (isGeoSphereActive) Color(0xFF7DD3FC) else AuroraMint,
                     modifier = Modifier.size(11.dp)
                 )
                 Text(
-                    text = stringResource(R.string.privacy_badge),
+                    text = if (isGeoSphereActive) {
+                        stringResource(R.string.geosphere_badge)
+                    } else {
+                        stringResource(R.string.privacy_badge)
+                    },
                     style = MaterialTheme.typography.labelMedium,
-                    color = MistSilver
+                    color = if (isGeoSphereActive) Color(0xFFBAE6FD) else MistSilver
                 )
             }
         }
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
+            // Weather alerts bell button
+            Surface(
+                shape = CircleShape,
+                color = if (hasHazardWarning) Color(0x44FFB547) else Color(0x28FFFFFF),
+                border = BorderStroke(
+                    1.dp,
+                    if (hasHazardWarning) SunGold else if (alertsActive) AuroraMint.copy(alpha = 0.6f) else GlassBorder
+                )
+            ) {
+                IconButton(
+                    onClick = onOpenAlerts,
+                    modifier = Modifier.testTag("open_alerts_button")
+                ) {
+                    Icon(
+                        imageVector = if (alertsActive) {
+                            Icons.Rounded.NotificationsActive
+                        } else {
+                            Icons.Rounded.NotificationsNone
+                        },
+                        contentDescription = stringResource(R.string.cd_open_alerts),
+                        tint = if (hasHazardWarning) SunGold else if (alertsActive) AuroraMint else FrostWhite
+                    )
+                }
+            }
+
             // °C / °F toggle pill
             Surface(
                 modifier = Modifier
@@ -248,7 +335,7 @@ private fun TopAtmosphericBar(
                 border = BorderStroke(1.dp, GlassBorder)
             ) {
                 Box(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -310,7 +397,9 @@ private fun TopAtmosphericBar(
 @Composable
 private fun WeatherDashboardContent(
     snapshot: WeatherSnapshot,
-    useFahrenheit: Boolean
+    upcomingHazard: UpcomingHazard?,
+    useFahrenheit: Boolean,
+    onOpenAlerts: () -> Unit
 ) {
     val scrollState = rememberScrollState()
 
@@ -338,6 +427,12 @@ private fun WeatherDashboardContent(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
+                    if (upcomingHazard != null) {
+                        UpcomingHazardBanner(
+                            hazard = upcomingHazard,
+                            onOpenSettings = onOpenAlerts
+                        )
+                    }
                     WeatherHeroCard(snapshot = snapshot, useFahrenheit = useFahrenheit)
                     DailyForecastCard(
                         daily = snapshot.dailyForecast,
@@ -365,6 +460,13 @@ private fun WeatherDashboardContent(
                     .align(Alignment.TopCenter),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                if (upcomingHazard != null) {
+                    UpcomingHazardBanner(
+                        hazard = upcomingHazard,
+                        onOpenSettings = onOpenAlerts
+                    )
+                }
+
                 WeatherHeroCard(snapshot = snapshot, useFahrenheit = useFahrenheit)
 
                 HourlyTemperatureSplineCard(

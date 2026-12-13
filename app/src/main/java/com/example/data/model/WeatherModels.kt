@@ -51,6 +51,57 @@ data class DailyForecastItem(
     val sunsetTime: String
 )
 
+data class GeoSphereStep(
+    val minutesAhead: Int,
+    val tempC: Double,
+    val precipMm: Double
+)
+
+enum class WeatherAlertSound(
+    val id: String,
+    val label: String,
+    val subtitle: String
+) {
+    CRYSTAL_RAIN("crystal_rain", "Kristall-Regen", "Schimmernde Wassertropfen-Marimba"),
+    ALPINE_SONAR("alpine_sonar", "Alpen-Sonar", "Futuristischer Radar-Ping mit Echo"),
+    FROST_CHIMES("frost_chimes", "Eis-Glocken", "Glasklare Kristallglocken bei Schnee & Eis"),
+    SKY_PULSE("sky_pulse", "Sturm-Fanfare", "Kraftvoller 3-Klang-Impuls bei Unwetter"),
+    GENTLE_BREEZE("gentle_breeze", "Sanftes Chime", "Ruhiger zweistimmiger Glas-Klang");
+
+    companion object {
+        fun fromId(id: String?): WeatherAlertSound =
+            entries.firstOrNull { it.id == id } ?: CRYSTAL_RAIN
+    }
+}
+
+data class WeatherAlertSettings(
+    val rainEnabled: Boolean = true,
+    val snowEnabled: Boolean = true,
+    val blackIceEnabled: Boolean = true,
+    val stormEnabled: Boolean = true,
+    val leadMinutes: Int = 120,
+    val thresholdPercent: Int = 45,
+    val sound: WeatherAlertSound = WeatherAlertSound.CRYSTAL_RAIN,
+    val lastNotifiedKey: String = ""
+) {
+    val anyEnabled: Boolean
+        get() = rainEnabled || snowEnabled || blackIceEnabled || stormEnabled
+}
+
+enum class HazardType {
+    RAIN,
+    SNOW,
+    BLACK_ICE,
+    STORM
+}
+
+data class UpcomingHazard(
+    val type: HazardType,
+    val title: String,
+    val message: String,
+    val etaMinutes: Int
+)
+
 data class WeatherSnapshot(
     val location: SavedLocation,
     val currentTempC: Double,
@@ -73,7 +124,9 @@ data class WeatherSnapshot(
     val sunProgress: Float, // 0f before sunrise, 0..1 during daylight, 1f after sunset
     val updatedAtLabel: String,
     val hourlyForecast: List<HourlyPoint>,
-    val dailyForecast: List<DailyForecastItem>
+    val dailyForecast: List<DailyForecastItem>,
+    val isGeoSphereActive: Boolean = false,
+    val geoSphereSteps: List<GeoSphereStep> = emptyList()
 ) {
     val atmosphere: WeatherAtmosphere
         get() = WeatherCodeMapper.toAtmosphere(weatherCode, isDay)

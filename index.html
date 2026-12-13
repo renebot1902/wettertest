@@ -3,12 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#050b16">
+  <meta name="theme-color" content="#060d1b">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="WetterBlick">
   <title>WetterBlick - Hyperlokales Live-Wetter</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2309162B'/%3E%3Ccircle cx='24' cy='24' r='11' fill='%23FFB547'/%3E%3Cpath d='M21 44h23a10 10 0 0 0 1-19.95A13 13 0 0 0 19.4 26 9 9 0 0 0 21 44Z' fill='%23F3F8FF'/%3E%3C/svg%3E">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png">
   <style>
     :root {
       --bg-top: #071933;
@@ -929,17 +932,351 @@
       color: var(--subtle);
       padding-top: 4px;
     }
+
+    /* Standalone App Install Banner & Live Hazard Banner */
+    .install-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(52, 211, 153, 0.14));
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .install-banner.visible {
+      display: flex;
+    }
+
+    .install-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .install-text strong {
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .install-text span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .install-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-install {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 13px;
+      border: none;
+      background: #34d399;
+      color: #04121c;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-dismiss {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .alert-live-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(255, 107, 107, 0.2), rgba(255, 181, 71, 0.16));
+      border: 1px solid rgba(255, 181, 71, 0.52);
+    }
+
+    .alert-live-banner.visible {
+      display: flex;
+    }
+
+    .alert-live-banner.ice {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(167, 139, 250, 0.2));
+      border-color: rgba(125, 211, 252, 0.62);
+    }
+
+    .alert-live-main {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .alert-live-main strong {
+      font-size: 14px;
+      color: #ffffff;
+    }
+
+    .alert-live-main span {
+      font-size: 12px;
+      color: #dbeafe;
+    }
+
+    .bell-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--subtle);
+      display: inline-block;
+    }
+
+    .bell-dot.on {
+      background: var(--mint);
+      box-shadow: 0 0 8px var(--mint);
+    }
+
+    .bell-dot.warn {
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .live-badge.geosphere {
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    /* Weather Alert Studio Modal */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 80;
+      background: rgba(3, 8, 18, 0.76);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 680px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .alert-modal {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: linear-gradient(160deg, #10203d 0%, #091326 100%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-head h2 {
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .modal-section-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .perm-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 13px;
+    }
+
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .hazard-toggle {
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hazard-toggle.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.65);
+    }
+
+    .hazard-toggle strong {
+      font-size: 14px;
+    }
+
+    .hazard-toggle span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .choice-chip {
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .choice-chip.active {
+      background: var(--accent);
+      color: #050b16;
+      border-color: var(--accent);
+    }
+
+    .sound-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sound-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .sound-row.active {
+      background: rgba(52, 211, 153, 0.15);
+      border-color: rgba(52, 211, 153, 0.55);
+    }
+
+    .sound-select-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sound-select-btn strong {
+      font-size: 14px;
+    }
+
+    .sound-select-btn span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .sound-play-btn {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .modal-footer-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-test-alert {
+      flex: 1;
+      min-height: 46px;
+      padding: 0 16px;
+      border-radius: 15px;
+      border: none;
+      background: linear-gradient(135deg, #ffb547, #38bdf8);
+      color: #040b16;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <main class="app">
     <header class="topbar">
       <div class="brand">
-        <h1>WetterBlick <span class="live-badge">HD Live</span></h1>
+        <h1>WetterBlick <span class="live-badge" id="sourceBadge">HD Live</span></h1>
         <div class="privacy-sub">Hyperlokal &middot; Stra&szlig;engenau &middot; Privat auf deinem Ger&auml;t</div>
       </div>
 
       <div class="topbar-actions">
+        <button class="icon-btn" id="alertBtn" type="button" aria-label="Wetter-Alarm &amp; Push-Benachrichtigungen">
+          <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          <span class="bell-dot" id="alertDot"></span>
+        </button>
         <button class="icon-btn accent" id="unitBtn" type="button" aria-label="Temperatureinheit wechseln">&deg;C</button>
         <button class="icon-btn" id="gpsBtn" type="button" aria-label="Exakten GPS-Standort ermitteln">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3m0 14v3M2 12h3m14 0h3"></path><circle cx="12" cy="12" r="7"></circle></svg>
@@ -950,6 +1287,25 @@
         </button>
       </div>
     </header>
+
+    <section class="install-banner" id="installBanner" aria-label="Als eigenst&auml;ndige App installieren">
+      <div class="install-text">
+        <strong>Als echte Vollbild-App installieren</strong>
+        <span id="installSubtext">Ohne Browser-Adresszeile oben &middot; Direkt auf dem Startbildschirm</span>
+      </div>
+      <div class="install-actions">
+        <button class="btn-install" id="installAppBtn" type="button">Installieren</button>
+        <button class="btn-dismiss" id="dismissInstallBtn" type="button" aria-label="Schlie&szlig;en">&times;</button>
+      </div>
+    </section>
+
+    <section class="alert-live-banner" id="alertLiveBanner" role="alert">
+      <div class="alert-live-main">
+        <strong id="alertLiveTitle">Wetter-Vorwarnung aktiv</strong>
+        <span id="alertLiveBody">--</span>
+      </div>
+      <button class="sound-play-btn" id="openAlertsFromBannerBtn" type="button">Einstellungen</button>
+    </section>
 
     <section class="search-wrapper" aria-label="Stra&szlig;en- und Ortssuche">
       <div class="search-row">
@@ -1243,26 +1599,116 @@
       </div>
     </div>
 
-    <footer class="footer-note" id="coordsNote">Open-Meteo Live &amp; OpenStreetMap &middot; Privat auf deinem Ger&auml;t</footer>
+    <footer class="footer-note" id="coordsNote">GeoSphere Austria &amp; Open-Meteo Live &middot; Privat auf deinem Ger&auml;t</footer>
   </main>
+
+  <!-- WEATHER ALERT & ACOUSTIC SIGNAL STUDIO MODAL -->
+  <div class="modal-backdrop" id="alertModal" role="dialog" aria-modal="true" aria-labelledby="alertModalTitle">
+    <div class="alert-modal">
+      <div class="modal-head">
+        <h2 id="alertModalTitle">Wetter-Alarm &amp; Signale</h2>
+        <button class="btn-dismiss" id="closeAlertModalBtn" type="button" aria-label="Schlie&szlig;en">&times;</button>
+      </div>
+
+      <div class="perm-box">
+        <div>
+          <strong id="pushStatusTitle">Push-Benachrichtigungen</strong>
+          <div style="font-size:12px;color:#9eb6d4" id="pushStatusSub">Erhalte akustische Vorwarnungen direkt am Handy</div>
+        </div>
+        <button class="btn-install" id="enablePushBtn" type="button">Aktivieren</button>
+      </div>
+
+      <div>
+        <div class="modal-section-title">Warnungen ausw&auml;hlen</div>
+        <div class="toggle-grid">
+          <button class="hazard-toggle" id="togRain" type="button">
+            <strong>&#127783; Regen-Alarm</strong>
+            <span>Regen, Schauer &amp; Niesel</span>
+          </button>
+          <button class="hazard-toggle" id="togSnow" type="button">
+            <strong>&#10052; Schnee-Alarm</strong>
+            <span>Schneefall &amp; Schneeschauer</span>
+          </button>
+          <button class="hazard-toggle" id="togIce" type="button">
+            <strong>&#129482; Glatteis-Alarm</strong>
+            <span>Gefrierender Regen &amp; Frostn&auml;sse</span>
+          </button>
+          <button class="hazard-toggle" id="togStorm" type="button">
+            <strong>&#9928; Sturm &amp; Gewitter</strong>
+            <span>Gewitter oder B&ouml;en ab 55 km/h</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="modal-section-title">Vorlaufzeit (wie fr&uuml;h warnen?)</div>
+        <div class="chip-row" id="leadTimeChips">
+          <button class="choice-chip" data-min="30" type="button">30 Min</button>
+          <button class="choice-chip" data-min="60" type="button">1 Std</button>
+          <button class="choice-chip" data-min="120" type="button">2 Std</button>
+          <button class="choice-chip" data-min="180" type="button">3 Std</button>
+          <button class="choice-chip" data-min="360" type="button">6 Std</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="modal-section-title">Empfindlichkeit</div>
+        <div class="chip-row" id="thresholdChips">
+          <button class="choice-chip" data-pct="25" type="button">Fr&uuml;h (ab 25%)</button>
+          <button class="choice-chip" data-pct="45" type="button">Ausgewogen (45%)</button>
+          <button class="choice-chip" data-pct="65" type="button">Sicher (ab 65%)</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="modal-section-title">Akustisches Warnsignal w&auml;hlen &amp; probeh&ouml;ren</div>
+        <div class="sound-list" id="soundList"></div>
+      </div>
+
+      <div class="modal-footer-actions">
+        <button class="btn-test-alert" id="testAlertBtn" type="button">Test-Warnung &amp; Ton jetzt abspielen</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     (function () {
       "use strict";
 
-      var STORAGE_KEY = "wetterblick_hd_v3";
+      var STORAGE_KEY = "wetterblick_hd_v4";
+
+      var ALERT_SOUNDS = [
+        { id: "crystal_rain", name: "Kristall-Regen", desc: "Schimmernde Wassertropfen-Marimba-Kaskade" },
+        { id: "alpine_sonar", name: "Alpen-Sonar", desc: "Futuristischer Radar-Ping mit warmem Nachhall" },
+        { id: "frost_chimes", name: "Eis-Glocken", desc: "Glasklare Kristallglocken f\u00FCr Schnee & Glatteis" },
+        { id: "sky_pulse", name: "Sturm-Fanfare", desc: "Kraftvoller 3-Klang-Synth-Impuls bei Unwetter" },
+        { id: "gentle_breeze", name: "Sanftes Chime", desc: "Angenehmer zweistimmiger Glas-Klang" }
+      ];
 
       var state = {
         useFahrenheit: false,
         location: null,
         snapshot: null,
         airQuality: null,
+        geosphere: null,
+        activeHazards: [],
         selectedHourIdx: 0,
         atmosphere: "sunny",
         humidityPercent: 55,
         windSpeed: 10,
         windDir: 225,
-        searchTimer: null
+        searchTimer: null,
+        deferredInstallPrompt: null,
+        alerts: {
+          rain: true,
+          snow: true,
+          ice: true,
+          storm: true,
+          leadMinutes: 120,
+          thresholdPct: 45,
+          soundId: "crystal_rain",
+          lastNotifiedKey: ""
+        }
       };
 
       var WMO_MAP = {
@@ -1331,11 +1777,21 @@
 
       function loadPrefs() {
         try {
-          var raw = localStorage.getItem(STORAGE_KEY);
+          var raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("wetterblick_hd_v3");
           if (!raw) return;
           var parsed = JSON.parse(raw);
           if (typeof parsed.useFahrenheit === "boolean") state.useFahrenheit = parsed.useFahrenheit;
           if (parsed.location && typeof parsed.location.lat === "number") state.location = parsed.location;
+          if (parsed.alerts && typeof parsed.alerts === "object") {
+            if (typeof parsed.alerts.rain === "boolean") state.alerts.rain = parsed.alerts.rain;
+            if (typeof parsed.alerts.snow === "boolean") state.alerts.snow = parsed.alerts.snow;
+            if (typeof parsed.alerts.ice === "boolean") state.alerts.ice = parsed.alerts.ice;
+            if (typeof parsed.alerts.storm === "boolean") state.alerts.storm = parsed.alerts.storm;
+            if (typeof parsed.alerts.leadMinutes === "number") state.alerts.leadMinutes = parsed.alerts.leadMinutes;
+            if (typeof parsed.alerts.thresholdPct === "number") state.alerts.thresholdPct = parsed.alerts.thresholdPct;
+            if (typeof parsed.alerts.soundId === "string") state.alerts.soundId = parsed.alerts.soundId;
+            if (typeof parsed.alerts.lastNotifiedKey === "string") state.alerts.lastNotifiedKey = parsed.alerts.lastNotifiedKey;
+          }
         } catch (e) {}
       }
 
@@ -1343,9 +1799,101 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             useFahrenheit: state.useFahrenheit,
-            location: state.location
+            location: state.location,
+            alerts: state.alerts
           }));
         } catch (e) {}
+      }
+
+      /* =====================================================================
+         STUDIO WEB-AUDIO COOL ALERT SIGNAL SYNTHESIZER (5 CUSTOM SOUNDS)
+         ===================================================================== */
+      var audioCtx = null;
+      function getAudioContext() {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playToneNote(ctx, freq, startOffset, duration, type, peakGain, slideTo) {
+        var now = ctx.currentTime + startOffset;
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peakGain || 0.22, now + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.03);
+      }
+
+      function playAlertSound(soundId) {
+        try {
+          var ctx = getAudioContext();
+          if (!ctx) return;
+          if (soundId === "alpine_sonar") {
+            playToneNote(ctx, 880, 0.0, 0.42, "sine", 0.24, 932);
+            playToneNote(ctx, 1318.5, 0.24, 0.55, "sine", 0.16, 1318.5);
+            playToneNote(ctx, 880, 0.52, 0.65, "triangle", 0.12, 840);
+          } else if (soundId === "frost_chimes") {
+            playToneNote(ctx, 1567.98, 0.0, 0.48, "sine", 0.18, null);
+            playToneNote(ctx, 2093.0, 0.13, 0.52, "sine", 0.16, null);
+            playToneNote(ctx, 2637.02, 0.26, 0.62, "triangle", 0.14, null);
+            playToneNote(ctx, 3135.96, 0.40, 0.72, "sine", 0.11, null);
+          } else if (soundId === "sky_pulse") {
+            playToneNote(ctx, 329.63, 0.0, 0.26, "sawtooth", 0.13, 349.23);
+            playToneNote(ctx, 440.0, 0.18, 0.30, "triangle", 0.22, null);
+            playToneNote(ctx, 659.25, 0.36, 0.55, "triangle", 0.24, 622.25);
+            playToneNote(ctx, 220.0, 0.36, 0.52, "sine", 0.16, null);
+          } else if (soundId === "gentle_breeze") {
+            playToneNote(ctx, 523.25, 0.0, 0.55, "sine", 0.18, null);
+            playToneNote(ctx, 659.25, 0.18, 0.65, "sine", 0.16, null);
+            playToneNote(ctx, 783.99, 0.38, 0.75, "sine", 0.12, null);
+          } else {
+            // crystal_rain (default): glassy waterdrop arpeggio
+            playToneNote(ctx, 783.99, 0.0, 0.24, "sine", 0.20, 1046.5);
+            playToneNote(ctx, 987.77, 0.11, 0.28, "sine", 0.18, 1318.5);
+            playToneNote(ctx, 1174.66, 0.22, 0.34, "sine", 0.18, 1567.98);
+            playToneNote(ctx, 1567.98, 0.35, 0.55, "triangle", 0.14, 1760.0);
+          }
+        } catch (e) {}
+      }
+
+      /* =====================================================================
+         PUSH NOTIFICATION DISPATCHER (Service Worker + Browser Notification)
+         ===================================================================== */
+      function sendPushNotification(title, body, tag) {
+        if (!("Notification" in window)) return;
+        if (Notification.permission !== "granted") return;
+
+        if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+          navigator.serviceWorker.ready.then(function (reg) {
+            if (reg && reg.showNotification) {
+              reg.showNotification(title, {
+                body: body,
+                icon: "./icons/icon-192.png",
+                badge: "./icons/icon-192.png",
+                tag: tag || "wetterblick-hazard",
+                renotify: true,
+                vibrate: [220, 100, 220, 100, 320]
+              });
+            } else {
+              new Notification(title, { body: body, icon: "./icons/icon-192.png" });
+            }
+          }).catch(function () {
+            try { new Notification(title, { body: body, icon: "./icons/icon-192.png" }); } catch (e) {}
+          });
+        } else {
+          try { new Notification(title, { body: body, icon: "./icons/icon-192.png" }); } catch (e) {}
+        }
       }
 
       function weatherInfo(code, isDay) {
@@ -2577,7 +3125,19 @@
           dailyBox.appendChild(row);
         });
 
-        byId("coordsNote").textContent = "Open-Meteo & OSM Live \u00B7 " + s.location.lat.toFixed(5) + "\u00B0 N, " + s.location.lon.toFixed(5) + "\u00B0 O \u00B7 Privat auf deinem Ger\u00E4t";
+        var srcBadge = byId("sourceBadge");
+        if (state.geosphere && state.geosphere.active) {
+          srcBadge.textContent = "GeoSphere 1\u00D71 km";
+          srcBadge.classList.add("geosphere");
+        } else {
+          srcBadge.textContent = "HD Live";
+          srcBadge.classList.remove("geosphere");
+        }
+
+        var sourceLabel = (state.geosphere && state.geosphere.active)
+          ? "GeoSphere Austria 1\u00D71 km & Open-Meteo"
+          : "Open-Meteo & OSM Live";
+        byId("coordsNote").textContent = sourceLabel + " \u00B7 " + s.location.lat.toFixed(5) + "\u00B0 N, " + s.location.lon.toFixed(5) + "\u00B0 O \u00B7 Privat auf deinem Ger\u00E4t";
       }
 
       /* =====================================================================
@@ -2679,9 +3239,193 @@
           .catch(function () { return null; });
       }
 
+      /* =====================================================================
+         GEOSPHERE AUSTRIA 1x1 KM INCA NOWCAST (15-Minuten-Aufloesung!)
+         ===================================================================== */
+      function isInsideAustria(lat, lon) {
+        return lat >= 46.3 && lat <= 49.1 && lon >= 9.4 && lon <= 17.3;
+      }
+
+      function fetchGeoSphereNowcast(lat, lon) {
+        if (!isInsideAustria(lat, lon)) return Promise.resolve(null);
+        var geoUrl = "https://dataset.api.hub.geosphere.at/v1/timeseries/forecast/nowcast-v1-15min-1km"
+          + "?parameters=t2m&parameters=rr&lat_lon=" + encodeURIComponent(lat.toFixed(5) + "," + lon.toFixed(5))
+          + "&output_format=geojson";
+
+        return fetch(geoUrl)
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (!d || !d.features || !d.features.length || !d.timestamps) return null;
+            var params = d.features[0].properties && d.features[0].properties.parameters;
+            if (!params || !params.t2m || !params.t2m.data) return null;
+            var tArr = params.t2m.data || [];
+            var rrArr = (params.rr && params.rr.data) ? params.rr.data : [];
+            var steps = [];
+            var nowMs = Date.now();
+            for (var i = 0; i < d.timestamps.length; i++) {
+              var tVal = tArr[i];
+              var rVal = rrArr[i];
+              if (tVal === null || typeof tVal === "undefined") continue;
+              var tsMs = Date.parse(d.timestamps[i]);
+              var minsAhead = isFinite(tsMs) ? Math.round((tsMs - nowMs) / 60000) : i * 15;
+              steps.push({
+                time: d.timestamps[i],
+                minutesAhead: minsAhead,
+                tempC: Number(tVal),
+                precipMm: rVal === null || typeof rVal === "undefined" ? 0 : Math.max(0, Number(rVal))
+              });
+            }
+            if (!steps.length) return null;
+            return {
+              active: true,
+              currentTempC: steps[0].tempC,
+              currentPrecipMm: steps[0].precipMm,
+              steps: steps
+            };
+          })
+          .catch(function () { return null; });
+      }
+
+      /* =====================================================================
+         HYPERLOCAL HAZARD DETECTOR (Regen, Schnee, Glatteis, Sturm)
+         ===================================================================== */
+      function formatLeadEta(minutes) {
+        var m = Math.max(15, Math.round(minutes / 15) * 15);
+        if (m < 60) return "in ca. " + m + " Min.";
+        var h = Math.floor(m / 60);
+        var rem = m % 60;
+        return rem > 0 ? ("in ca. " + h + " Std. " + rem + " Min.") : ("in ca. " + h + " Std.");
+      }
+
+      function evaluateWeatherAlerts(snap, geo, allowTrigger) {
+        var cfg = state.alerts;
+        var leadMin = cfg.leadMinutes || 120;
+        var threshold = cfg.thresholdPct || 45;
+        var hazards = [];
+        var i;
+
+        // 1. Check 15-minute GeoSphere Austria 1x1 km INCA nowcast first (ultra-precise up to 3h!)
+        if (geo && geo.active && geo.steps && geo.steps.length) {
+          for (i = 0; i < geo.steps.length; i++) {
+            var st = geo.steps[i];
+            if (st.minutesAhead < 10 || st.minutesAhead > leadMin) continue;
+            if (st.precipMm >= 0.12) {
+              if (cfg.ice && st.tempC <= 1.2 && st.tempC >= -4.5) {
+                hazards.push({
+                  type: "ice",
+                  title: "Glatteis- & Frostwarnung (GeoSphere 1\u00D71 km)",
+                  body: "Niederschlag bei " + st.tempC.toFixed(1).replace(".", ",") + "\u00B0C " + formatLeadEta(st.minutesAhead) + " erwartet \u2013 Rutschgefahr!",
+                  etaMin: st.minutesAhead
+                });
+                break;
+              } else if (cfg.snow && st.tempC <= 1.0) {
+                hazards.push({
+                  type: "snow",
+                  title: "Schneefall-Vorwarnung (GeoSphere 1\u00D71 km)",
+                  body: "Schneefall (" + st.precipMm.toFixed(1).replace(".", ",") + " mm) " + formatLeadEta(st.minutesAhead) + " an deinem Standort.",
+                  etaMin: st.minutesAhead
+                });
+                break;
+              } else if (cfg.rain && st.tempC > 1.0) {
+                hazards.push({
+                  type: "rain",
+                  title: "Regen-Vorwarnung (GeoSphere 1\u00D71 km)",
+                  body: "Regen zieht " + formatLeadEta(st.minutesAhead) + " auf (" + st.precipMm.toFixed(1).replace(".", ",") + " mm / 15 Min.).",
+                  etaMin: st.minutesAhead
+                });
+                break;
+              }
+            }
+          }
+        }
+
+        // 2. Check Open-Meteo hourly points across full lead-time window (up to 6h)
+        if (snap && snap.hourly && snap.hourly.length) {
+          var maxHours = Math.max(1, Math.ceil(leadMin / 60));
+          for (i = 1; i <= maxHours && i < snap.hourly.length; i++) {
+            var hPt = snap.hourly[i];
+            var eta = i * 60;
+            var code = hPt.code;
+            var isFreezingCode = (code === 56 || code === 57 || code === 66 || code === 67);
+            var isSnowCode = (code === 71 || code === 73 || code === 75 || code === 77 || code === 85 || code === 86);
+            var isRainCode = (code >= 51 && code <= 65) || (code >= 80 && code <= 82);
+            var isStormCode = (code === 95 || code === 96 || code === 99);
+
+            if (cfg.ice && (isFreezingCode || (hPt.rainChance >= threshold && hPt.tempC <= 1.5))) {
+              if (!hazards.some(function (x) { return x.type === "ice"; })) {
+                hazards.push({
+                  type: "ice",
+                  title: "Glatteis-Vorwarnung",
+                  body: "Gefrierende N\u00E4sse bei " + Math.round(hPt.tempC) + "\u00B0C " + formatLeadEta(eta) + " (" + hPt.label + " Uhr) m\u00F6glich.",
+                  etaMin: eta
+                });
+              }
+            }
+            if (cfg.snow && (isSnowCode || (hPt.rainChance >= threshold && hPt.tempC <= 0.8))) {
+              if (!hazards.some(function (x) { return x.type === "snow"; })) {
+                hazards.push({
+                  type: "snow",
+                  title: "Schnee-Vorwarnung",
+                  body: "Schneefall (" + hPt.rainChance + "% Risiko) " + formatLeadEta(eta) + " ab " + hPt.label + " Uhr erwartet.",
+                  etaMin: eta
+                });
+              }
+            }
+            if (cfg.rain && !isSnowCode && !isFreezingCode && (isRainCode || hPt.rainChance >= threshold)) {
+              if (!hazards.some(function (x) { return x.type === "rain"; })) {
+                hazards.push({
+                  type: "rain",
+                  title: "Regen-Vorwarnung",
+                  body: "Regen (" + hPt.rainChance + "% Risiko) " + formatLeadEta(eta) + " ab " + hPt.label + " Uhr im Anmarsch.",
+                  etaMin: eta
+                });
+              }
+            }
+            if (cfg.storm && (isStormCode || (snap.windGusts >= 55 && i === 1))) {
+              if (!hazards.some(function (x) { return x.type === "storm"; })) {
+                hazards.push({
+                  type: "storm",
+                  title: "Sturm- & Gewitterwarnung",
+                  body: (isStormCode ? "Gewitter " + formatLeadEta(eta) : "Starke Windb\u00F6en (" + Math.round(snap.windGusts) + " km/h)") + " an deinem Standort.",
+                  etaMin: eta
+                });
+              }
+            }
+          }
+        }
+
+        state.activeHazards = hazards;
+        var banner = byId("alertLiveBanner");
+        var dot = byId("alertDot");
+        var anyEnabled = cfg.rain || cfg.snow || cfg.ice || cfg.storm;
+
+        if (hazards.length > 0) {
+          var top = hazards[0];
+          byId("alertLiveTitle").textContent = top.title;
+          byId("alertLiveBody").textContent = top.body;
+          banner.className = (top.type === "ice" || top.type === "snow")
+            ? "alert-live-banner visible ice"
+            : "alert-live-banner visible";
+          dot.className = "bell-dot warn";
+
+          var eventKey = top.type + "_" + (snap.location ? snap.location.headline : "") + "_" + new Date().toISOString().slice(0, 13);
+          if (allowTrigger && anyEnabled && state.alerts.lastNotifiedKey !== eventKey) {
+            state.alerts.lastNotifiedKey = eventKey;
+            savePrefs();
+            sendPushNotification(top.title, top.body, "wetterblick-" + top.type);
+            playAlertSound(cfg.soundId);
+          }
+        } else {
+          banner.className = "alert-live-banner";
+          dot.className = anyEnabled ? "bell-dot on" : "bell-dot";
+        }
+      }
+
       function loadWeather(loc) {
         byId("refreshBtn").classList.add("spinning");
-        setStatus("Lade hyperlokale Live-Daten...", false);
+        setStatus(isInsideAustria(loc.lat, loc.lon)
+          ? "Lade GeoSphere Austria (1\u00D71 km) & Live-Daten..."
+          : "Lade hyperlokale Live-Daten...", false);
 
         var weatherUrl = "https://api.open-meteo.com/v1/forecast"
           + "?latitude=" + encodeURIComponent(loc.lat)
@@ -2696,11 +3440,13 @@
             if (!res.ok) throw new Error("HTTP " + res.status);
             return res.json();
           }),
-          fetchAirQuality(loc.lat, loc.lon)
+          fetchAirQuality(loc.lat, loc.lon),
+          fetchGeoSphereNowcast(loc.lat, loc.lon)
         ])
-          .then(function (pair) {
-            var data = pair[0];
-            var aq = pair[1];
+          .then(function (triple) {
+            var data = triple[0];
+            var aq = triple[1];
+            var geo = triple[2];
             if (!data || !data.current || !data.hourly || !data.daily) {
               throw new Error("Unvollstaendige Daten");
             }
@@ -2754,16 +3500,22 @@
             var hh = String(nowDate.getHours()).padStart(2, "0");
             var mm = String(nowDate.getMinutes()).padStart(2, "0");
 
+            // Upgrade live temperature & precipitation with GeoSphere Austria 1x1 km INCA when in Austria
+            var liveTemp = (geo && geo.active && isFinite(geo.currentTempC)) ? geo.currentTempC : safeNum(cur.temperature_2m, 0);
+            var livePrecip = (geo && geo.active && isFinite(geo.currentPrecipMm)) ? Math.max(geo.currentPrecipMm, safeNum(cur.precipitation, 0)) : safeNum(cur.precipitation, 0);
+            if (hourly.length) hourly[0].tempC = liveTemp;
+
             state.location = loc;
             state.airQuality = aq;
+            state.geosphere = geo;
             state.selectedHourIdx = 0;
             state.snapshot = {
               location: loc,
-              tempC: safeNum(cur.temperature_2m, 0),
-              feelsC: safeNum(cur.apparent_temperature, cur.temperature_2m),
-              dewPointC: hourly.length ? hourly[0].dewC : (cur.temperature_2m - 4),
+              tempC: liveTemp,
+              feelsC: safeNum(cur.apparent_temperature, liveTemp),
+              dewPointC: hourly.length ? hourly[0].dewC : (liveTemp - 4),
               humidity: safeNum(cur.relative_humidity_2m, 50),
-              precipMm: safeNum(cur.precipitation, 0),
+              precipMm: livePrecip,
               weatherCode: safeNum(cur.weather_code, 0),
               isDay: safeNum(cur.is_day, 1) === 1,
               cloudCover: safeNum(cur.cloud_cover, 0),
@@ -2774,8 +3526,8 @@
               uvNow: hourly.length ? hourly[0].uv : today.uvMax,
               uvMax: today.uvMax,
               rainChance: hourly.length ? hourly[0].rainChance : today.rainChance,
-              highC: today.maxC,
-              lowC: today.minC,
+              highC: Math.max(today.maxC, liveTemp),
+              lowC: Math.min(today.minC, liveTemp),
               sunrise: today.sunrise,
               sunset: today.sunset,
               sunProgress: computeSunProgress(nowHm, today.sunrise, today.sunset),
@@ -2786,6 +3538,7 @@
 
             savePrefs();
             renderSnapshot();
+            evaluateWeatherAlerts(state.snapshot, state.geosphere, true);
             setStatus("", false);
           })
           .catch(function () {
@@ -3030,9 +3783,203 @@
         if (state.snapshot) renderSnapshot();
       });
 
+      /* =====================================================================
+         WEATHER ALERT MODAL UI + STANDALONE PWA INSTALLER & SERVICE WORKER
+         ===================================================================== */
+      function renderAlertModalUi() {
+        var cfg = state.alerts;
+        byId("togRain").classList.toggle("active", !!cfg.rain);
+        byId("togSnow").classList.toggle("active", !!cfg.snow);
+        byId("togIce").classList.toggle("active", !!cfg.ice);
+        byId("togStorm").classList.toggle("active", !!cfg.storm);
+
+        var leadBtns = byId("leadTimeChips").children;
+        var i;
+        for (i = 0; i < leadBtns.length; i++) {
+          var min = parseInt(leadBtns[i].getAttribute("data-min"), 10);
+          leadBtns[i].classList.toggle("active", min === cfg.leadMinutes);
+        }
+
+        var pctBtns = byId("thresholdChips").children;
+        for (i = 0; i < pctBtns.length; i++) {
+          var pct = parseInt(pctBtns[i].getAttribute("data-pct"), 10);
+          pctBtns[i].classList.toggle("active", pct === cfg.thresholdPct);
+        }
+
+        var pushTitle = byId("pushStatusTitle");
+        var pushSub = byId("pushStatusSub");
+        var pushBtn = byId("enablePushBtn");
+        if (!("Notification" in window)) {
+          pushTitle.textContent = "Push im Browser nicht unterst\u00FCtzt";
+          pushSub.textContent = "Akustische Warnungen funktionieren in der App trotzdem.";
+          pushBtn.style.display = "none";
+        } else if (Notification.permission === "granted") {
+          pushTitle.textContent = "Push-Benachrichtigungen aktiv";
+          pushSub.textContent = "Regen-, Schnee- & Glatteis-Alarme sind scharf geschaltet.";
+          pushBtn.textContent = "Aktiv \u2713";
+          pushBtn.disabled = true;
+        } else if (Notification.permission === "denied") {
+          pushTitle.textContent = "Push im Browser blockiert";
+          pushSub.textContent = "Bitte Benachrichtigungen in den Website-Einstellungen erlauben.";
+          pushBtn.textContent = "Blockiert";
+          pushBtn.disabled = true;
+        } else {
+          pushTitle.textContent = "Push-Benachrichtigungen aktivieren";
+          pushSub.textContent = "Tippe auf Aktivieren, damit dein Handy rechtzeitig warnt.";
+          pushBtn.textContent = "Aktivieren";
+          pushBtn.disabled = false;
+        }
+
+        var soundBox = byId("soundList");
+        soundBox.textContent = "";
+        ALERT_SOUNDS.forEach(function (snd) {
+          var row = document.createElement("div");
+          row.className = snd.id === cfg.soundId ? "sound-row active" : "sound-row";
+
+          var selBtn = document.createElement("button");
+          selBtn.type = "button";
+          selBtn.className = "sound-select-btn";
+          var st = document.createElement("strong");
+          st.textContent = (snd.id === cfg.soundId ? "\u2713 " : "") + snd.name;
+          var sd = document.createElement("span");
+          sd.textContent = snd.desc;
+          selBtn.appendChild(st);
+          selBtn.appendChild(sd);
+          selBtn.addEventListener("click", function () {
+            state.alerts.soundId = snd.id;
+            savePrefs();
+            renderAlertModalUi();
+            playAlertSound(snd.id);
+          });
+
+          var playBtn = document.createElement("button");
+          playBtn.type = "button";
+          playBtn.className = "sound-play-btn";
+          playBtn.textContent = "\u25B6 Test";
+          playBtn.addEventListener("click", function () {
+            playAlertSound(snd.id);
+          });
+
+          row.appendChild(selBtn);
+          row.appendChild(playBtn);
+          soundBox.appendChild(row);
+        });
+      }
+
+      function openAlertModal() {
+        renderAlertModalUi();
+        byId("alertModal").classList.add("open");
+      }
+
+      function closeAlertModal() {
+        byId("alertModal").classList.remove("open");
+      }
+
+      byId("alertBtn").addEventListener("click", openAlertModal);
+      byId("openAlertsFromBannerBtn").addEventListener("click", openAlertModal);
+      byId("closeAlertModalBtn").addEventListener("click", closeAlertModal);
+      byId("alertModal").addEventListener("click", function (e) {
+        if (e.target === byId("alertModal")) closeAlertModal();
+      });
+
+      function toggleHazardKey(key) {
+        state.alerts[key] = !state.alerts[key];
+        savePrefs();
+        renderAlertModalUi();
+        if (state.snapshot) evaluateWeatherAlerts(state.snapshot, state.geosphere, false);
+      }
+
+      byId("togRain").addEventListener("click", function () { toggleHazardKey("rain"); });
+      byId("togSnow").addEventListener("click", function () { toggleHazardKey("snow"); });
+      byId("togIce").addEventListener("click", function () { toggleHazardKey("ice"); });
+      byId("togStorm").addEventListener("click", function () { toggleHazardKey("storm"); });
+
+      byId("leadTimeChips").addEventListener("click", function (e) {
+        var btn = e.target.closest(".choice-chip");
+        if (!btn) return;
+        state.alerts.leadMinutes = parseInt(btn.getAttribute("data-min"), 10) || 120;
+        savePrefs();
+        renderAlertModalUi();
+        if (state.snapshot) evaluateWeatherAlerts(state.snapshot, state.geosphere, false);
+      });
+
+      byId("thresholdChips").addEventListener("click", function (e) {
+        var btn = e.target.closest(".choice-chip");
+        if (!btn) return;
+        state.alerts.thresholdPct = parseInt(btn.getAttribute("data-pct"), 10) || 45;
+        savePrefs();
+        renderAlertModalUi();
+        if (state.snapshot) evaluateWeatherAlerts(state.snapshot, state.geosphere, false);
+      });
+
+      byId("enablePushBtn").addEventListener("click", function () {
+        if (!("Notification" in window)) return;
+        Notification.requestPermission().then(function (perm) {
+          renderAlertModalUi();
+          if (perm === "granted") {
+            playAlertSound(state.alerts.soundId);
+            sendPushNotification("WetterBlick Alarm aktiv", "Du wirst rechtzeitig vor Regen, Schnee & Glatteis gewarnt.", "wetterblick-welcome");
+          }
+        });
+      });
+
+      byId("testAlertBtn").addEventListener("click", function () {
+        playAlertSound(state.alerts.soundId);
+        var leadLabel = state.alerts.leadMinutes < 60
+          ? state.alerts.leadMinutes + " Min."
+          : (state.alerts.leadMinutes / 60) + " Std.";
+        var place = state.location ? state.location.headline : "deinem Standort";
+        if ("Notification" in window && Notification.permission === "default") {
+          Notification.requestPermission().then(function (perm) {
+            renderAlertModalUi();
+            if (perm === "granted") {
+              sendPushNotification("Test-Alarm: WetterBlick", "So meldet sich dein Alarm " + leadLabel + " vor Regen, Schnee oder Glatteis in " + place + ".", "wetterblick-test");
+            }
+          });
+        } else {
+          sendPushNotification("Test-Alarm: WetterBlick", "So meldet sich dein Alarm " + leadLabel + " vor Regen, Schnee oder Glatteis in " + place + ".", "wetterblick-test");
+        }
+      });
+
+      /* True Standalone Fullscreen PWA Registration */
+      var isStandaloneMode = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches
+        || window.navigator.standalone === true;
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+      }
+
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        state.deferredInstallPrompt = e;
+        if (!isStandaloneMode) {
+          byId("installBanner").classList.add("visible");
+        }
+      });
+
+      window.addEventListener("appinstalled", function () {
+        state.deferredInstallPrompt = null;
+        byId("installBanner").classList.remove("visible");
+      });
+
+      byId("installAppBtn").addEventListener("click", function () {
+        if (state.deferredInstallPrompt) {
+          state.deferredInstallPrompt.prompt();
+          state.deferredInstallPrompt.userChoice.then(function () {
+            state.deferredInstallPrompt = null;
+            byId("installBanner").classList.remove("visible");
+          });
+        }
+      });
+
+      byId("dismissInstallBtn").addEventListener("click", function () {
+        byId("installBanner").classList.remove("visible");
+      });
+
       /* Boot */
       loadPrefs();
       byId("unitBtn").textContent = state.useFahrenheit ? "\u00B0F" : "\u00B0C";
+      renderAlertModalUi();
       applyTheme("sunny");
       renderMoonPhase();
       requestAnimationFrame(drawHeroScene);
@@ -3044,6 +3991,13 @@
       } else {
         useGpsLocation();
       }
+
+      // Automatic background refresh every 10 minutes to catch approaching rain/snow/ice
+      setInterval(function () {
+        if (state.location && !document.hidden) {
+          loadWeather(state.location);
+        }
+      }, 600000);
     })();
   </script>
 </body>

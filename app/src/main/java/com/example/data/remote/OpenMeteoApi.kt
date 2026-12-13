@@ -164,6 +164,42 @@ interface PhotonGeocodingApi {
     ): PhotonResponse
 }
 
+@JsonClass(generateAdapter = true)
+data class GeoSphereNowcastResponse(
+    val timestamps: List<String>? = null,
+    val features: List<GeoSphereFeatureDto>? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class GeoSphereFeatureDto(
+    val properties: GeoSpherePropertiesDto? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class GeoSpherePropertiesDto(
+    val parameters: GeoSphereParametersDto? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class GeoSphereParametersDto(
+    val t2m: GeoSphereSeriesDto? = null,
+    val rr: GeoSphereSeriesDto? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class GeoSphereSeriesDto(
+    val data: List<Double?>? = null
+)
+
+interface GeoSphereNowcastApi {
+    @GET("nowcast-v1-15min-1km")
+    suspend fun getNowcast(
+        @Query("lat_lon") latLon: String,
+        @Query("parameters") parameters: List<String> = listOf("t2m", "rr"),
+        @Query("output_format") outputFormat: String = "geojson"
+    ): GeoSphereNowcastResponse
+}
+
 interface NominatimReverseApi {
     @GET("reverse")
     suspend fun reverseGeocode(
@@ -224,5 +260,14 @@ object OpenMeteoNetwork {
             .addConverterFactory(MoshiConverterFactory.create())
             .build()
             .create(NominatimReverseApi::class.java)
+    }
+
+    val geoSphereApi: GeoSphereNowcastApi by lazy {
+        Retrofit.Builder()
+            .baseUrl("https://dataset.api.hub.geosphere.at/v1/timeseries/forecast/")
+            .client(httpClient)
+            .addConverterFactory(MoshiConverterFactory.create())
+            .build()
+            .create(GeoSphereNowcastApi::class.java)
     }
 }
