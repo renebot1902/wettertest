@@ -86,7 +86,6 @@ import com.example.ui.components.UpcomingHazardBanner
 import com.example.ui.components.UvIndexGaugeCard
 import com.example.ui.components.WeatherAlertSheet
 import com.example.ui.components.WeatherHeroCard
-import com.example.ui.components.WeatherHumorBannerCard
 import com.example.ui.components.WindCompassCard
 import com.example.ui.theme.AuroraMint
 import com.example.ui.theme.FrostWhite
@@ -493,7 +492,6 @@ private fun WeatherDashboardContent(
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         WeatherHeroCard(snapshot = snapshot, useFahrenheit = useFahrenheit)
-                        WeatherHumorBannerCard(snapshot = snapshot, useFahrenheit = useFahrenheit)
                     }
                     // Bereich 2: 24-Stunden-Ansicht
                     Column(
@@ -559,9 +557,8 @@ private fun WeatherDashboardContent(
                     )
                 }
 
-                // Bereich 1 (ganz oben): Aktuelle Temperatur + Lustiger 24h-Wetterspruch
+                // Bereich 1 (ganz oben): Aktuelle Temperatur inkl. 24h-Spruch direkt oberhalb
                 WeatherHeroCard(snapshot = snapshot, useFahrenheit = useFahrenheit)
-                WeatherHumorBannerCard(snapshot = snapshot, useFahrenheit = useFahrenheit)
 
                 // Bereich 2 (als Zweites): 24-Stunden-Ansicht
                 HourlyTemperatureSplineCard(

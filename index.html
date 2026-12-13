@@ -1641,91 +1641,56 @@
       outline: none;
     }
 
-    /* Peppy 24-Hour Weather Humor Banner (Bereich 1 directly paired with Hero) */
-    .humor-card {
-      position: relative;
-      padding: 15px 16px;
-      background: linear-gradient(135deg, rgba(24, 46, 86, 0.90) 0%, rgba(14, 29, 58, 0.94) 58%, rgba(28, 39, 76, 0.90) 100%);
-      border: 1px solid rgba(125, 211, 252, 0.28);
+    /* Integrated Frosted 24h Weather Quote right above the Big Temperature inside Hero Card */
+    .hero-humor-box {
+      padding: 11px 13px;
+      border-radius: 18px;
+      background: rgba(6, 14, 30, 0.72);
+      border: 1px solid rgba(125, 211, 252, 0.32);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 6px;
+      margin-bottom: 10px;
     }
 
-    .humor-top-row {
+    .hero-humor-meta {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
 
     .humor-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 11px;
+      gap: 5px;
+      padding: 3px 9px;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.16);
+      background: rgba(56, 189, 248, 0.18);
       border: 1px solid rgba(125, 211, 252, 0.34);
       color: #bae6fd;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.01em;
     }
 
-    .humor-shuffle-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      min-height: 36px;
-      padding: 0 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(255, 255, 255, 0.08);
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.14s ease, background 0.14s ease;
-    }
-
-    .humor-shuffle-btn:hover {
-      background: rgba(255, 255, 255, 0.16);
-    }
-
-    .humor-shuffle-btn:active {
-      transform: scale(0.96);
+    .humor-trend-mini {
+      font-size: 11px;
+      font-weight: 600;
+      color: #cbd5e1;
     }
 
     .humor-quote-text {
-      font-size: 15px;
-      line-height: 1.48;
+      font-size: 13.8px;
+      line-height: 1.44;
       font-weight: 600;
-      color: #f8fbff;
+      color: #ffffff;
       letter-spacing: -0.005em;
-    }
-
-    .humor-summary-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px 10px;
-      padding-top: 2px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .humor-summary-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
-      border-radius: 10px;
-      background: rgba(5, 11, 24, 0.48);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #e2e8f0;
-      font-weight: 600;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.38);
     }
   </style>
 </head>
@@ -1809,6 +1774,18 @@
             </div>
 
             <div>
+              <!-- PEPPIGER 24-STUNDEN-WETTERSPUCH DIREKT OBERHALB DER TEMPERATUR -->
+              <div class="hero-humor-box" id="humorQuoteCard" aria-label="24-Stunden-Wetterausblick">
+                <div class="hero-humor-meta">
+                  <div class="humor-badge">
+                    <span id="humorCategoryEmoji">&#127780;</span>
+                    <span id="humorCategoryLabel">24h-Wetterausblick</span>
+                  </div>
+                  <span class="humor-trend-mini" id="humor24hSummary">24h-Trend l&auml;dt...</span>
+                </div>
+                <p class="humor-quote-text" id="humorQuoteText">Lade deinen Wetterspruch...</p>
+              </div>
+
               <div class="hero-main">
                 <div>
                   <div class="temp-big" id="tempVal">--&deg;</div>
@@ -1835,25 +1812,6 @@
                 </div>
               </div>
             </div>
-          </div>
-        </section>
-
-        <!-- PEPPIGER 24-STUNDEN-WETTERAUSBLICK MIT 80 WETTERGETREUEN SPRUECHEN -->
-        <section class="card humor-card" id="humorQuoteCard" aria-label="Lustiger 24-Stunden-Wetterausblick">
-          <div class="humor-top-row">
-            <div class="humor-badge">
-              <span id="humorCategoryEmoji">&#127780;</span>
-              <span id="humorCategoryLabel">24-Stunden-Wetterausblick</span>
-            </div>
-            <button class="humor-shuffle-btn" id="nextHumorQuoteBtn" type="button" aria-label="Neuen passenden Wetterspruch anzeigen">
-              <span>&#127922;</span>
-              <span>Neuer Spruch</span>
-            </button>
-          </div>
-          <p class="humor-quote-text" id="humorQuoteText">Lade deinen pers&ouml;nlichen 24-Stunden-Wetterspruch...</p>
-          <div class="humor-summary-row">
-            <span class="humor-summary-pill" id="humor24hSummary">24h-Trend wird berechnet...</span>
-            <span id="humorLocationTag"></span>
           </div>
         </section>
 
@@ -3592,12 +3550,16 @@
       }
 
       /* =====================================================================
-         80 PEPPIGE, WETTERGETREUE 24-STUNDEN-WETTERSPRUECHE (10 KATEGORIEN x 8)
+         120 PEPPIGE, WETTERGETREUE 24-STUNDEN-WETTERSPRUECHE (10 KATEGORIEN x 12)
+         Automatischer Wechsel nur bei neuem Tag, Ortswechsel oder Wetterumschwung
          ===================================================================== */
+      var LAUNCH_EVENING_DATE = "2026-12-13";
+      var LAUNCH_EVENING_QUOTE = "Heute hast du wirklich das Recht, am Abend einen Pyjama anzuziehen, denn es wird richtig eisig kalt. Auch Socken sind erlaubt!";
+
       var WEATHER_HUMOR_POOL = {
         SNOW_WET_COLD: {
           emoji: "\u2744\uFE0F",
-          badge: "24h-Ausblick \u00B7 Schnee & Nassk\u00E4lte",
+          badge: "24h \u00B7 Schnee & Nassk\u00E4lte",
           quotes: [
             "Bei diesem Hundewetter empfehle ich dir heute nicht rauszugehen, da es nass und kalt ist und Schnee im Anmarsch ist. Schalte lieber Netflix ein oder bestell dir was.",
             "Drau\u00DFen mischt Frau Holle heute Schneematsch mit Gefrierfach-Luft. Dein Sofa hat dich gerade offiziell zum Ehrenb\u00FCrger ernannt \u2013 bleib drinnen!",
@@ -3606,12 +3568,16 @@
             "Wer heute freiwillig ohne M\u00FCtze rausgeht, testet freiwillig sein Immunsystem. Nasskalt plus Schneeflocken schreien laut nach Suppe, Decke und Couch-Marathon.",
             "Das Wetter hat heute eindeutig auf \u201EWinter-Drama\u201C gedr\u00FCckt: kalt, feucht und schneeverd\u00E4chtig. Park die Schuhe im Flur und lass den Tee kochen!",
             "Schneeschauer und nasskalte Luft in den n\u00E4chsten 24 Stunden \u2013 ein klassischer Fall von: Termin absagen, Ofen an, Lieblingsfilm starten.",
-            "Heute drau\u00DFen: gratis Schneegest\u00F6ber-Peeling f\u00FCrs Gesicht. Heute drinnen: warm, trocken und null Rutschgefahr. Die Entscheidung liegt klar auf der Hand!"
+            "Heute drau\u00DFen: gratis Schneegest\u00F6ber-Peeling f\u00FCrs Gesicht. Heute drinnen: warm, trocken und null Rutschgefahr. Die Entscheidung liegt klar auf der Hand!",
+            "Schnee von oben, Matsch von unten: Heute w\u00FCrde selbst ein Schneemann lieber im Wohnzimmer bleiben und eine hei\u00DFe Suppe l\u00F6ffeln.",
+            "Heute ist offizieller Thermosocken- und Kuscheldecken-Tag. Wer trotzdem vor die T\u00FCr geht, bekommt mindestens zehn Bonus-Punkte f\u00FCr Mut!",
+            "Nasskalt und schneeverd\u00E4chtig \u2013 das Wetter hat heute eindeutig keine Lust auf Fr\u00FChling. Mach dir einen gem\u00FCtlichen Winter-Modus drinnen!",
+            "Wenn die Flocken tanzen und die K\u00E4lte bei\u00DFt, hilft nur eins: dicke Jacke f\u00FCr drau\u00DFen oder gleich Pyjama-Pflicht auf der Couch!"
           ]
         },
         FREEZING_FROST: {
           emoji: "\uD83E\uDD76",
-          badge: "24h-Ausblick \u00B7 Eiskalt & Frost",
+          badge: "24h \u00B7 Eiskalt & Frost",
           quotes: [
             "Eiskalte Aussichten f\u00FCr die n\u00E4chsten 24 Stunden: Wenn du drau\u00DFen tief einatmest, bekommst du direkt Gehirnfrost. Schal bis zur Nase hochziehen!",
             "Drau\u00DFen herrscht heute Tiefk\u00FChltruhen-Flair. Gute Nachricht: Dein Getr\u00E4nk bleibt am Balkon eiskalt. Schlechte Nachricht: Deine Zehen drau\u00DFen auch.",
@@ -3620,12 +3586,16 @@
             "Frostige 24 Stunden voraus! Selbst die V\u00F6gel drau\u00DFen tragen heute gef\u00FChlt Daunenjacke \u00FCber ihren Federn. Pack dich ordentlich warm ein!",
             "Kalt wie im Eispalast, aber immerhin knackig frisch: Wer raus muss, bekommt gratis rote Wangen. Danach hast du dir eine hei\u00DFe Schokolade redlich verdient.",
             "Die Temperaturen machen heute Limbo unter dem Gefrierpunkt. Perfekte Ausrede f\u00FCr dicke Socken, hei\u00DFe Suppe und null Hektik.",
-            "Gefrierfach-Modus aktiviert! Wenn dein Handy drau\u00DFen schneller Akku verliert als du laufen kannst, wei\u00DFt du: Es ist richtig zapfig heute."
+            "Gefrierfach-Modus aktiviert! Wenn dein Handy drau\u00DFen schneller Akku verliert als du laufen kannst, wei\u00DFt du: Es ist richtig zapfig heute.",
+            "Heute darfst du die Heizung offiziell als deinen besten Freund bezeichnen. Drau\u00DFen ist es so zapfig, dass sogar die Eisw\u00FCrfel eine Jacke wollen!",
+            "Knackiger Frost voraus: Zwei Paar Socken sind heute kein modischer Fehltritt, sondern reine \u00DCberlebensstrategie!",
+            "Drau\u00DFen kannst du heute problemlos Eis lagern, ohne Strom zu verbrauchen. Drinnen gilt: Decke schnappen, Tee aufgie\u00DFen und auftauen!",
+            "Eisige Luft, klare Kante: Wer heute das Haus verl\u00E4sst, sollte Schal, Haube und einen richtig guten Grund dabei haben."
           ]
         },
         STORM_THUNDER: {
           emoji: "\u26C8\uFE0F",
-          badge: "24h-Ausblick \u00B7 Wind & Gewitter",
+          badge: "24h \u00B7 Wind & Gewitter",
           quotes: [
             "Heute brauchst du keinen Friseur \u2013 der Wind stylt dir in den n\u00E4chsten 24 Stunden gratis eine wilde Sturmfrisur. Sicher lieber alles am Balkon!",
             "St\u00FCrmische Aussichten: Regenschirme klappen heute schneller um als schlechte Ausreden. Regenjacke mit Kapuze ist dein bester Freund!",
@@ -3634,12 +3604,16 @@
             "Die n\u00E4chsten 24 Stunden werden ordentlich pustig bis krachend. Blumenk\u00E4sten festhalten, Fenster zu und ab in den Gem\u00FCtlichkeits-Modus!",
             "Windb\u00F6en und Wetter-Action in Sicht: Heute fliegt alles weg, was nicht niet- und nagelfest ist \u2013 inklusive deiner guten Vors\u00E4tze f\u00FCrs Joggen.",
             "Wetter-Update: Es bl\u00E4st kr\u00E4ftig durch! Wer heute leicht gebaut ist, sollte zur Sicherheit ein paar Steine in die Jackentasche stecken.",
-            "Wenn es drau\u00DFen pfeift und rumort, schmeckt der Kaffee drinnen gleich doppelt so gut. Lass den Sturm sich austoben und genie\u00DF deine Couch!"
+            "Wenn es drau\u00DFen pfeift und rumort, schmeckt der Kaffee drinnen gleich doppelt so gut. Lass den Sturm sich austoben und genie\u00DF deine Couch!",
+            "Der Wind hat heute eindeutig zu viel Espresso getrunken. Alles auf der Terrasse sichern und drinnen entspannt den Turbo-F\u00F6hn beobachten!",
+            "Sturmfrisur garantiert! Heute gewinnt nur, wer entweder eine Kapuze tr\u00E4gt oder einfach gleich gem\u00FCtlich im Trockenen bleibt.",
+            "Drau\u00DFen gibt der Himmel heute ein Rockkonzert mit Windmaschine. Beste Pl\u00E4tze gibt es eindeutig drinnen am Fenster!",
+            "Ordentlich Zug in der Luft! Perfekter Tag f\u00FCr Drachensteigen-Profis \u2013 und f\u00FCr alle anderen ein starkes Argument f\u00FCr die Couch."
           ]
         },
         RAIN_HEAVY_ALL_DAY: {
           emoji: "\uD83C\uDF27\uFE0F",
-          badge: "24h-Ausblick \u00B7 Dauerregen-Alarm",
+          badge: "24h \u00B7 Dauerregen",
           quotes: [
             "Heute ist offizieller Enten-Tag: drau\u00DFen nass von oben, nass von unten und dazwischen auch feucht. Netflix an, Lieferdienst bestellen, fertig!",
             "Der Himmel hat heute vergessen, den Wasserhahn zuzudrehen. Perfektes Alibi, um alle Outdoor-Pl\u00E4ne ohne schlechtes Gewissen aufs Sofa zu verlegen.",
@@ -3648,26 +3622,34 @@
             "Die Pflanzen jubeln, deine Schuhe weinen: Heute wird es ordentlich nass. Wenn du raus musst, schnapp dir die wasserfeste R\u00FCstung!",
             "Regen-Marathon f\u00FCr die n\u00E4chsten 24 Stunden! Ideal zum Kochen, Zocken, Lesen oder einfach dem Prasseln am Fenster lauschen.",
             "Drau\u00DFen l\u00E4uft heute das Waschprogramm \u201EIntensiv-Sp\u00FClen\u201C. Spar dir die Autow\u00E4sche und bestell dir lieber was Leckeres nach Hause!",
-            "Kein Wetter f\u00FCr wei\u00DFe Sneaker: Die Pf\u00FCtzen bekommen heute ordentlich Nachschub. Bleib trocken und g\u00F6nn dir ein warmes Getr\u00E4nk!"
+            "Kein Wetter f\u00FCr wei\u00DFe Sneaker: Die Pf\u00FCtzen bekommen heute ordentlich Nachschub. Bleib trocken und g\u00F6nn dir ein warmes Getr\u00E4nk!",
+            "Der Regen macht heute \u00DCberstunden! Perfektes Wetter f\u00FCr gem\u00FCtliche Jogginghose, hei\u00DFen Kaffee und null schlechtes Gewissen beim Faulenzen.",
+            "Heute br\u00E4uchte man drau\u00DFen fast schon ein Schlauchboot statt Schuhen. Drinnen ist es definitiv die trockenere und kl\u00FCgere Wahl!",
+            "Dauerregen-Festival vor der T\u00FCr! Lass die Wolken ihre Arbeit machen und genie\u00DF deinen Tag entspannt im Trockenen.",
+            "Einmal tief durchatmen: Heute musst du garantiert nicht gie\u00DFen, nicht joggen und nicht raus \u2013 das Wetter gibt dir offiziell Couch-Frei!"
           ]
         },
         RAIN_SHOWERS: {
           emoji: "\uD83C\uDF26\uFE0F",
-          badge: "24h-Ausblick \u00B7 Wechselhaft & Schauer",
+          badge: "24h \u00B7 Schauer m\u00F6glich",
           quotes: [
             "Das Wetter spielt heute wieder \u201EIch wei\u00DF nicht, was ich will\u201C: mal trocken, dann pl\u00F6tzlich Schauer. Kleiner Knirps in der Tasche rettet dir den Tag!",
-            "Achtung, Überraschungsdusche m\u00F6glich! In den n\u00E4chsten 24 Stunden ziehen immer wieder Schauer durch \u2013 also lieber Schirm mitnehmen statt nass sprinten.",
+            "Achtung, \u00DCberraschungsdusche m\u00F6glich! In den n\u00E4chsten 24 Stunden ziehen immer wieder Schauer durch \u2013 also lieber Schirm mitnehmen statt nass sprinten.",
             "Perfektes Timing-Spiel heute: Zwischen den Schauern kannst du locker raus, aber eine Kapuze in Griffweite macht dich zum Wetter-Profi.",
             "Heute gilt die goldene Regel: Nimmst du den Schirm mit, bleibst du entspannt; vergisst du ihn, trifft dich die einzige Regenwolke der Stadt.",
             "Mix-Wetter f\u00FCr die n\u00E4chsten 24 Stunden \u2013 trocken genug f\u00FCr Erledigungen, aber frech genug f\u00FCr pl\u00F6tzliche Tropfen. Jacke mit Kapuze l\u00F6st alles!",
             "Der Himmel kann sich heute nicht entscheiden und schickt ab und zu eine kurze Gratis-Dusche vorbei. Kurz unterstellen, Kaffee holen, weiter geht\u2019s!",
             "Wechselhaft mit Schauer-Potenzial: Schau kurz in die 24h-Kurve unten, dann erwischst du genau die trockenen Zeitfenster wie ein Profi.",
-            "Heute ist ein klassischer Zwiebel-und-Schirm-Tag: Mal denkst du \u201EGeht doch!\u201C, f\u00FCnf Minuten sp\u00E4ter tropft es schon wieder. Bleib flexibel!"
+            "Heute ist ein klassischer Zwiebel-und-Schirm-Tag: Mal denkst du \u201EGeht doch!\u201C, f\u00FCnf Minuten sp\u00E4ter tropft es schon wieder. Bleib flexibel!",
+            "Typisches \u201ESchirm einpacken, dann regnet\u2019s weniger\u201C-Wetter! Mit Kapuze bist du heute f\u00FCr jede Wolken-Laune bestens gewappnet.",
+            "Die Wolken spielen heute Verstecken mit kleinen Regenduschen. Wer die 24h-Vorschau unten checkt, kommt trotzdem trocken durch!",
+            "Mal freundlich, mal tropfig \u2013 der Himmel hat heute eindeutig Stimmungsschwankungen. Einfach entspannt bleiben und Regenjacke bereitlegen!",
+            "Kurze Schauer k\u00F6nnen jederzeit vorbeischauen. Gute Gelegenheit f\u00FCr einen spontanen Zwischenstopp im Lieblingscaf\u00E9!"
           ]
         },
         FOG_MIST: {
           emoji: "\uD83C\uDF2B\uFE0F",
-          badge: "24h-Ausblick \u00B7 Nebel & Mystik",
+          badge: "24h \u00B7 Nebel & Mystik",
           quotes: [
             "Heute spielst du die Hauptrolle in einem Krimi: Sichtweite wie in einer Milchsuppe! Licht am Rad und Auto an \u2013 und Kaffee extra stark.",
             "Nebel-Alarm in den n\u00E4chsten 24 Stunden! Die Landschaft wurde heute aus Gr\u00FCnden der Spannung komplett ausgeblendet.",
@@ -3676,12 +3658,16 @@
             "Wo ist eigentlich der Horizont hin? Heute hat ihn der Nebel einfach verschluckt. Mit warmer Jacke und Musik im Ohr wird\u2019s trotzdem entspannt!",
             "Mystisches Nebelwetter voraus: Gut f\u00FCr geheimnisvolle Fotos, schlecht f\u00FCr eilige Autofahrer. Lass dir heute ruhig etwas mehr Zeit.",
             "Der Himmel h\u00E4ngt heute gef\u00FChlt auf Nasenh\u00F6he. Falls du dich verlaufst, bist du immerhin noch ganz in deiner N\u00E4he!",
-            "Heute sparen wir uns die Sonnenbrille und nehmen stattdessen gute Laune mit \u2013 die leuchtet sogar durch diese dicke Nebelsuppe."
+            "Heute sparen wir uns die Sonnenbrille und nehmen stattdessen gute Laune mit \u2013 die leuchtet sogar durch diese dicke Nebelsuppe.",
+            "Die Berge machen heute offiziell Homeoffice hinter der Nebelwand. Perfekter Tag f\u00FCr gem\u00FCtliches Licht und eine extra Tasse Kaffee!",
+            "Drau\u00DFen herrscht heute der kostenlose Weichzeichner-Filter. Fahr entspannt, mach das Licht an und lass dich nicht aus der Ruhe bringen!",
+            "Sichtweite: \u201EWo war nochmal mein Auto?\u201C \u2013 aber immerhin kein Sturm! Ideal f\u00FCr einen ruhigen Tag mit warmen Getr\u00E4nken.",
+            "Graue Nebelsuppe vor dem Fenster: Genau die richtige Ausrede, es sich daheim richtig kuschelig zu machen!"
           ]
         },
         HOT_SUMMER: {
           emoji: "\uD83D\uDD25",
-          badge: "24h-Ausblick \u00B7 Sommerhitze",
+          badge: "24h \u00B7 Sommerhitze",
           quotes: [
             "Schmelzgefahr! In den n\u00E4chsten 24 Stunden liefert die Sonne Vollgas. Wasserflasche, Sonnenbrille und der k\u00FChlste Schattenplatz sind jetzt Gold wert!",
             "Es wird so warm, dass selbst dein Eis schon beim Anschauen schwitzt. Perfekter Grund f\u00FCr Abk\u00FChlung, Freibad oder Ventilator auf Stufe 3!",
@@ -3690,12 +3676,16 @@
             "Hitze-Prognose f\u00FCr die n\u00E4chsten 24 Stunden: Viel trinken, Schatten suchen und die warmen Abendstunden f\u00FCr ein k\u00FChles Getr\u00E4nk drau\u00DFen nutzen!",
             "Die Sonne gibt heute wirklich alles \u2013 quasi Gratis-Urlaubsfeeling direkt vor der T\u00FCr. Fehlt eigentlich nur noch eine Palme und ein Cocktail!",
             "Warm, w\u00E4rmer, heute! Lass die schwarze Jacke tief im Schrank, schnapp dir luftige Sachen und genie\u00DF den echten Hochsommer-Vibe.",
-            "Bei diesen Temperaturen z\u00E4hlt ein Weg zum Eisladen offiziell als Ausdauersport. G\u00F6nn dir heute eine Extra-Kugel!"
+            "Bei diesen Temperaturen z\u00E4hlt ein Weg zum Eisladen offiziell als Ausdauersport. G\u00F6nn dir heute eine Extra-Kugel!",
+            "Heute brennt die Sonne wie ein Pizzastein! Kalte Melone, viel Wasser und ein schattiger Platz sind jetzt deine besten Freunde.",
+            "Sommer pur! Wenn das Lenkrad im Auto w\u00E4rmer ist als dein Mittagessen, ist es offiziell Zeit f\u00FCr einen Sprung ins k\u00FChle Nass!",
+            "Hitze-Tipp des Tages: Erstmal ein Eis essen, dann weitersehen. Alles andere l\u00E4uft dir bei dieser W\u00E4rme sowieso nicht weg!",
+            "Tropen-Feeling direkt daheim! Perfekter Abend f\u00FCr lange Sommergespr\u00E4che drau\u00DFen, sobald die Sonne ein bisschen Pause macht."
           ]
         },
         SUNNY_NICE: {
           emoji: "\u2600\uFE0F",
-          badge: "24h-Ausblick \u00B7 Traumwetter",
+          badge: "24h \u00B7 Traumwetter",
           quotes: [
             "Jackpot am Himmel! In den n\u00E4chsten 24 Stunden erwartet dich echtes Gute-Laune-Wetter. Raus mit dir \u2013 die Couch rennt dir nicht weg!",
             "Wenn dieses Wetter ein Restaurant w\u00E4re, h\u00E4tte es f\u00FCnf Sterne: freundlich, angenehm und trocken. Sonnenbrille auf und ab nach drau\u00DFen!",
@@ -3704,12 +3694,16 @@
             "Wer bei diesem Traumwetter freiwillig den ganzen Tag vor dem Bildschirm klebt, bekommt offiziell Sonnen-Entzug. Schnapp dir kurz frische Luft!",
             "Heute liefert der Himmel Postkarten-Qualit\u00E4t! Ideal f\u00FCrs Rad, einen Spaziergang mit Freunden oder einfach gem\u00FCtlich die Nase in die Sonne halten.",
             "Kein Schirm, kein Drama, nur feinstes Wohlf\u00FChlwetter in den n\u00E4chsten 24 Stunden. Lass dir diese Portion Vitamin D nicht entgehen!",
-            "So muss das aussehen: angenehm warm, hell und trocken. Mach heute Feierabend f\u00FCr den Alltagsstress und genie\u00DF die sch\u00F6nen Stunden drau\u00DFen!"
+            "So muss das aussehen: angenehm warm, hell und trocken. Mach heute Feierabend f\u00FCr den Alltagsstress und genie\u00DF die sch\u00F6nen Stunden drau\u00DFen!",
+            "Sonne satt und Wohlf\u00FChl-Grad: Heute darfst du ruhig mal l\u00E4nger draußen sitzen bleiben und das Leben feiern!",
+            "Dieses Wetter hat definitiv ein Like verdient! Schnapp dir deine Lieblingsmenschen und nutzt den sch\u00F6nen Tag voll aus.",
+            "Perfekte Mischung aus Sonne und angenehmer Luft \u2013 heute l\u00E4chelt sogar der Wetterbericht beim Vorlesen!",
+            "Blauer Himmel, gute Laune, null Ausreden: Raus an die frische Luft und Vitamin D auf 100 Prozent aufladen!"
           ]
         },
         SUNNY_CRISP: {
           emoji: "\uD83C\uDF24\uFE0F",
-          badge: "24h-Ausblick \u00B7 Sonnig & Frisch",
+          badge: "24h \u00B7 Sonnig & Frisch",
           quotes: [
             "Lass dich von der strahlenden Sonne nicht austricksen: Es sieht nach Sommer aus, f\u00FChlt sich aber knackig frisch an! Sonnenbrille plus Jacke = perfekte Kombi.",
             "Goldene Sonne und klare, frische Luft \u2013 das ultimative Wachmacher-Wetter! Einmal kurz rausgehen ersetzt heute glatt den zweiten Espresso.",
@@ -3718,12 +3712,16 @@
             "Postkarten-Himmel mit Frische-Kick! Kein Regen weit und breit, daf\u00FCr beste Sicht und perfektes Wetter f\u00FCr Bewegung an der frischen Luft.",
             "Sonnenschein ohne Schwitzen \u2013 viele nennen das heimlich das beste Wetter \u00FCberhaupt. Jacke an, Sonnenbrille auf und ab geht\u2019s!",
             "Heute scheint die Sonne f\u00FCrs Gem\u00FCt und die frische Luft h\u00E4lt den Kopf klar. Trockener Spaziergang garantiert!",
-            "Optisch schon Urlaub, gef\u00FChlt noch \u00DCbergangsjacke: Genau die richtige Mischung f\u00FCr einen entspannten Tag drau\u00DFen ohne nass zu werden."
+            "Optisch schon Urlaub, gef\u00FChlt noch \u00DCbergangsjacke: Genau die richtige Mischung f\u00FCr einen entspannten Tag drau\u00DFen ohne nass zu werden.",
+            "Strahlender Himmel und k\u00FChle Brise \u2013 das perfekte Wetter f\u00FCr einen warmen Kaffee in der Sonne mit Jacke an!",
+            "Heute gibt es Sonnenschein im Deluxe-Sparpaket: 100 Prozent Licht, 0 Prozent Schwitzen. Richtig angenehm f\u00FCr unterwegs!",
+            "Klares Licht, frische Luft, trockene Wege: Wenn du heute rausgehst, f\u00FChlst du dich danach wie neu gestartet!",
+            "Die Sonne poliert heute den Himmel auf Hochglanz \u2013 Jacke nicht vergessen, dann wird es ein richtig feiner Tag!"
           ]
         },
         CLOUDY_DRY: {
           emoji: "\u2601\uFE0F",
-          badge: "24h-Ausblick \u00B7 Wolkig & Trocken",
+          badge: "24h \u00B7 Wolkig & Trocken",
           quotes: [
             "Fifty Shades of Grau am Himmel \u2013 aber die gute Nachricht: Es bleibt weitgehend trocken! Kein Schirm-Stress, einfach entspannt durch den Tag.",
             "Der Himmel tr\u00E4gt heute seinen gem\u00FCtlichen grauen Pullover. Kein Wetter-Drama in den n\u00E4chsten 24 Stunden \u2013 du kannst alles locker planen!",
@@ -3732,17 +3730,31 @@
             "Ruhige 24 Stunden voraus: Bew\u00F6lkt, aber trocken und gut aushaltbar. Ideal f\u00FCr Sport ohne Sonnenbrand oder einfach einen entspannten Bummel.",
             "Kein Glitzer-Sonnenschein, aber auch kein Hundewetter \u2013 quasi der verl\u00E4ssliche Kombi unter den Wetterlagen. Bringt dich trocken durch den Tag!",
             "Heute ist \u201ENull-Ausreden-Wetter\u201C: Es regnet nicht, es st\u00FCrmt nicht, es schmilzt niemand. Perfekt f\u00FCr alles, was du dir vorgenommen hast!",
-            "Sanfte Wolkendecke ohne Regenschock in den n\u00E4chsten 24 Stunden. Genau richtig f\u00FCr einen guten Kaffee und einen stressfreien Tag."
+            "Sanfte Wolkendecke ohne Regenschock in den n\u00E4chsten 24 Stunden. Genau richtig f\u00FCr einen guten Kaffee und einen stressfreien Tag.",
+            "Der Himmel macht heute auf schlichtes Minimalismus-Design in Grau. Immerhin trocken \u2013 also perfekt f\u00FCr einen lockeren Spaziergang!",
+            "Kein Sonnenbrand, keine nassen Socken: Manchmal ist genau dieses entspannte Wolken-Wetter das angenehmste f\u00FCr den Alltag!",
+            "Die Wolken halten heute dicht \u2013 im besten Sinne! Du kannst den Schirm ruhig im Schrank lassen und ganz entspannt rausgehen.",
+            "Unaufgeregtes, trockenes Chill-Wetter f\u00FCr die n\u00E4chsten 24 Stunden. Mach dir einfach selbst ein bisschen Sonnenschein im Kopf!"
           ]
         }
       };
 
-      var humorState = {
-        lastCategory: "",
-        lastLocationKey: "",
-        currentIdx: -1,
-        recentByCat: {}
-      };
+      function getLocalDateKey() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, "0");
+        var d = String(now.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + d;
+      }
+
+      function stableQuoteHash(str) {
+        var h = 2166136261;
+        for (var i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0);
+      }
 
       function analyzeNext24h(snap) {
         var hourly = (snap && snap.hourly && snap.hourly.length) ? snap.hourly : [];
@@ -3814,20 +3826,20 @@
         var trendDetail = "Trocken & ruhig";
         if (snowHours >= 1) {
           trendDetail = firstSnowLabel && firstSnowLabel !== "Jetzt"
-            ? ("Schnee/Gl\u00E4tte ab ca. " + firstSnowLabel + " Uhr")
+            ? ("Schnee ab ca. " + firstSnowLabel + " Uhr")
             : "Schneefall & nasskalt";
         } else if (stormHours >= 1) {
-          trendDetail = "Gewitter & kr\u00E4ftige B\u00F6en";
+          trendDetail = "Gewitter & B\u00F6en";
         } else if (snap.windGusts >= 50) {
-          trendDetail = "Starke B\u00F6en bis " + Math.round(snap.windGusts) + " km/h";
+          trendDetail = "B\u00F6en bis " + Math.round(snap.windGusts) + " km/h";
         } else if (rainHours >= 6 || heavyRainHours >= 4) {
           trendDetail = firstRainLabel && firstRainLabel !== "Jetzt"
-            ? ("Viel Regen ab ca. " + firstRainLabel + " Uhr")
-            : "L\u00E4nger anhaltender Regen";
+            ? ("Regen ab ca. " + firstRainLabel + " Uhr")
+            : "Anhaltender Regen";
         } else if (rainHours >= 1 || maxRainChance >= 50) {
           trendDetail = firstRainLabel && firstRainLabel !== "Jetzt"
-            ? ("Schauer m\u00F6glich ab ca. " + firstRainLabel + " Uhr")
-            : ("Schauer (" + Math.round(maxRainChance) + "% Risiko)");
+            ? ("Schauer ab ca. " + firstRainLabel + " Uhr")
+            : ("Schauer (" + Math.round(maxRainChance) + "%)");
         } else if (minT <= 0) {
           trendDetail = "Frostig & trocken";
         } else if (fogHours >= 3) {
@@ -3839,59 +3851,65 @@
         } else if (sunnyHours >= 8) {
           trendDetail = "Sonnig & frisch";
         } else {
-          trendDetail = "Bew\u00F6lkt, meist trocken";
+          trendDetail = "Bew\u00F6lkt & trocken";
         }
 
         return {
           category: category,
           minT: minT,
           maxT: maxT,
-          summaryText: "24h: " + fmtTemp(minT) + " bis " + fmtTemp(maxT) + " \u00B7 " + trendDetail
+          summaryText: fmtTemp(minT) + " bis " + fmtTemp(maxT) + " \u00B7 " + trendDetail
         };
       }
 
-      function pickNextHumorQuote(category, forceNew) {
+      function pickAutoHumorQuote(category, locKey, minT) {
         var bucket = WEATHER_HUMOR_POOL[category] || WEATHER_HUMOR_POOL.CLOUDY_DRY;
-        var list = bucket.quotes;
-        if (!forceNew && humorState.lastCategory === category && humorState.currentIdx >= 0 && humorState.currentIdx < list.length) {
-          return { bucket: bucket, text: list[humorState.currentIdx] };
+        var dateKey = getLocalDateKey();
+
+        // Special launch-day evening quote (today 2026-12-13) while cold/frosty; switches automatically on unexpected rain/storm or starting tomorrow!
+        if (dateKey === LAUNCH_EVENING_DATE && minT <= 5.0 && category !== "STORM_THUNDER" && category !== "RAIN_HEAVY_ALL_DAY" && category !== "HOT_SUMMER") {
+          return {
+            emoji: "\uD83E\uDD76",
+            badge: "Abend-Special \u00B7 Eisig kalt",
+            text: LAUNCH_EVENING_QUOTE
+          };
         }
-        var recent = humorState.recentByCat[category] || [];
-        var candidates = [];
-        for (var i = 0; i < list.length; i++) {
-          if (recent.indexOf(i) === -1) candidates.push(i);
-        }
-        if (!candidates.length) {
-          // Reset history while avoiding immediate repeat
-          var lastUsed = recent.length ? recent[recent.length - 1] : -1;
-          recent = [];
-          for (var j = 0; j < list.length; j++) {
-            if (j !== lastUsed) candidates.push(j);
+
+        // Deterministic daily lock per (date + location + weather category): only changes on new day, new city, or unexpected weather shift!
+        var seedKey = dateKey + "|" + locKey + "|" + category;
+        var idx = stableQuoteHash(seedKey) % bucket.quotes.length;
+        try {
+          var savedRaw = localStorage.getItem("wb_daily_quote_v1");
+          if (savedRaw) {
+            var saved = JSON.parse(savedRaw);
+            if (saved && saved.dateKey === dateKey && saved.locKey === locKey && saved.category === category && typeof saved.idx === "number" && saved.idx >= 0 && saved.idx < bucket.quotes.length) {
+              idx = saved.idx;
+            } else {
+              localStorage.setItem("wb_daily_quote_v1", JSON.stringify({ dateKey: dateKey, locKey: locKey, category: category, idx: idx }));
+            }
+          } else {
+            localStorage.setItem("wb_daily_quote_v1", JSON.stringify({ dateKey: dateKey, locKey: locKey, category: category, idx: idx }));
           }
-        }
-        var picked = candidates[Math.floor(Math.random() * candidates.length)];
-        recent.push(picked);
-        if (recent.length > Math.max(1, list.length - 1)) recent.shift();
-        humorState.recentByCat[category] = recent;
-        humorState.lastCategory = category;
-        humorState.currentIdx = picked;
-        return { bucket: bucket, text: list[picked] };
+        } catch (e) {}
+
+        return {
+          emoji: bucket.emoji,
+          badge: bucket.badge,
+          text: bucket.quotes[idx]
+        };
       }
 
-      function renderHumorQuoteCard(forceNew) {
+      function renderHumorQuoteCard() {
         var s = state.snapshot;
         if (!s) return;
         var analysis = analyzeNext24h(s);
-        var locKey = (s.location ? (s.location.headline + "_" + s.location.lat.toFixed(3) + "_" + s.location.lon.toFixed(3)) : "");
-        var changedLocation = locKey !== humorState.lastLocationKey;
-        if (changedLocation) humorState.lastLocationKey = locKey;
-        var picked = pickNextHumorQuote(analysis.category, !!(forceNew || changedLocation || humorState.lastCategory !== analysis.category));
+        var locKey = s.location ? (s.location.headline + "_" + s.location.lat.toFixed(2) + "_" + s.location.lon.toFixed(2)) : "default";
+        var picked = pickAutoHumorQuote(analysis.category, locKey, analysis.minT);
 
-        byId("humorCategoryEmoji").textContent = picked.bucket.emoji;
-        byId("humorCategoryLabel").textContent = picked.bucket.badge;
+        byId("humorCategoryEmoji").textContent = picked.emoji;
+        byId("humorCategoryLabel").textContent = picked.badge;
         byId("humorQuoteText").textContent = "\u201E" + picked.text + "\u201C";
         byId("humor24hSummary").textContent = analysis.summaryText;
-        byId("humorLocationTag").textContent = s.location ? ("f\u00FCr " + s.location.headline) : "";
       }
 
       /* =====================================================================
@@ -3907,7 +3925,7 @@
         byId("placeName").textContent = s.location.headline;
         byId("exactStreetVal").textContent = s.location.streetLine || s.location.headline;
         byId("regionVal").textContent = s.location.regionLine || "";
-        renderHumorQuoteCard(false);
+        renderHumorQuoteCard();
 
         var accBadge = byId("accuracyBadge");
         if (s.location.accuracyM) {
@@ -4949,10 +4967,6 @@
         dragStartTileX: 0,
         dragStartTileY: 0
       };
-
-      byId("nextHumorQuoteBtn").addEventListener("click", function () {
-        renderHumorQuoteCard(true);
-      });
 
       for (var rw = 0; rw < 34; rw++) {
         radarState.windStreams.push({

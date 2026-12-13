@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -75,19 +76,19 @@ fun WeatherHeroCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .height(348.dp)
             .testTag("weather_hero_card"),
         shape = RoundedCornerShape(32.dp),
         color = atmosphereColors.cardTint,
         border = BorderStroke(1.dp, GlassBorder),
         shadowElevation = 12.dp
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxWidth()) {
             // Illustrated weather hero artwork with smooth crossfade
             Crossfade(
                 targetState = snapshot.heroArtworkRes,
                 animationSpec = tween(durationMillis = 650),
-                label = "hero_artwork_crossfade"
+                label = "hero_artwork_crossfade",
+                modifier = Modifier.matchParentSize()
             ) { drawableRes ->
                 Image(
                     painter = painterResource(id = drawableRes),
@@ -100,13 +101,13 @@ fun WeatherHeroCard(
             // Atmospheric animated live particle overlay
             LiveWeatherCanvasOverlay(
                 atmosphere = snapshot.atmosphere,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.matchParentSize()
             )
 
             // Light editorial scrim: keeps illustration vivid and sharp while preserving contrast
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .matchParentSize()
                     .background(
                         Brush.verticalGradient(
                             0.0f to Color(0x66060E1C),
@@ -120,8 +121,9 @@ fun WeatherHeroCard(
             // Foreground editorial content
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(22.dp),
+                    .fillMaxWidth()
+                    .heightIn(min = 420.dp)
+                    .padding(20.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 // Top location, exact street line & condition pill
@@ -208,8 +210,14 @@ fun WeatherHeroCard(
                     }
                 }
 
-                // Bottom giant temperature & summary metrics
+                // Bottom section: Peppy 24h Quote directly ABOVE the giant temperature
                 Column(modifier = Modifier.fillMaxWidth()) {
+                    Spacer(modifier = Modifier.height(14.dp))
+                    HeroWeatherQuoteOverlay(
+                        snapshot = snapshot,
+                        useFahrenheit = useFahrenheit
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
