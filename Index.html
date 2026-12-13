@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WetterBlick</title>
+  <style>
+    :root {
+      --bg: #0b132b;
+      --card: #1c2541;
+      --accent: #f5b700;
+      --text: #ffffff;
+      --muted: #b8c4e0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: linear-gradient(160deg, #0b132b, #1c2541 60%, #2c3e66);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .app {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .search-row {
+      display: flex;
+      gap: 8px;
+    }
+    input {
+      flex: 1;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      font-size: 15px;
+    }
+    button {
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #111;
+    }
+    .btn-secondary {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+    }
+    .hero {
+      background: var(--card);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    }
+    .visual {
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 68px;
+      background: linear-gradient(135deg, #2b5876, #4e4376);
+    }
+    .hero-body {
+      padding: 18px;
+    }
+    .temp {
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1.05;
+      margin: 6px 0;
+    }
+    .desc {
+      color: var(--muted);
+      font-size: 15px;
+      margin-bottom: 12px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .stat {
+      background: rgba(255,255,255,0.06);
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .stat span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .stat strong {
+      font-size: 14px;
+    }
+    .status {
+      font-size: 13px;
+      color: #ffd166;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>WetterBlick</h1>
+      <button class="btn-secondary" onclick="useLocation()">GPS</button>
+    </div>
+    <div class="badge" id="coords">Standort noch nicht geladen</div>
+
+    <div class="search-row">
+      <input id="cityInput" type="text" placeholder="Ort eingeben (z. B. Graz)" onkeydown="if(event.key==='Enter') searchCity()" />
+      <button class="btn-primary" onclick="searchCity()">Suchen</button>
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <div class="hero">
+      <div class="visual" id="weatherIcon">⛅</div>
+      <div class="hero-body">
+        <div id="placeName">Dein lokales Wetter</div>
+        <div class="temp" id="tempVal">--°C</div>
+        <div class="desc" id="descVal">Tippe auf GPS oder suche einen Ort</div>
+        <div class="grid">
+          <div class="stat"><span>Gefühlt</span><strong id="feelsVal">--°C</strong></div>
+          <div class="stat"><span>Wind</span><strong id="windVal">-- km/h</strong></div>
+          <div class="stat"><span>Feuchte</span><strong id="humVal">--%</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const weatherMap = {
+      0: ["Klarer Himmel", "☀️", "linear-gradient(135deg, #1e88e5, #00acc1)"],
+      1: ["Überwiegend klar", "🌤️", "linear-gradient(135deg, #29b6f6, #5c6bc0)"],
+      2: ["Teilweise bewölkt", "⛅", "linear-gradient(135deg, #455a64, #37474f)"],
+      3: ["Bewölkt", "☁️", "linear-gradient(135deg, #37474f, #263238)"],
+      45: ["Nebel", "🌫️", "linear-gradient(135deg, #546e7a, #37474f)"],
+      48: ["Reifnebel", "🌫️", "linear-gradient(135deg, #546e7a, #263238)"],
+      51: ["Leichter Nieselregen", "🌦️", "linear-gradient(135deg, #2b5876, #4e4376)"],
+      61: ["Leichter Regen", "🌧️", "linear-gradient(135deg, #1f4037, #2b5876)"],
+      63: ["Mäßiger Regen", "🌧️", "linear-gradient(135deg, #141e30, #243b55)"],
+      71: ["Leichter Schneefall", "🌨️", "linear-gradient(135deg, #5c7cfa, #3b5bdb)"],
+      95: ["Gewitter", "⛈️", "linear-gradient(135deg, #232526, #414345)"]
+    };
+
+    function setStatus(msg) {
+      document.getElementById("status").textContent = msg;
+    }
+
+    async function loadWeather(lat, lon, label) {
+      setStatus("Lade aktuelle Wetterdaten...");
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const cur = data.current;
+        const info = weatherMap[cur.weather_code] || ["Wetterlage aktuell", "🌡️", "linear-gradient(135deg, #2b5876, #4e4376)"];
+
+        document.getElementById("placeName").textContent = label || "Aktueller Standort";
+        document.getElementById("coords").textContent = `Koordinaten: ${Number(lat).toFixed(2)}, ${Number(lon).toFixed(2)}`;
+        document.getElementById("tempVal").textContent = `${Math.round(cur.temperature_2m)}°C`;
+        document.getElementById("descVal").textContent = info[0];
+        document.getElementById("weatherIcon").textContent = info[1];
+        document.getElementById("weatherIcon").style.background = info[2];
+        document.getElementById("feelsVal").textContent = `${Math.round(cur.apparent_temperature)}°C`;
+        document.getElementById("windVal").textContent = `${Math.round(cur.wind_speed_10m)} km/h`;
+        document.getElementById("humVal").textContent = `${Math.round(cur.relative_humidity_2m)}%`;
+        setStatus("");
+      } catch (e) {
+        setStatus("Fehler beim Laden der Wetterdaten.");
+      }
+    }
+
+    function useLocation() {
+      if (!navigator.geolocation) {
+        setStatus("Standort wird von diesem Browser nicht unterstützt.");
+        return;
+      }
+      setStatus("Ermittle Standort...");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => loadWeather(pos.coords.latitude, pos.coords.longitude, "Mein Standort"),
+        () => setStatus("Standortfreigabe abgelehnt – bitte Ort manuell suchen.")
+      );
+    }
+
+    async function searchCity() {
+      const q = document.getElementById("cityInput").value.trim();
+      if (!q) return;
+      setStatus("Suche Ort...");
+      try {
+        const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=de&format=json`);
+        const data = await res.json();
+        if (!data.results || !data.results.length) {
+          setStatus("Ort nicht gefunden.");
+          return;
+        }
+        const item = data.results[0];
+        const title = `${item.name}${item.country ? ", " + item.country : ""}`;
+        loadWeather(item.latitude, item.longitude, title);
+      } catch (e) {
+        setStatus("Ortsuche fehlgeschlagen.");
+      }
+    }
+
+    useLocation();
+  </script>
+</body>
+</html>
