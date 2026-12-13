@@ -1,0 +1,145 @@
+package com.example.data.model
+
+import androidx.annotation.DrawableRes
+import com.example.R
+
+enum class WeatherAtmosphere {
+    SUNNY,
+    PARTLY_CLOUDY,
+    CLOUDY_FOG,
+    RAIN_STORM,
+    SNOW,
+    CLEAR_NIGHT
+}
+
+data class SavedLocation(
+    val name: String,
+    val region: String,
+    val latitude: Double,
+    val longitude: Double,
+    val isGps: Boolean
+)
+
+data class LocationSearchResult(
+    val id: Long,
+    val name: String,
+    val region: String,
+    val latitude: Double,
+    val longitude: Double
+)
+
+data class HourlyPoint(
+    val isoTime: String,
+    val hourLabel: String,
+    val temperatureC: Double,
+    val precipitationChance: Int,
+    val weatherCode: Int,
+    val uvIndex: Double,
+    val isDay: Boolean,
+    val isCurrentHour: Boolean = false
+)
+
+data class DailyForecastItem(
+    val isoDate: String,
+    val dayLabel: String,
+    val weatherCode: Int,
+    val minTempC: Double,
+    val maxTempC: Double,
+    val precipitationChance: Int,
+    val uvIndexMax: Double,
+    val sunriseTime: String,
+    val sunsetTime: String
+)
+
+data class WeatherSnapshot(
+    val location: SavedLocation,
+    val currentTempC: Double,
+    val feelsLikeC: Double,
+    val humidityPercent: Int,
+    val precipitationMm: Double,
+    val weatherCode: Int,
+    val isDay: Boolean,
+    val cloudCoverPercent: Int,
+    val pressureHpa: Int,
+    val windSpeedKmh: Int,
+    val windDirectionDeg: Int,
+    val windGustsKmh: Int,
+    val currentUvIndex: Double,
+    val currentRainChance: Int,
+    val todayHighC: Double,
+    val todayLowC: Double,
+    val sunriseLabel: String,
+    val sunsetLabel: String,
+    val sunProgress: Float, // 0f before sunrise, 0..1 during daylight, 1f after sunset
+    val updatedAtLabel: String,
+    val hourlyForecast: List<HourlyPoint>,
+    val dailyForecast: List<DailyForecastItem>
+) {
+    val atmosphere: WeatherAtmosphere
+        get() = WeatherCodeMapper.toAtmosphere(weatherCode, isDay)
+
+    val conditionLabel: String
+        get() = WeatherCodeMapper.toGermanLabel(weatherCode)
+
+    @get:DrawableRes
+    val heroArtworkRes: Int
+        get() = when (atmosphere) {
+            WeatherAtmosphere.SUNNY -> R.drawable.img_weather_sunny_1797153544545
+            WeatherAtmosphere.PARTLY_CLOUDY,
+            WeatherAtmosphere.CLOUDY_FOG -> R.drawable.img_weather_cloudy_1797153544333
+            WeatherAtmosphere.RAIN_STORM -> R.drawable.img_weather_rain_1797153546165
+            WeatherAtmosphere.SNOW,
+            WeatherAtmosphere.CLEAR_NIGHT -> R.drawable.img_weather_snow_night_1797153545248
+        }
+}
+
+object WeatherCodeMapper {
+    fun toAtmosphere(code: Int, isDay: Boolean): WeatherAtmosphere = when (code) {
+        0, 1 -> if (isDay) WeatherAtmosphere.SUNNY else WeatherAtmosphere.CLEAR_NIGHT
+        2 -> if (isDay) WeatherAtmosphere.PARTLY_CLOUDY else WeatherAtmosphere.CLEAR_NIGHT
+        3, 45, 48 -> WeatherAtmosphere.CLOUDY_FOG
+        71, 73, 75, 77, 85, 86 -> WeatherAtmosphere.SNOW
+        else -> WeatherAtmosphere.RAIN_STORM
+    }
+
+    fun toGermanLabel(code: Int): String = when (code) {
+        0 -> "Klarer Himmel"
+        1 -> "Überwiegend klar"
+        2 -> "Teils bewölkt"
+        3 -> "Bedeckt"
+        45 -> "Nebelig"
+        48 -> "Reifnebel"
+        51 -> "Leichter Nieselregen"
+        53 -> "Mäßiger Nieselregen"
+        55 -> "Dichter Nieselregen"
+        56, 57 -> "Gefrierender Nieselregen"
+        61 -> "Leichter Regen"
+        63 -> "Mäßiger Regen"
+        65 -> "Starker Regen"
+        66, 67 -> "Gefrierender Regen"
+        71 -> "Leichter Schneefall"
+        73 -> "Mäßiger Schneefall"
+        75 -> "Starker Schneefall"
+        77 -> "Schneegriesel"
+        80 -> "Leichte Regenschauer"
+        81 -> "Mäßige Regenschauer"
+        82 -> "Starke Regenschauer"
+        85 -> "Leichte Schneeschauer"
+        86 -> "Starke Schneeschauer"
+        95 -> "Gewitter"
+        96, 99 -> "Gewitter mit Hagel"
+        else -> "Wechselhaft"
+    }
+
+    fun toCompassDirectionGerman(degrees: Int): String {
+        val dirs = listOf("N", "NO", "O", "SO", "S", "SW", "W", "NW")
+        val normalized = ((degrees % 360) + 360) % 360
+        val index = ((normalized + 22.5) / 45.0).toInt() % 8
+        return dirs[index]
+    }
+}
+
+fun formatTemperature(tempC: Double, useFahrenheit: Boolean): String {
+    val value = if (useFahrenheit) tempC * 9.0 / 5.0 + 32.0 else tempC
+    return "${Math.round(value)}°"
+}

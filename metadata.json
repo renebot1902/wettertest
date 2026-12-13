@@ -1,0 +1,6 @@
+{
+  "name": "WetterBlick",
+  "description": "Private lokale Wetter-App mit stimmungsvollen Illustrationen, interaktiver 24h-Temperaturkurve, Windkompass, Sonnenbogen und 7-Tage-Vorschau.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

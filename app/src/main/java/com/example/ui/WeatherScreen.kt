@@ -1,0 +1,657 @@
+package com.example.ui
+
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.R
+import com.example.data.model.WeatherAtmosphere
+import com.example.data.model.WeatherSnapshot
+import com.example.ui.components.DailyForecastCard
+import com.example.ui.components.GlassWeatherCard
+import com.example.ui.components.HourlyTemperatureSplineCard
+import com.example.ui.components.HumidityWaveCard
+import com.example.ui.components.LocationSearchSheet
+import com.example.ui.components.PressureAndCloudsRow
+import com.example.ui.components.SunArcCard
+import com.example.ui.components.UvIndexGaugeCard
+import com.example.ui.components.WeatherHeroCard
+import com.example.ui.components.WindCompassCard
+import com.example.ui.theme.AuroraMint
+import com.example.ui.theme.FrostWhite
+import com.example.ui.theme.GlassBorder
+import com.example.ui.theme.LocalAtmosphereColors
+import com.example.ui.theme.MistSilver
+import com.example.ui.theme.SkyObsidian
+import com.example.ui.theme.SlateMuted
+import com.example.ui.theme.WetterBlickTheme
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun WeatherAppRoot(viewModel: WeatherViewModel) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val useFahrenheit by viewModel.useFahrenheit.collectAsStateWithLifecycle()
+    val searchState by viewModel.searchState.collectAsStateWithLifecycle()
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        viewModel.onPermissionResult(granted)
+    }
+
+    val currentAtmosphere = (uiState as? WeatherUiState.Success)?.snapshot?.atmosphere
+        ?: WeatherAtmosphere.SUNNY
+
+    WetterBlickTheme(atmosphere = currentAtmosphere) {
+        val atmosphereColors = LocalAtmosphereColors.current
+
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = Color.Transparent,
+            contentWindowInsets = WindowInsets(0, 0, 0, 0)
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                atmosphereColors.backgroundTop,
+                                atmosphereColors.backgroundMid,
+                                atmosphereColors.backgroundBottom
+                            )
+                        )
+                    )
+                    .padding(innerPadding)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .statusBarsPadding()
+                ) {
+                    TopAtmosphericBar(
+                        useFahrenheit = useFahrenheit,
+                        showRefresh = uiState is WeatherUiState.Success,
+                        onToggleUnit = viewModel::toggleTemperatureUnit,
+                        onOpenSearch = viewModel::openSearch,
+                        onRefresh = { viewModel.loadWeather(isRefresh = true) }
+                    )
+
+                    when (val state = uiState) {
+                        is WeatherUiState.Loading -> {
+                            LoadingStateView()
+                        }
+                        is WeatherUiState.NeedsLocationPermission -> {
+                            PermissionOnboardingView(
+                                onEnableLocation = {
+                                    permissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                                },
+                                onChooseCity = viewModel::openSearch
+                            )
+                        }
+                        is WeatherUiState.Error -> {
+                            ErrorStateView(
+                                messageRes = state.messageRes,
+                                onRetry = { viewModel.loadWeather(isRefresh = false) },
+                                onChooseCity = viewModel::openSearch
+                            )
+                        }
+                        is WeatherUiState.Success -> {
+                            PullToRefreshBox(
+                                isRefreshing = state.isRefreshing,
+                                onRefresh = { viewModel.loadWeather(isRefresh = true) },
+                                modifier = Modifier.fillMaxSize()
+                            ) {
+                                WeatherDashboardContent(
+                                    snapshot = state.snapshot,
+                                    useFahrenheit = useFahrenheit
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (searchState.isVisible) {
+                    LocationSearchSheet(
+                        searchState = searchState,
+                        onQueryChange = viewModel::onSearchQueryChanged,
+                        onSelectResult = viewModel::selectManualLocation,
+                        onUseCurrentLocation = {
+                            viewModel.useGpsLocation {
+                                permissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                            }
+                        },
+                        onDismiss = viewModel::closeSearch
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TopAtmosphericBar(
+    useFahrenheit: Boolean,
+    showRefresh: Boolean,
+    onToggleUnit: () -> Unit,
+    onOpenSearch: () -> Unit,
+    onRefresh: () -> Unit
+) {
+    val atmosphere = LocalAtmosphereColors.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 18.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column {
+            Text(
+                text = stringResource(R.string.app_name),
+                style = MaterialTheme.typography.titleLarge,
+                color = FrostWhite
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Lock,
+                    contentDescription = null,
+                    tint = AuroraMint,
+                    modifier = Modifier.size(11.dp)
+                )
+                Text(
+                    text = stringResource(R.string.privacy_badge),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MistSilver
+                )
+            }
+        }
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            // °C / °F toggle pill
+            Surface(
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .clip(CircleShape)
+                    .clickable(onClick = onToggleUnit)
+                    .testTag("unit_toggle_button"),
+                shape = CircleShape,
+                color = Color(0x28FFFFFF),
+                border = BorderStroke(1.dp, GlassBorder)
+            ) {
+                Box(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = if (useFahrenheit) {
+                            stringResource(R.string.unit_fahrenheit)
+                        } else {
+                            stringResource(R.string.unit_celsius)
+                        },
+                        style = MaterialTheme.typography.labelLarge,
+                        color = atmosphere.accentPrimary
+                    )
+                }
+            }
+
+            // Search city icon button
+            Surface(
+                shape = CircleShape,
+                color = Color(0x28FFFFFF),
+                border = BorderStroke(1.dp, GlassBorder)
+            ) {
+                IconButton(
+                    onClick = onOpenSearch,
+                    modifier = Modifier.testTag("search_location_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Search,
+                        contentDescription = stringResource(R.string.cd_search_location),
+                        tint = FrostWhite
+                    )
+                }
+            }
+
+            AnimatedVisibility(
+                visible = showRefresh,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = Color(0x28FFFFFF),
+                    border = BorderStroke(1.dp, GlassBorder)
+                ) {
+                    IconButton(
+                        onClick = onRefresh,
+                        modifier = Modifier.testTag("refresh_weather_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Refresh,
+                            contentDescription = stringResource(R.string.cd_refresh_weather),
+                            tint = FrostWhite
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WeatherDashboardContent(
+    snapshot: WeatherSnapshot,
+    useFahrenheit: Boolean
+) {
+    val scrollState = rememberScrollState()
+
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(scrollState)
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp)
+            .padding(top = 6.dp, bottom = 28.dp)
+    ) {
+        val isWide = maxWidth >= 720.dp
+
+        if (isWide) {
+            // Canonical 2-column tablet/foldable layout
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 1120.dp)
+                    .align(Alignment.TopCenter),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    WeatherHeroCard(snapshot = snapshot, useFahrenheit = useFahrenheit)
+                    DailyForecastCard(
+                        daily = snapshot.dailyForecast,
+                        currentTempC = snapshot.currentTempC,
+                        useFahrenheit = useFahrenheit
+                    )
+                }
+                Column(
+                    modifier = Modifier.weight(1.1f),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    HourlyTemperatureSplineCard(
+                        hourly = snapshot.hourlyForecast,
+                        useFahrenheit = useFahrenheit
+                    )
+                    GraphicsGridSection(snapshot = snapshot)
+                }
+            }
+        } else {
+            // Mobile-first vertical atmospheric scroll
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 600.dp)
+                    .align(Alignment.TopCenter),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                WeatherHeroCard(snapshot = snapshot, useFahrenheit = useFahrenheit)
+
+                HourlyTemperatureSplineCard(
+                    hourly = snapshot.hourlyForecast,
+                    useFahrenheit = useFahrenheit
+                )
+
+                Text(
+                    text = stringResource(R.string.section_metrics_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MistSilver,
+                    modifier = Modifier.padding(start = 6.dp, top = 4.dp)
+                )
+
+                GraphicsGridSection(snapshot = snapshot)
+
+                DailyForecastCard(
+                    daily = snapshot.dailyForecast,
+                    currentTempC = snapshot.currentTempC,
+                    useFahrenheit = useFahrenheit
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun GraphicsGridSection(snapshot: WeatherSnapshot) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            WindCompassCard(
+                windSpeedKmh = snapshot.windSpeedKmh,
+                windGustsKmh = snapshot.windGustsKmh,
+                windDirectionDeg = snapshot.windDirectionDeg,
+                modifier = Modifier.weight(1f)
+            )
+            SunArcCard(
+                sunriseLabel = snapshot.sunriseLabel,
+                sunsetLabel = snapshot.sunsetLabel,
+                sunProgress = snapshot.sunProgress,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            UvIndexGaugeCard(
+                uvIndex = snapshot.currentUvIndex,
+                modifier = Modifier.weight(1f)
+            )
+            HumidityWaveCard(
+                humidityPercent = snapshot.humidityPercent,
+                precipitationMm = snapshot.precipitationMm,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        PressureAndCloudsRow(
+            pressureHpa = snapshot.pressureHpa,
+            cloudCoverPercent = snapshot.cloudCoverPercent
+        )
+    }
+}
+
+@Composable
+private fun LoadingStateView() {
+    val atmosphere = LocalAtmosphereColors.current
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .navigationBarsPadding(),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            CircularProgressIndicator(
+                color = atmosphere.accentPrimary,
+                strokeWidth = 3.5.dp,
+                modifier = Modifier.size(44.dp)
+            )
+            Text(
+                text = stringResource(R.string.loading_weather),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MistSilver
+            )
+        }
+    }
+}
+
+@Composable
+private fun PermissionOnboardingView(
+    onEnableLocation: () -> Unit,
+    onChooseCity: () -> Unit
+) {
+    val atmosphere = LocalAtmosphereColors.current
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .navigationBarsPadding()
+            .padding(20.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        GlassWeatherCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 520.dp)
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(210.dp)
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.img_weather_sunny_1797153544545),
+                        contentDescription = stringResource(R.string.cd_weather_scene),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(Color.Transparent, Color(0xDD112039))
+                                )
+                            )
+                    )
+                }
+
+                Column(
+                    modifier = Modifier.padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.permission_title),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = FrostWhite,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = stringResource(R.string.permission_subtitle),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MistSilver,
+                        textAlign = TextAlign.Center
+                    )
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Button(
+                        onClick = onEnableLocation,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp)
+                            .testTag("enable_location_button"),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = atmosphere.accentPrimary,
+                            contentColor = SkyObsidian
+                        ),
+                        contentPadding = PaddingValues(horizontal = 20.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.MyLocation,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.size(8.dp))
+                        Text(
+                            text = stringResource(R.string.action_enable_location),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+
+                    OutlinedButton(
+                        onClick = onChooseCity,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp)
+                            .testTag("choose_city_manually_button"),
+                        shape = RoundedCornerShape(16.dp),
+                        border = BorderStroke(1.dp, GlassBorder),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = FrostWhite)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Search,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.size(8.dp))
+                        Text(
+                            text = stringResource(R.string.action_search_city),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ErrorStateView(
+    messageRes: Int,
+    onRetry: () -> Unit,
+    onChooseCity: () -> Unit
+) {
+    val atmosphere = LocalAtmosphereColors.current
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .navigationBarsPadding()
+            .padding(20.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        GlassWeatherCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 480.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(140.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.img_weather_cloudy_1797153544333),
+                        contentDescription = stringResource(R.string.cd_weather_scene),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+
+                Text(
+                    text = stringResource(messageRes),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = FrostWhite,
+                    textAlign = TextAlign.Center
+                )
+
+                Button(
+                    onClick = onRetry,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp)
+                        .testTag("retry_weather_button"),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = atmosphere.accentPrimary,
+                        contentColor = SkyObsidian
+                    )
+                ) {
+                    Text(
+                        text = stringResource(R.string.action_retry),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+
+                OutlinedButton(
+                    onClick = onChooseCity,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp)
+                        .testTag("error_choose_city_button"),
+                    shape = RoundedCornerShape(16.dp),
+                    border = BorderStroke(1.dp, GlassBorder),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = FrostWhite)
+                ) {
+                    Text(
+                        text = stringResource(R.string.action_search_city),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+            }
+        }
+    }
+}
