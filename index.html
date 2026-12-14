@@ -4993,7 +4993,11 @@
         ctx.font = "600 30px Inter, system-ui, sans-serif";
         ctx.fillText("Regen " + s.rainChance + "% \u00B7 Wind " + Math.round(s.windSpeed) + " km/h", 976, 1235);
 
-        var caption = s.location.headline + " (" + fmtTemp(s.tempC) + " \u00B7 " + info.label + "): \u201E" + q.text + "\u201C \u2014 WetterBlick";
+        var appUrl = (window.location.protocol === "http:" || window.location.protocol === "https:")
+          ? (window.location.origin + window.location.pathname)
+          : "";
+        var caption = s.location.headline + " (" + fmtTemp(s.tempC) + " \u00B7 " + info.label + "): \u201E" + q.text + "\u201C"
+          + (appUrl ? ("\n\n\uD83D\uDC49 Zur WetterBlick-App:\n" + appUrl) : " \u2014 WetterBlick");
         c.toBlob(function (blob) {
           if (!blob) return;
           var file = new File([blob], "wetterblick-spruch.png", { type: "image/png" });
