@@ -25,9 +25,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.Thermostat
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -269,29 +269,60 @@ fun WeatherHeroCard(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // Compact live micro-bar inside hero
-                    Row(
+                    // Compact live 2x2 micro-grid inside hero (Regenrisiko, Rel. Feuchte, Taupunkt, Aktualisiert)
+                    val dewPointC = snapshot.hourlyForecast.firstOrNull { it.isCurrentHour }?.dewPointC
+                        ?: snapshot.hourlyForecast.firstOrNull()?.dewPointC
+                        ?: (snapshot.currentTempC - 3.0)
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        HeroStatChip(
-                            icon = Icons.Rounded.WaterDrop,
-                            tint = RainAqua,
-                            text = "${snapshot.currentRainChance}%",
-                            modifier = Modifier.weight(1f)
-                        )
-                        HeroStatChip(
-                            icon = Icons.Rounded.Air,
-                            tint = atmosphereColors.accentPrimary,
-                            text = stringResource(R.string.speed_unit, snapshot.windSpeedKmh),
-                            modifier = Modifier.weight(1f)
-                        )
-                        HeroStatChip(
-                            icon = symbol.icon,
-                            tint = SunGold,
-                            text = stringResource(R.string.label_updated_at, snapshot.updatedAtLabel),
-                            modifier = Modifier.weight(1.35f)
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            HeroStatChip(
+                                icon = Icons.Rounded.WaterDrop,
+                                tint = RainAqua,
+                                label = stringResource(R.string.hero_rain_chance_label),
+                                value = "${snapshot.currentRainChance}%",
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("hero_rain_chance_chip")
+                            )
+                            HeroStatChip(
+                                icon = Icons.Rounded.WaterDrop,
+                                tint = atmosphereColors.accentPrimary,
+                                label = stringResource(R.string.hero_rel_humidity_label),
+                                value = "${snapshot.humidityPercent}%",
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("hero_rel_humidity_chip")
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            HeroStatChip(
+                                icon = Icons.Rounded.Thermostat,
+                                tint = SnowIce,
+                                label = stringResource(R.string.hero_dew_point_label),
+                                value = formatTemperature(dewPointC, useFahrenheit),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("hero_dew_point_chip")
+                            )
+                            HeroStatChip(
+                                icon = symbol.icon,
+                                tint = SunGold,
+                                label = stringResource(R.string.hero_updated_label),
+                                value = snapshot.updatedAtLabel,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("hero_updated_chip")
+                            )
+                        }
                     }
                 }
             }
@@ -303,33 +334,43 @@ fun WeatherHeroCard(
 private fun HeroStatChip(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     tint: Color,
-    text: String,
+    label: String,
+    value: String,
     modifier: Modifier = Modifier
 ) {
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(14.dp),
-        color = Color(0x660B1528),
+        color = Color(0x780B1528),
         border = BorderStroke(1.dp, Color(0x28FFFFFF))
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 tint = tint,
-                modifier = Modifier.size(14.dp)
+                modifier = Modifier.size(16.dp)
             )
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelMedium,
-                color = FrostWhite,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MistSilver,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                    color = FrostWhite,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }

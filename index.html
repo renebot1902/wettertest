@@ -541,9 +541,15 @@
 
     .hero-micro-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       margin-top: 12px;
+    }
+
+    @media (min-width: 480px) {
+      .hero-micro-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
     }
 
     .micro-chip {
@@ -2183,6 +2189,10 @@
                   <strong id="rainChanceVal">--%</strong>
                 </div>
                 <div class="micro-chip">
+                  <span>Rel. Feuchte</span>
+                  <strong id="heroHumidityVal">--%</strong>
+                </div>
+                <div class="micro-chip">
                   <span>Taupunkt</span>
                   <strong id="dewPointVal">--&deg;</strong>
                 </div>
@@ -2591,7 +2601,7 @@
               <div class="card-header" style="margin-bottom:4px">
                 <div class="card-title">
                   <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
-                  <span>Luftfeuchte</span>
+                  <span>Rel. Luftfeuchte</span>
                 </div>
                 <span class="card-hint" id="cloudCoverVal">--% Wolken</span>
               </div>
@@ -5047,6 +5057,7 @@
         byId("hiLoVal").textContent = "H " + fmtTemp(s.highC) + " \u00B7 T " + fmtTemp(s.lowC);
         byId("feelsVal").textContent = "Gef\u00FChlt " + fmtTemp(s.feelsC);
         byId("rainChanceVal").textContent = s.rainChance + "%";
+        byId("heroHumidityVal").textContent = Math.round(s.humidity) + "%";
         byId("dewPointVal").textContent = fmtTemp(s.dewPointC);
         byId("updatedVal").textContent = s.updatedAt;
         byId("unitBtn").textContent = state.useFahrenheit ? "\u00B0F" : "\u00B0C";

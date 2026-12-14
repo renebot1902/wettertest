@@ -21,7 +21,11 @@
     <string name="metric_sunrise">Aufgang</string>
     <string name="metric_sunset">Untergang</string>
     <string name="metric_uv_title">UV-Index</string>
-    <string name="metric_humidity_title">Luftfeuchtigkeit</string>
+    <string name="metric_humidity_title">Rel. Luftfeuchte</string>
+    <string name="hero_rain_chance_label">Regenrisiko</string>
+    <string name="hero_rel_humidity_label">Rel. Feuchte</string>
+    <string name="hero_dew_point_label">Taupunkt</string>
+    <string name="hero_updated_label">Aktualisiert</string>
     <string name="metric_pressure_title">Luftdruck</string>
     <string name="metric_clouds_title">Bewölkung</string>
     <string name="metric_rain_title">Regenrisiko</string>
