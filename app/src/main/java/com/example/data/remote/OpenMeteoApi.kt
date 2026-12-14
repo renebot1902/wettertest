@@ -44,7 +44,12 @@ data class HourlyWeatherDto(
     @Json(name = "precipitation_probability") val precipitationProbability: List<Int?>,
     @Json(name = "weather_code") val weatherCode: List<Int>,
     @Json(name = "uv_index") val uvIndex: List<Double?>,
-    @Json(name = "is_day") val isDay: List<Int>
+    @Json(name = "is_day") val isDay: List<Int>,
+    @Json(name = "dew_point_2m") val dewPoint2m: List<Double?>? = null,
+    @Json(name = "pressure_msl") val pressureMsl: List<Double?>? = null,
+    @Json(name = "freezing_level_height") val freezingLevelHeight: List<Double?>? = null,
+    @Json(name = "cloud_cover") val cloudCover: List<Int?>? = null,
+    val visibility: List<Double?>? = null
 )
 
 @JsonClass(generateAdapter = true)
@@ -153,7 +158,7 @@ interface OpenMeteoForecastApi {
         @Query("current") current: String =
             "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m",
         @Query("hourly") hourly: String =
-            "temperature_2m,precipitation_probability,weather_code,uv_index,is_day",
+            "temperature_2m,precipitation_probability,weather_code,uv_index,is_day,dew_point_2m,pressure_msl,freezing_level_height,cloud_cover,visibility",
         @Query("daily") daily: String =
             "weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max",
         @Query("timezone") timezone: String = "auto",

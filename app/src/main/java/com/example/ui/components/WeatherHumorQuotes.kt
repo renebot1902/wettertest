@@ -1,12 +1,17 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -14,7 +19,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -327,6 +334,7 @@ fun HeroWeatherQuoteOverlay(
     useFahrenheit: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val active = remember(snapshot, useFahrenheit) {
         WeatherHumorQuoteBank.resolveHeroQuote(snapshot, useFahrenheit)
     }
@@ -351,6 +359,7 @@ fun HeroWeatherQuoteOverlay(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
+                    modifier = Modifier.weight(1f, fill = false),
                     shape = RoundedCornerShape(999.dp),
                     color = Color(0x2E38BDF8),
                     border = BorderStroke(1.dp, Color(0x557DD3FC))
@@ -365,14 +374,41 @@ fun HeroWeatherQuoteOverlay(
                     )
                 }
 
-                Text(
-                    text = active.summaryText,
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                    color = Color(0xFFCBD5E1),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(start = 8.dp)
-                )
+                Surface(
+                    modifier = Modifier
+                        .padding(start = 8.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .clickable {
+                            WeatherShareCardGenerator.shareWeatherQuoteCard(
+                                context = context,
+                                snapshot = snapshot,
+                                quote = active,
+                                useFahrenheit = useFahrenheit
+                            )
+                        }
+                        .testTag("share_weather_quote_button"),
+                    shape = RoundedCornerShape(999.dp),
+                    color = Color(0x3810B981),
+                    border = BorderStroke(1.dp, Color(0x7534D399))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Share,
+                            contentDescription = "Wetter-Spruch als Bild teilen",
+                            tint = Color(0xFFA7F3D0),
+                            modifier = Modifier.size(13.dp)
+                        )
+                        Text(
+                            text = "Teilen",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            color = Color(0xFFD1FAE5)
+                        )
+                    }
+                }
             }
 
             Text(
@@ -383,6 +419,14 @@ fun HeroWeatherQuoteOverlay(
                 ),
                 color = FrostWhite,
                 modifier = Modifier.testTag("weather_humor_quote_text")
+            )
+
+            Text(
+                text = active.summaryText,
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                color = Color(0xFFCBD5E1),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

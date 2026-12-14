@@ -219,7 +219,12 @@ class WeatherRepository(
                     weatherCode = response.hourly.weatherCode.getOrElse(idx) { current.weatherCode },
                     uvIndex = response.hourly.uvIndex.getOrNull(idx) ?: 0.0,
                     isDay = (response.hourly.isDay.getOrNull(idx) ?: current.isDay) == 1,
-                    isCurrentHour = offset == 0
+                    isCurrentHour = offset == 0,
+                    dewPointC = response.hourly.dewPoint2m?.getOrNull(idx) ?: (liveTemp - 3.0),
+                    pressureHpa = response.hourly.pressureMsl?.getOrNull(idx) ?: current.pressureMsl,
+                    freezingLevelMeters = (response.hourly.freezingLevelHeight?.getOrNull(idx) ?: 1500.0).roundToInt(),
+                    cloudCoverPercent = response.hourly.cloudCover?.getOrNull(idx) ?: current.cloudCover,
+                    visibilityMeters = response.hourly.visibility?.getOrNull(idx) ?: 18000.0
                 )
             }
 
@@ -303,6 +308,12 @@ class WeatherRepository(
         if (set <= rise) return 0.5f
         return ((now - rise).toFloat() / (set - rise).toFloat()).coerceIn(0f, 1f)
     }
+
+    suspend fun fetchProInsights(snapshot: WeatherSnapshot) =
+        WeatherProEngine.fetchProInsights(snapshot)
+
+    suspend fun fetchFavoritesComparison(favorites: List<com.example.data.model.FavoritePlace>) =
+        WeatherProEngine.fetchFavoritesComparison(favorites)
 
     suspend fun fetchRadarData(lat: Double, lon: Double): RadarDataBundle = withContext(Dispatchers.IO) {
         coroutineScope {

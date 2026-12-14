@@ -11,6 +11,8 @@ import com.example.alerts.WeatherNotificationDispatcher
 import com.example.data.local.WeatherPreferences
 import com.example.data.location.LocationTracker
 import com.example.data.model.AnalyticsConsent
+import com.example.data.model.FavoritePlace
+import com.example.data.model.FavoritePlaceWeather
 import com.example.data.model.FriendsAdminStats
 import com.example.data.model.LocationSearchResult
 import com.example.data.model.RadarDataBundle
@@ -19,8 +21,10 @@ import com.example.data.model.SavedLocation
 import com.example.data.model.UpcomingHazard
 import com.example.data.model.WeatherAlertSettings
 import com.example.data.model.WeatherAlertSound
+import com.example.data.model.WeatherProInsights
 import com.example.data.model.WeatherSnapshot
 import com.example.data.repository.TelemetryKeys
+import com.example.data.repository.WeatherProEngine
 import com.example.data.repository.WeatherRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -114,9 +118,20 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     private val _isAdminOwner = MutableStateFlow(false)
     val isAdminOwner: StateFlow<Boolean> = _isAdminOwner.asStateFlow()
 
+    private val _proInsights = MutableStateFlow<WeatherProInsights?>(null)
+    val proInsights: StateFlow<WeatherProInsights?> = _proInsights.asStateFlow()
+
+    private val _favoritePlaces = MutableStateFlow<List<FavoritePlace>>(WeatherProEngine.defaultFavorites)
+    val favoritePlaces: StateFlow<List<FavoritePlace>> = _favoritePlaces.asStateFlow()
+
+    private val _favoritesWeather = MutableStateFlow<List<FavoritePlaceWeather>>(emptyList())
+    val favoritesWeather: StateFlow<List<FavoritePlaceWeather>> = _favoritesWeather.asStateFlow()
+
     private var searchJob: Job? = null
     private var loadJob: Job? = null
     private var radarJob: Job? = null
+    private var proJob: Job? = null
+    private var favJob: Job? = null
     private var sessionTelemetrySent = false
 
     init {
@@ -129,6 +144,11 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                 _localOpenCount.value = settings.localOpenCount
                 _adminPin.value = settings.adminPin
                 _isAdminOwner.value = settings.isAdminOwner
+                val favChanged = _favoritePlaces.value != settings.favoritePlaces
+                _favoritePlaces.value = settings.favoritePlaces
+                if (favChanged || _favoritesWeather.value.isEmpty()) {
+                    loadFavoritesComparison(settings.favoritePlaces)
+                }
                 if (settings.analyticsConsent == AnalyticsConsent.UNSET && !settings.isAdminOwner) {
                     _showConsentCard.value = true
                 }
@@ -225,6 +245,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                 )
                 evaluateAndNotify(snapshot, settings.alertSettings)
                 loadRadarData(targetLocation.latitude, targetLocation.longitude)
+                loadProInsights(snapshot)
             }.onFailure {
                 if (existingSuccess != null && isRefresh) {
                     _uiState.value = existingSuccess.copy(isRefreshing = false)
@@ -235,6 +256,72 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                     )
                 }
             }
+        }
+    }
+
+    private fun loadProInsights(snapshot: WeatherSnapshot) {
+        proJob?.cancel()
+        proJob = viewModelScope.launch {
+            val insights = runCatching { repository.fetchProInsights(snapshot) }.getOrNull()
+            if (insights != null) {
+                _proInsights.value = insights
+            }
+        }
+    }
+
+    private fun loadFavoritesComparison(places: List<FavoritePlace>) {
+        favJob?.cancel()
+        favJob = viewModelScope.launch {
+            val compared = runCatching { repository.fetchFavoritesComparison(places) }.getOrDefault(emptyList())
+            if (compared.isNotEmpty()) {
+                _favoritesWeather.value = compared
+            }
+        }
+    }
+
+    fun toggleCurrentLocationFavorite() {
+        val snap = (_uiState.value as? WeatherUiState.Success)?.snapshot ?: return
+        viewModelScope.launch {
+            val cur = _favoritePlaces.value
+            val exists = cur.any { it.name.equals(snap.location.name, ignoreCase = true) }
+            val updated = if (exists) {
+                cur.filterNot { it.name.equals(snap.location.name, ignoreCase = true) }
+                    .ifEmpty { WeatherProEngine.defaultFavorites }
+            } else {
+                (listOf(
+                    FavoritePlace(
+                        name = snap.location.name,
+                        region = snap.location.region,
+                        latitude = snap.location.latitude,
+                        longitude = snap.location.longitude
+                    )
+                ) + cur).take(6)
+            }
+            repository.preferences.saveFavorites(updated)
+        }
+    }
+
+    fun removeFavoritePlace(place: FavoritePlace) {
+        viewModelScope.launch {
+            val updated = _favoritePlaces.value.filterNot { it.name.equals(place.name, ignoreCase = true) }
+            if (updated.isNotEmpty()) {
+                repository.preferences.saveFavorites(updated)
+            }
+        }
+    }
+
+    fun selectFavoritePlace(place: FavoritePlace) {
+        viewModelScope.launch {
+            repository.preferences.saveManualLocation(
+                SavedLocation(
+                    name = place.name,
+                    region = place.region,
+                    latitude = place.latitude,
+                    longitude = place.longitude,
+                    isGps = false
+                )
+            )
+            loadWeather(isRefresh = false)
         }
     }
 

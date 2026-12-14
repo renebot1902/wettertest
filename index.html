@@ -1725,6 +1725,324 @@
       gap: 6px;
     }
 
+    .hero-share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 32px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      background: rgba(16, 185, 129, 0.22);
+      color: #d1fae5;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+
+    .hero-share-btn:active {
+      transform: scale(0.96);
+    }
+
+    .pro-features-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 860px) {
+      .pro-features-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .pro-span-2 {
+        grid-column: span 2;
+      }
+    }
+
+    .pro-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      color: #bae6fd;
+    }
+
+    .pro-badge.good {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+    }
+
+    .pro-badge.warn {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+
+    .pro-badge.high {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+    }
+
+    .pro-hero-window {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pro-hero-window strong {
+      font-size: 20px;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    .pro-hero-window p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #d6e6f8;
+    }
+
+    .pro-tip-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12px;
+      color: #d4e4f7;
+    }
+
+    .pro-split-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 440px) {
+      .pro-split-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pro-subbox {
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pro-subbox-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #9eb6d4;
+    }
+
+    .pro-subbox strong.big {
+      font-size: 18px;
+      color: #ffffff;
+    }
+
+    .pro-subbox p {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.42;
+      color: #b7cae2;
+    }
+
+    .pro-meter-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .pro-meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      transition: width 0.35s ease;
+    }
+
+    .pro-model-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 2px;
+    }
+
+    .pro-model-chip {
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 11.5px;
+      color: #e2eeff;
+    }
+
+    .pollen-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pollen-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: #d4e4f7;
+    }
+
+    .pollen-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    @media (max-width: 440px) {
+      .pollen-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .pollen-chip {
+      padding: 8px 9px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .pollen-chip span {
+      font-size: 11px;
+      color: #9eb6d4;
+    }
+
+    .pollen-chip strong {
+      font-size: 12.5px;
+      color: #ffffff;
+    }
+
+    .fav-winner-banner {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.36);
+      color: #fef3c7;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .fav-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    @media (max-width: 440px) {
+      .fav-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .fav-tile {
+      padding: 11px 12px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      position: relative;
+      text-align: left;
+      color: #ffffff;
+    }
+
+    .fav-tile.winner {
+      border-color: rgba(251, 191, 36, 0.55);
+      background: rgba(251, 191, 36, 0.09);
+    }
+
+    .fav-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .fav-tile-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fav-del-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(0, 0, 0, 0.28);
+      color: #b7cae2;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .fav-tile-temp {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .fav-tile-sub {
+      font-size: 11px;
+      color: #9eb6d4;
+    }
+
+    .fav-add-btn {
+      padding: 6px 12px;
+      min-height: 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(125, 211, 252, 0.42);
+      background: rgba(56, 189, 248, 0.18);
+      color: #e0f2fe;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .humor-badge {
       display: inline-flex;
       align-items: center;
@@ -1835,16 +2153,17 @@
             </div>
 
             <div>
-              <!-- PEPPIGER 24-STUNDEN-WETTERSPUCH DIREKT OBERHALB DER TEMPERATUR -->
+              <!-- PEPPIGER 24-STUNDEN-WETTERSPUCH DIREKT OBERHALB DER TEMPERATUR + WHATSAPP SHARE-KARTE -->
               <div class="hero-humor-box" id="humorQuoteCard" aria-label="24-Stunden-Wetterausblick">
                 <div class="hero-humor-meta">
                   <div class="humor-badge">
                     <span id="humorCategoryEmoji">&#127780;</span>
                     <span id="humorCategoryLabel">24h-Wetterausblick</span>
                   </div>
-                  <span class="humor-trend-mini" id="humor24hSummary">24h-Trend l&auml;dt...</span>
+                  <button class="hero-share-btn" id="shareQuoteCardBtn" type="button" aria-label="Wetter-Spruch als WhatsApp-Karte teilen">&#128228; Teilen</button>
                 </div>
                 <p class="humor-quote-text" id="humorQuoteText">Lade deinen Wetterspruch...</p>
+                <span class="humor-trend-mini" id="humor24hSummary">24h-Trend l&auml;dt...</span>
               </div>
 
               <div class="hero-main">
@@ -1966,6 +2285,128 @@
         </section>
       </div>
 
+      <!-- PRO-FEATURES: REGENLUECKE, EISKRATZ/BIOWETTER, MODELL-CHECK, FAVORITEN & STERNENHIMMEL -->
+      <section class="pro-features-grid" aria-label="Profi-Wetter-Tools">
+        <!-- PRO 2: BESTE TROCKENE LUECKE -->
+        <article class="card card-pad" id="proDryWindowCard">
+          <div class="card-header">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
+              <span>Beste trockene L&uuml;cke</span>
+            </div>
+            <span class="pro-badge good" id="dryWindowBadge">Gassi &amp; Rausgehen</span>
+          </div>
+          <div class="pro-hero-window">
+            <strong id="dryWindowTimeVal">--:-- &ndash; --:-- Uhr</strong>
+            <p id="dryWindowSummaryVal">Berechne das beste trockene Zeitfenster der n&auml;chsten 24 Stunden...</p>
+          </div>
+          <div class="pro-tip-row" style="margin-top:10px">
+            <span>&#129509;</span>
+            <span id="dryWindowOutfitVal">Kleidungstipp wird geladen...</span>
+          </div>
+        </article>
+
+        <!-- PRO 3: EISKRATZ- & KOPFSCHMERZ-BAROMETER -->
+        <article class="card card-pad" id="proDailyRiskCard">
+          <div class="card-header">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+              <span>Auto-Eiskratz &amp; Biowetter</span>
+            </div>
+            <span class="pro-badge" id="bioHeaderBadge">Alltags-Check</span>
+          </div>
+          <div class="pro-split-2">
+            <div class="pro-subbox">
+              <div class="pro-subbox-head">
+                <span>&#128663; Morgen fr&uuml;h</span>
+                <span class="pro-badge" id="iceRiskBadge">--</span>
+              </div>
+              <strong class="big" id="iceRiskTitle">--</strong>
+              <p id="iceRiskAdvice">Pr&uuml;fe Nachtfrost &amp; Taupunkt...</p>
+            </div>
+            <div class="pro-subbox">
+              <div class="pro-subbox-head">
+                <span>&#129504; Luftdruck &amp; Kopf</span>
+                <span class="pro-badge" id="bioRiskBadge">--</span>
+              </div>
+              <strong class="big" id="bioRiskTitle">--</strong>
+              <p id="bioRiskAdvice">Analysiere 24h-Luftdruck-Spr&uuml;nge...</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- PRO 4: PROGNOSE-SICHERHEIT & SCHNEEFALLGRENZE -->
+        <article class="card card-pad" id="proConfidenceCard">
+          <div class="card-header">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              <span>Prognose-Sicherheit &amp; Schnee</span>
+            </div>
+            <span class="pro-badge good" id="confidenceBadge">--%</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="pro-meter-track"><div class="pro-meter-fill" id="confidenceBar" style="width:85%"></div></div>
+            <div class="pro-model-chips" id="modelCompareChips">
+              <span class="pro-model-chip" id="modelIconChip">ICON: --</span>
+              <span class="pro-model-chip" id="modelEcmwfChip">ECMWF: --</span>
+              <span class="pro-model-chip" id="modelGeoChip">GeoSphere: --</span>
+            </div>
+            <div class="pro-split-2">
+              <div class="pro-subbox">
+                <div class="pro-subbox-head"><span>&#10052; Schneefallgrenze</span></div>
+                <strong class="big" id="snowlineVal">-- m</strong>
+                <p>Schnee-Niveau in deiner Region</p>
+              </div>
+              <div class="pro-subbox">
+                <div class="pro-subbox-head"><span>&#127956; Nullgradgrenze</span></div>
+                <strong class="big" id="freezingLevelVal">-- m</strong>
+                <p>Aktuelle 0&deg;C-H&ouml;hengrenze</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- PRO 7: STERNENHIMMEL, GOLDENE STUNDE & HEUTE VOR 1 JAHR -->
+        <article class="card card-pad" id="proSkyHistoryCard">
+          <div class="card-header">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></svg>
+              <span>Himmel, Licht &amp; Zeitreise</span>
+            </div>
+            <span class="pro-badge" id="stargazeScoreBadge">Sterne --%</span>
+          </div>
+          <div class="pro-split-2">
+            <div class="pro-subbox">
+              <div class="pro-subbox-head"><span>&#128248; Goldene Stunde</span></div>
+              <strong class="big" id="goldenEveningVal">--:-- &ndash; --:--</strong>
+              <p id="goldenMorningVal">Morgens: --:-- &ndash; --:--</p>
+            </div>
+            <div class="pro-subbox">
+              <div class="pro-subbox-head"><span>&#10024; Sternengucker</span></div>
+              <strong class="big" id="stargazeLabelVal">--</strong>
+              <p id="stargazeDetailVal">Wolken &amp; Sichtweite werden geladen...</p>
+            </div>
+          </div>
+          <div class="pro-tip-row" style="margin-top:10px">
+            <span>&#9203;</span>
+            <span id="historyCompareVal">Heute vor 1 Jahr wird aus dem Klimaarchiv geladen...</span>
+          </div>
+        </article>
+
+        <!-- PRO 6: LIEBLINGSORTE & WOCHENEND-SONNEN-CHECK -->
+        <article class="card card-pad pro-span-2" id="proFavoritesCard">
+          <div class="card-header">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              <span>Lieblingsorte &amp; Wochenend-Check</span>
+            </div>
+            <button class="fav-add-btn" id="toggleFavoriteLocBtn" type="button">+ Ort merken</button>
+          </div>
+          <div class="fav-winner-banner" id="favWinnerBanner">Lade Wochenend-Vergleich deiner Lieblingsorte...</div>
+          <div class="fav-grid" id="favPlacesGrid" style="margin-top:10px"></div>
+        </article>
+      </section>
+
       <!-- WEITERE DETAIL-GRAFIKEN UNTERHALB DER 4 HAUPTBEREICHE -->
       <div class="secondary-grid">
         <div class="col">
@@ -1994,12 +2435,12 @@
             </div>
           </section>
 
-          <!-- SIGNATURE GRAPHIC: HOLOGRAPHIC AIR QUALITY PRISM -->
-          <section class="card card-pad" aria-label="Luftqualit&auml;t und Feinstaub">
+          <!-- SIGNATURE GRAPHIC: HOLOGRAPHIC AIR QUALITY PRISM + LIVE POLLEN-RADAR -->
+          <section class="card card-pad" aria-label="Luftqualit&auml;t, Feinstaub und Pollen">
             <div class="card-header">
               <div class="card-title">
                 <svg viewBox="0 0 24 24"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon><circle cx="12" cy="12" r="3"></circle></svg>
-                <span>Luftqualit&auml;ts-Prisma (EAQI)</span>
+                <span>Luftqualit&auml;t &amp; Pollen-Radar</span>
               </div>
               <span class="card-hint" id="aqiSummaryHint">Live-Messwerte</span>
             </div>
@@ -2030,6 +2471,19 @@
                   <div class="pollutant-meta"><span>Stickstoffdioxid NO&#8322;</span><strong id="no2Val">-- &micro;g/m&sup3;</strong></div>
                   <div class="pollutant-track"><div class="pollutant-fill" id="no2Bar" style="width:8%;background:#ffb547"></div></div>
                 </div>
+              </div>
+            </div>
+
+            <div class="pollen-box">
+              <div class="pollen-head">
+                <span>&#127804; Pollenflug-Radar</span>
+                <span class="card-hint" id="pollenSummaryHint">Lade...</span>
+              </div>
+              <div class="pollen-grid">
+                <div class="pollen-chip"><span>Birke</span><strong id="pollenBirchVal">--</strong></div>
+                <div class="pollen-chip"><span>Gr&auml;ser</span><strong id="pollenGrassVal">--</strong></div>
+                <div class="pollen-chip"><span>Erle</span><strong id="pollenAlderVal">--</strong></div>
+                <div class="pollen-chip"><span>Ambrosia</span><strong id="pollenRagweedVal">--</strong></div>
               </div>
             </div>
           </section>
@@ -3173,6 +3627,26 @@
         byId("pm10Bar").style.width = Math.min(100, Math.max(6, (pm10 / 60) * 100)).toFixed(0) + "%";
         byId("o3Bar").style.width = Math.min(100, Math.max(6, (o3 / 150) * 100)).toFixed(0) + "%";
         byId("no2Bar").style.width = Math.min(100, Math.max(6, (no2 / 60) * 100)).toFixed(0) + "%";
+
+        function fmtPollen(val) {
+          var v = safeNum(val, 0);
+          if (v <= 0.5) return "Keine";
+          if (v < 15) return "Gering (" + Math.round(v) + ")";
+          if (v < 50) return "M\u00E4\u00DFig (" + Math.round(v) + ")";
+          return "Stark (" + Math.round(v) + ")";
+        }
+        var bPol = aq ? safeNum(aq.birch, 0) : 0;
+        var gPol = aq ? safeNum(aq.grass, 0) : 0;
+        var aPol = aq ? safeNum(aq.alder, 0) : 0;
+        var rPol = aq ? safeNum(aq.ragweed, 0) : 0;
+        var maxPol = Math.max(bPol, gPol, aPol, rPol);
+        byId("pollenBirchVal").textContent = fmtPollen(bPol);
+        byId("pollenGrassVal").textContent = fmtPollen(gPol);
+        byId("pollenAlderVal").textContent = fmtPollen(aPol);
+        byId("pollenRagweedVal").textContent = fmtPollen(rPol);
+        byId("pollenSummaryHint").textContent = maxPol <= 0.5
+          ? "Aktuell keine Belastung"
+          : (maxPol < 15 ? "Geringer Pollenflug" : (maxPol < 50 ? "M\u00E4\u00DFige Belastung" : "Starker Pollenflug"));
       }
 
       /* =====================================================================
@@ -3975,10 +4449,568 @@
         var locKey = s.location ? (s.location.headline + "_" + s.location.lat.toFixed(2) + "_" + s.location.lon.toFixed(2)) : "default";
         var picked = pickAutoHumorQuote(analysis.category, locKey, analysis.minT);
 
+        state.currentQuote = {
+          emoji: picked.emoji,
+          badge: picked.badge,
+          text: picked.text,
+          summaryText: analysis.summaryText
+        };
+
         byId("humorCategoryEmoji").textContent = picked.emoji;
         byId("humorCategoryLabel").textContent = picked.badge;
         byId("humorQuoteText").textContent = "\u201E" + picked.text + "\u201C";
         byId("humor24hSummary").textContent = analysis.summaryText;
+      }
+
+      /* =====================================================================
+         PRO FEATURES ENGINE (1-7): SHARE CARD, DRY WINDOW, ICE/BIO, MODELS,
+         SNOWLINE, FAVORITES WEEKEND CHECK, STARGAZING & 1-YEAR HISTORY
+         ===================================================================== */
+      var FAVORITES_STORAGE_KEY = "wetterblick_favorites_v1";
+      var DEFAULT_FAVORITES = [
+        { headline: "Graz", regionLine: "Steiermark \u00B7 \u00D6sterreich", lat: 47.0707, lon: 15.4395 },
+        { headline: "Sch\u00F6ckl (1445 m)", regionLine: "Hausberg \u00B7 Steiermark", lat: 47.1983, lon: 15.4614 },
+        { headline: "Wien", regionLine: "\u00D6sterreich", lat: 48.2082, lon: 16.3738 },
+        { headline: "Salzburg", regionLine: "\u00D6sterreich", lat: 47.8095, lon: 13.0550 }
+      ];
+
+      function getSavedFavorites() {
+        try {
+          var raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
+          if (raw) {
+            var arr = JSON.parse(raw);
+            if (Array.isArray(arr) && arr.length) return arr;
+          }
+        } catch (e) {}
+        return DEFAULT_FAVORITES.slice();
+      }
+
+      function saveFavoritesList(list) {
+        try { localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(list.slice(0, 6))); } catch (e) {}
+      }
+
+      function shiftHmStr(hm, deltaMin) {
+        var parts = String(hm || "07:00").split(":");
+        var h = parseInt(parts[0], 10) || 7;
+        var m = parseInt(parts[1], 10) || 0;
+        var total = ((h * 60 + m + deltaMin) % 1440 + 1440) % 1440;
+        return String(Math.floor(total / 60)).padStart(2, "0") + ":" + String(total % 60).padStart(2, "0");
+      }
+
+      function isWetWmoCode(c) {
+        return (c >= 51 && c <= 67) || (c >= 71 && c <= 77) || (c >= 80 && c <= 86) || (c >= 95 && c <= 99);
+      }
+
+      function proOutfitTip(tempC, wet) {
+        if (wet && tempC <= 3) return "Wasserdichte Winterjacke, M\u00FCtze & griffige Schuhe";
+        if (wet && tempC <= 14) return "Regenjacke oder Schirm & \u00DCbergangsjacke";
+        if (wet) return "Leichten Regenschutz / Schirm einpacken";
+        if (tempC <= 0) return "Dicke Winterjacke, M\u00FCtze, Schal & Handschuhe";
+        if (tempC <= 7) return "Warme Jacke & Schal (Zwiebellook)";
+        if (tempC <= 15) return "\u00DCbergangsjacke oder warmer Hoodie";
+        if (tempC <= 22) return "Pullover oder T-Shirt mit leichter Jacke";
+        return "Luftige Sommerkleidung & Sonnenbrille";
+      }
+
+      function renderProInsightsLocal() {
+        var s = state.snapshot;
+        if (!s || !s.hourly || !s.hourly.length) return;
+        var hrs = s.hourly;
+
+        // 1) Best Dry Window Finder
+        var dryFlags = hrs.map(function (pt) { return pt.rainChance <= 22 && !isWetWmoCode(pt.code); });
+        var allDry = dryFlags.every(function (x) { return x; });
+        var bestStart = 0, bestLen = 1, bestAvgT = s.tempC, maxR = s.rainChance;
+
+        if (allDry) {
+          var span = Math.min(4, hrs.length);
+          var bestScore = -999;
+          for (var i = 0; i <= hrs.length - span; i++) {
+            var sc = 0;
+            for (var j = 0; j < span; j++) sc += hrs[i + j].tempC + (hrs[i + j].isDay ? 1.2 : 0);
+            if (sc > bestScore) { bestScore = sc; bestStart = i; }
+          }
+          bestLen = span;
+        } else {
+          bestStart = -1;
+          bestLen = 0;
+          var bestDays = -1, curStart = -1;
+          for (var k = 0; k < dryFlags.length; k++) {
+            if (dryFlags[k]) {
+              if (curStart === -1) curStart = k;
+              var len = k - curStart + 1;
+              var dayCnt = 0;
+              for (var d = curStart; d <= k; d++) if (hrs[d].isDay) dayCnt++;
+              if (len > bestLen || (len === bestLen && dayCnt > bestDays)) {
+                bestLen = len; bestStart = curStart; bestDays = dayCnt;
+              }
+            } else {
+              curStart = -1;
+            }
+          }
+        }
+
+        if (bestStart >= 0 && bestLen >= 1) {
+          var sumT = 0;
+          maxR = 0;
+          for (var m = bestStart; m < bestStart + bestLen; m++) {
+            sumT += hrs[m].tempC;
+            if (hrs[m].rainChance > maxR) maxR = hrs[m].rainChance;
+          }
+          bestAvgT = sumT / bestLen;
+          var startLbl = hrs[bestStart].label;
+          var endLbl = hrs[bestStart + bestLen] ? hrs[bestStart + bestLen].label : hrs[bestStart + bestLen - 1].label;
+          byId("dryWindowTimeVal").textContent = startLbl + " \u2013 " + endLbl + " Uhr";
+          byId("dryWindowBadge").textContent = allDry ? "24h komplett trocken" : (bestLen + " Std. trocken");
+          byId("dryWindowBadge").className = "pro-badge good";
+          byId("dryWindowSummaryVal").textContent = allDry
+            ? ("Kein Regen in Sicht! Mildeste Phase zum Rausgehen: " + startLbl + " \u2013 " + endLbl + " Uhr (\u00D8 " + fmtTemp(bestAvgT) + ").")
+            : ("Beste trockene L\u00FCcke: " + bestLen + " Std. ohne Regen (max. " + maxR + "% Risiko, \u00D8 " + fmtTemp(bestAvgT) + ").");
+          byId("dryWindowOutfitVal").textContent = proOutfitTip(bestAvgT, false);
+        } else {
+          var leastIdx = 0;
+          for (var w = 1; w < hrs.length; w++) if (hrs[w].rainChance < hrs[leastIdx].rainChance) leastIdx = w;
+          var pt = hrs[leastIdx];
+          byId("dryWindowTimeVal").textContent = pt.label + " Uhr (Mini-L\u00FCcke)";
+          byId("dryWindowBadge").textContent = "Regen-Tag";
+          byId("dryWindowBadge").className = "pro-badge warn";
+          byId("dryWindowSummaryVal").textContent = "Kaum echte Regenpause \u2013 geringstes Risiko um " + pt.label + " Uhr (" + pt.rainChance + "%).";
+          byId("dryWindowOutfitVal").textContent = proOutfitTip(pt.tempC, true);
+        }
+
+        // 2) Ice Scraper & Bioweather Pressure Barometer
+        var nightHrs = hrs.filter(function (pt) { return !pt.isDay; });
+        if (!nightHrs.length) nightHrs = hrs;
+        var minNightT = s.lowC;
+        var minSpread = 99;
+        var hadWet = false;
+        nightHrs.forEach(function (pt) {
+          if (pt.tempC < minNightT) minNightT = pt.tempC;
+          var sp = Math.abs(pt.tempC - pt.dewC);
+          if (sp < minSpread) minSpread = sp;
+          if (pt.rainChance >= 35 || isWetWmoCode(pt.code)) hadWet = true;
+        });
+
+        if (minNightT <= 0.5 && (minSpread <= 2.4 || hadWet || s.humidity >= 78)) {
+          byId("iceRiskBadge").textContent = "+7 Min.";
+          byId("iceRiskBadge").className = "pro-badge high";
+          byId("iceRiskTitle").textContent = "Sicher Eiskratzen!";
+          byId("iceRiskAdvice").textContent = "Nachtfrost (" + fmtTemp(minNightT) + ") + feuchte Luft: Morgen fr\u00FCh Zeit f\u00FCrs Kratzen & Glatteis einplanen.";
+        } else if (minNightT <= 2.2 && (minSpread <= 2.8 || s.humidity >= 80)) {
+          byId("iceRiskBadge").textContent = "+3 Min.";
+          byId("iceRiskBadge").className = "pro-badge warn";
+          byId("iceRiskTitle").textContent = "Reif m\u00F6glich";
+          byId("iceRiskAdvice").textContent = "Tiefstwert " + fmtTemp(minNightT) + " nahe Taupunkt \u2013 Scheiben k\u00F6nnen morgens leicht angefroren sein.";
+        } else {
+          byId("iceRiskBadge").textContent = "Frei";
+          byId("iceRiskBadge").className = "pro-badge good";
+          byId("iceRiskTitle").textContent = "Kein Eiskratzen";
+          byId("iceRiskAdvice").textContent = "Freie Scheiben erwartet (Tiefstwert " + fmtTemp(minNightT) + ") \u2013 einfach einsteigen & losfahren.";
+        }
+
+        var minP = 9999, maxP = 0;
+        hrs.forEach(function (pt) {
+          var p = safeNum(pt.pressure, s.pressure);
+          if (p < minP) minP = p;
+          if (p > maxP) maxP = p;
+        });
+        var swingP = Math.round(maxP - minP);
+        var endDiffP = Math.round(safeNum(hrs[hrs.length - 1].pressure, s.pressure) - safeNum(hrs[0].pressure, s.pressure));
+        var trendTxt = endDiffP <= -3 ? ("Fallend (" + endDiffP + " hPa)") : (endDiffP >= 3 ? ("Steigend (+" + endDiffP + " hPa)") : "Stabil");
+        if (swingP >= 8) {
+          byId("bioRiskBadge").textContent = "\u0394 " + swingP + " hPa";
+          byId("bioRiskBadge").className = "pro-badge high";
+          byId("bioRiskTitle").textContent = "Stark sp\u00FCrbar";
+          byId("bioRiskAdvice").textContent = trendTxt + ": Kr\u00E4ftiger Luftdruck-Sprung \u2013 m\u00F6glicher Kopfschmerz-/Kreislauf-Ausl\u00F6ser, viel trinken!";
+        } else if (swingP >= 4) {
+          byId("bioRiskBadge").textContent = "\u0394 " + swingP + " hPa";
+          byId("bioRiskBadge").className = "pro-badge warn";
+          byId("bioRiskTitle").textContent = "Leicht sp\u00FCrbar";
+          byId("bioRiskAdvice").textContent = trendTxt + ": M\u00E4\u00DFige Druck\u00E4nderung \u2013 sensible Personen sp\u00FCren leichte Wetterf\u00FChligkeit.";
+        } else {
+          byId("bioRiskBadge").textContent = "\u0394 " + swingP + " hPa";
+          byId("bioRiskBadge").className = "pro-badge good";
+          byId("bioRiskTitle").textContent = "Sehr ruhig";
+          byId("bioRiskAdvice").textContent = trendTxt + ": Ruhiger Luftdruck \u2013 entspannte Bedingungen f\u00FCr Kopf & Kreislauf.";
+        }
+
+        // 3) Freezing Level & Snowline
+        var freezingM = Math.round(safeNum(hrs[0].freezingLevel, 1500));
+        var snowlineM = Math.max(0, freezingM - 300);
+        byId("freezingLevelVal").textContent = freezingM + " m";
+        byId("snowlineVal").textContent = snowlineM <= 350 ? ("Tal (~" + snowlineM + " m)") : (snowlineM + " m");
+
+        // 4) Golden Hour & Stargazing Score
+        var morningGold = s.sunrise + " \u2013 " + shiftHmStr(s.sunrise, 50);
+        var eveningGold = shiftHmStr(s.sunset, -55) + " \u2013 " + s.sunset;
+        byId("goldenEveningVal").textContent = eveningGold;
+        byId("goldenMorningVal").textContent = "Morgens: " + morningGold + " Uhr";
+
+        var cloudSum = 0;
+        nightHrs.forEach(function (pt) { cloudSum += safeNum(pt.cloudCover, s.cloudCover); });
+        var nightClouds = Math.round(cloudSum / nightHrs.length);
+        var visKm = safeNum(hrs[0].visibility, 18000) / 1000;
+        var synodic = 29.53058867;
+        var moonAge = (((Date.now() - 947182440000) / 86400000) % synodic + synodic) % synodic;
+        var moonIllum = Math.round((1 - Math.cos((moonAge / synodic) * Math.PI * 2)) * 50);
+        var starScore = Math.max(5, Math.min(100, Math.round((100 - nightClouds) * 0.7 + (100 - moonIllum) * 0.18 + Math.min(100, visKm * 5) * 0.12)));
+        var starLbl = starScore >= 78 ? "Traumhaft klar" : (starScore >= 52 ? "Gut sichtbar" : (starScore >= 30 ? "Teils verdeckt" : "Bedeckt"));
+        byId("stargazeScoreBadge").textContent = "Sterne " + starScore + "%";
+        byId("stargazeScoreBadge").className = starScore >= 65 ? "pro-badge good" : (starScore >= 35 ? "pro-badge warn" : "pro-badge");
+        byId("stargazeLabelVal").textContent = starLbl;
+        byId("stargazeDetailVal").textContent = "Nacht-Wolken: " + nightClouds + "% \u00B7 Sicht: " + visKm.toFixed(0) + " km \u00B7 Mond: " + moonIllum + "%";
+
+        updateFavoriteToggleButton();
+      }
+
+      function fetchModelComparisonAndHistory(loc, snap, geo, reqId) {
+        // Multi-Model Confidence (ICON vs ECMWF)
+        var modUrl = "https://api.open-meteo.com/v1/forecast"
+          + "?latitude=" + encodeURIComponent(loc.lat)
+          + "&longitude=" + encodeURIComponent(loc.lon)
+          + "&hourly=temperature_2m,precipitation_probability"
+          + "&models=icon_seamless,ecmwf_ifs025&timezone=auto&forecast_days=2";
+
+        fetch(modUrl)
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (reqId !== weatherReqSeq) return;
+            var h = d && d.hourly ? d.hourly : null;
+            var tIcon = (h && h.temperature_2m_icon_seamless) ? h.temperature_2m_icon_seamless.slice(0, 24) : [];
+            var tEcmwf = (h && h.temperature_2m_ecmwf_ifs025) ? h.temperature_2m_ecmwf_ifs025.slice(0, 24) : [];
+            var rIcon = (h && h.precipitation_probability_icon_seamless) ? h.precipitation_probability_icon_seamless.slice(0, 24) : [];
+            var rEcmwf = (h && h.precipitation_probability_ecmwf_ifs025) ? h.precipitation_probability_ecmwf_ifs025.slice(0, 24) : [];
+
+            var conf = geo && geo.active ? 91 : 84;
+            var cnt = Math.min(tIcon.length, tEcmwf.length);
+            var validT = 0, diffT = 0, validR = 0, diffR = 0;
+            for (var i = 0; i < cnt; i++) {
+              if (tIcon[i] !== null && tEcmwf[i] !== null) {
+                diffT += Math.abs(tIcon[i] - tEcmwf[i]);
+                validT++;
+              }
+              if (rIcon[i] !== null && rEcmwf[i] !== null && typeof rIcon[i] === "number" && typeof rEcmwf[i] === "number") {
+                diffR += Math.abs(rIcon[i] - rEcmwf[i]);
+                validR++;
+              }
+            }
+            if (validT > 0) {
+              var meanT = diffT / validT;
+              var meanR = validR > 0 ? (diffR / validR) : 8;
+              conf = Math.max(48, Math.min(98, Math.round(98 - meanT * 7.5 - meanR * 0.32 + (geo && geo.active ? 4 : 0))));
+            }
+            var confLabel = conf >= 88 ? "Sehr sicher" : (conf >= 74 ? "Solide" : "Wechselhaft");
+            byId("confidenceBadge").textContent = conf + "% \u00B7 " + confLabel;
+            byId("confidenceBadge").className = conf >= 80 ? "pro-badge good" : (conf >= 65 ? "pro-badge warn" : "pro-badge high");
+            byId("confidenceBar").style.width = conf + "%";
+
+            byId("modelIconChip").textContent = "ICON: " + (tIcon[0] !== null && typeof tIcon[0] === "number" ? fmtTemp(tIcon[0]) : fmtTemp(snap.tempC));
+            byId("modelEcmwfChip").textContent = "ECMWF: " + (tEcmwf[0] !== null && typeof tEcmwf[0] === "number" ? fmtTemp(tEcmwf[0]) : fmtTemp(snap.tempC));
+            byId("modelGeoChip").textContent = (geo && geo.active) ? ("GeoSphere 1km: " + fmtTemp(geo.currentTempC)) : "GeoSphere: au\u00DFerhalb AT";
+          })
+          .catch(function () {});
+
+        // Historical "Today 1 Year Ago"
+        var lastYear = new Date();
+        lastYear.setFullYear(lastYear.getFullYear() - 1);
+        var lyIso = lastYear.getFullYear() + "-" + String(lastYear.getMonth() + 1).padStart(2, "0") + "-" + String(lastYear.getDate()).padStart(2, "0");
+        var lyDisplay = String(lastYear.getDate()).padStart(2, "0") + "." + String(lastYear.getMonth() + 1).padStart(2, "0") + "." + lastYear.getFullYear();
+        var archUrl = "https://archive-api.open-meteo.com/v1/archive"
+          + "?latitude=" + encodeURIComponent(loc.lat)
+          + "&longitude=" + encodeURIComponent(loc.lon)
+          + "&start_date=" + lyIso + "&end_date=" + lyIso
+          + "&daily=temperature_2m_max,temperature_2m_min&timezone=auto";
+
+        fetch(archUrl)
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (reqId !== weatherReqSeq) return;
+            var maxArr = d && d.daily && d.daily.temperature_2m_max;
+            var minArr = d && d.daily && d.daily.temperature_2m_min;
+            if (!maxArr || maxArr[0] === null || typeof maxArr[0] === "undefined") {
+              byId("historyCompareVal").textContent = "Zeitreise-Daten f\u00FCr " + lyDisplay + " derzeit nicht verf\u00FCgbar.";
+              return;
+            }
+            var lyMax = Number(maxArr[0]);
+            var lyMin = Number(minArr && minArr[0] !== null ? minArr[0] : lyMax - 4);
+            var delta = Math.round(snap.highC - lyMax);
+            var deltaTxt = delta === 0
+              ? "genau so warm wie letztes Jahr"
+              : (delta > 0 ? (delta + "\u00B0 w\u00E4rmer als vor 1 Jahr") : (Math.abs(delta) + "\u00B0 k\u00E4lter als vor 1 Jahr"));
+            byId("historyCompareVal").textContent = "Heute vor 1 Jahr (" + lyDisplay + "): " + fmtTemp(lyMax) + " / " + fmtTemp(lyMin) + " \u2013 heute " + deltaTxt + ".";
+          })
+          .catch(function () {});
+      }
+
+      function updateFavoriteToggleButton() {
+        var btn = byId("toggleFavoriteLocBtn");
+        if (!btn || !state.location) return;
+        var favs = getSavedFavorites();
+        var exists = favs.some(function (f) { return f.headline.toLowerCase() === state.location.headline.toLowerCase(); });
+        btn.textContent = exists ? "\u2605 Gemerkt" : "+ Ort merken";
+      }
+
+      function refreshFavoritesComparison() {
+        var favs = getSavedFavorites();
+        if (!favs.length) return;
+        var lats = favs.map(function (f) { return f.lat.toFixed(4); }).join(",");
+        var lons = favs.map(function (f) { return f.lon.toFixed(4); }).join(",");
+        var url = "https://api.open-meteo.com/v1/forecast"
+          + "?latitude=" + encodeURIComponent(lats)
+          + "&longitude=" + encodeURIComponent(lons)
+          + "&current=temperature_2m,weather_code"
+          + "&daily=weather_code,temperature_2m_max,precipitation_probability_max"
+          + "&timezone=auto&forecast_days=7";
+
+        fetch(url)
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data) return;
+            var list = Array.isArray(data) ? data : [data];
+            var items = [];
+            for (var i = 0; i < favs.length && i < list.length; i++) {
+              var f = favs[i];
+              var res = list[i];
+              if (!res || !res.current || !res.daily) continue;
+              var curT = safeNum(res.current.temperature_2m, 0);
+              var curC = safeNum(res.current.weather_code, 0);
+              var wkIdx = 0, wkLbl = "Wochenende";
+              var times = res.daily.time || [];
+              for (var d = 0; d < times.length; d++) {
+                var dow = new Date(times[d] + "T12:00:00").getDay();
+                if (dow === 6 || dow === 0) {
+                  wkIdx = d;
+                  wkLbl = dow === 6 ? "Samstag" : "Sonntag";
+                  break;
+                }
+              }
+              if (wkIdx === 0 && times.length > 1) { wkIdx = 1; wkLbl = "Morgen"; }
+              var wkMax = safeNum(res.daily.temperature_2m_max && res.daily.temperature_2m_max[wkIdx], curT);
+              var wkRain = safeNum(res.daily.precipitation_probability_max && res.daily.precipitation_probability_max[wkIdx], 20);
+              var wkCode = safeNum(res.daily.weather_code && res.daily.weather_code[wkIdx], curC);
+              var sunBonus = (wkCode === 0 || wkCode === 1) ? 28 : (wkCode === 2 ? 18 : (wkCode === 3 ? 8 : 0));
+              var score = Math.max(5, Math.min(100, Math.round(32 + sunBonus + Math.max(0, Math.min(40, (wkMax + 5) * 2.2)) - wkRain * 0.65)));
+              items.push({ fav: f, curT: curT, curC: curC, wkMax: wkMax, wkRain: wkRain, wkCode: wkCode, wkLbl: wkLbl, score: score });
+            }
+
+            if (!items.length) return;
+            var best = items[0];
+            items.forEach(function (it) { if (it.score > best.score) best = it; });
+            var bestInfo = weatherInfo(best.wkCode, true);
+            byId("favWinnerBanner").textContent = bestInfo.icon + " Wochenend-Tipp (" + best.wkLbl + "): " + best.fav.headline + " \u00B7 " + fmtTemp(best.wkMax) + " \u00B7 " + best.wkRain + "% Regen";
+
+            var grid = byId("favPlacesGrid");
+            grid.textContent = "";
+            items.forEach(function (it) {
+              var infoNow = weatherInfo(it.curC, true);
+              var tile = document.createElement("div");
+              tile.className = it === best ? "fav-tile winner" : "fav-tile";
+              tile.setAttribute("role", "button");
+              tile.setAttribute("tabindex", "0");
+              tile.addEventListener("click", function () {
+                loadWeather({
+                  headline: it.fav.headline,
+                  streetLine: it.fav.headline,
+                  regionLine: it.fav.regionLine || "",
+                  lat: it.fav.lat,
+                  lon: it.fav.lon,
+                  isGps: false
+                });
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              });
+
+              var topRow = document.createElement("div");
+              topRow.className = "fav-tile-top";
+              var nameEl = document.createElement("span");
+              nameEl.className = "fav-tile-name";
+              nameEl.textContent = (it === best ? "\u2B50 " : "") + it.fav.headline;
+              topRow.appendChild(nameEl);
+
+              if (favs.length > 1) {
+                var delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.className = "fav-del-btn";
+                delBtn.textContent = "\u00D7";
+                delBtn.setAttribute("aria-label", it.fav.headline + " entfernen");
+                delBtn.addEventListener("click", function (ev) {
+                  ev.stopPropagation();
+                  var next = getSavedFavorites().filter(function (x) { return x.headline !== it.fav.headline; });
+                  if (next.length) {
+                    saveFavoritesList(next);
+                    updateFavoriteToggleButton();
+                    refreshFavoritesComparison();
+                  }
+                });
+                topRow.appendChild(delBtn);
+              }
+
+              var tempEl = document.createElement("div");
+              tempEl.className = "fav-tile-temp";
+              tempEl.textContent = infoNow.icon + " " + fmtTemp(it.curT);
+
+              var subEl = document.createElement("div");
+              subEl.className = "fav-tile-sub";
+              subEl.textContent = it.wkLbl + ": " + fmtTemp(it.wkMax) + " \u00B7 " + it.wkRain + "% Regen";
+
+              tile.appendChild(topRow);
+              tile.appendChild(tempEl);
+              tile.appendChild(subEl);
+              grid.appendChild(tile);
+            });
+          })
+          .catch(function () {});
+      }
+
+      // Feature 1: WhatsApp Share-Card Generator (1080x1350 PNG Canvas)
+      function wrapCanvasLines(ctx, text, maxW) {
+        var words = String(text || "").split(/\s+/);
+        var lines = [];
+        var cur = "";
+        for (var i = 0; i < words.length; i++) {
+          var test = cur ? (cur + " " + words[i]) : words[i];
+          if (ctx.measureText(test).width > maxW && cur) {
+            lines.push(cur);
+            cur = words[i];
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      }
+
+      function drawRoundedRectPath(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function shareWeatherQuoteCard() {
+        var s = state.snapshot;
+        var q = state.currentQuote;
+        if (!s || !q) return;
+
+        var c = document.createElement("canvas");
+        c.width = 1080;
+        c.height = 1350;
+        var ctx = c.getContext("2d");
+        var info = weatherInfo(s.weatherCode, s.isDay);
+
+        var bgGrad = ctx.createLinearGradient(0, 0, 1080, 1350);
+        if (info.atmo === "sunny") {
+          bgGrad.addColorStop(0, "#0a244d"); bgGrad.addColorStop(0.5, "#15497f"); bgGrad.addColorStop(1, "#081426");
+        } else if (info.atmo === "rain") {
+          bgGrad.addColorStop(0, "#07111f"); bgGrad.addColorStop(0.5, "#10243e"); bgGrad.addColorStop(1, "#050b16");
+        } else if (info.atmo === "snow") {
+          bgGrad.addColorStop(0, "#0c1a32"); bgGrad.addColorStop(0.5, "#1b3358"); bgGrad.addColorStop(1, "#081020");
+        } else {
+          bgGrad.addColorStop(0, "#091628"); bgGrad.addColorStop(0.5, "#152b4a"); bgGrad.addColorStop(1, "#070f1d");
+        }
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 1080, 1350);
+
+        var orb = ctx.createRadialGradient(840, 290, 20, 840, 290, 440);
+        orb.addColorStop(0, "rgba(56, 189, 248, 0.36)");
+        orb.addColorStop(1, "rgba(56, 189, 248, 0)");
+        ctx.fillStyle = orb;
+        ctx.beginPath(); ctx.arc(840, 290, 440, 0, Math.PI * 2); ctx.fill();
+
+        // Outer glass card frame
+        drawRoundedRectPath(ctx, 56, 56, 968, 1238, 52);
+        ctx.fillStyle = "rgba(6, 14, 30, 0.34)";
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
+        ctx.stroke();
+
+        // Top location pill
+        drawRoundedRectPath(ctx, 104, 108, 872, 82, 41);
+        ctx.fillStyle = "rgba(6, 16, 34, 0.72)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 35px Inter, system-ui, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(String(s.location.headline || "WetterBlick").slice(0, 26), 142, 161);
+        ctx.fillStyle = "#7dd3fc";
+        ctx.textAlign = "right";
+        ctx.font = "700 31px Inter, system-ui, sans-serif";
+        ctx.fillText(info.icon + " " + info.label, 938, 160);
+
+        // Frosted Quote Box
+        drawRoundedRectPath(ctx, 104, 240, 872, 500, 42);
+        ctx.fillStyle = "rgba(6, 15, 34, 0.78)";
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "rgba(125, 211, 252, 0.5)";
+        ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#7dd3fc";
+        ctx.font = "800 31px Inter, system-ui, sans-serif";
+        ctx.fillText(q.emoji + "  " + q.badge, 146, 306);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 44px Inter, system-ui, sans-serif";
+        var qLines = wrapCanvasLines(ctx, "\u201E" + q.text + "\u201C", 784).slice(0, 6);
+        for (var li = 0; li < qLines.length; li++) {
+          ctx.fillText(qLines[li], 146, 386 + li * 58);
+        }
+
+        // Giant Temperature + Hi/Lo
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 210px Inter, system-ui, sans-serif";
+        ctx.fillText(fmtTemp(s.tempC), 104, 985);
+
+        ctx.textAlign = "right";
+        ctx.font = "700 44px Inter, system-ui, sans-serif";
+        ctx.fillText("H " + fmtTemp(s.highC) + " \u00B7 T " + fmtTemp(s.lowC), 976, 912);
+        ctx.fillStyle = "#b8cce6";
+        ctx.font = "600 35px Inter, system-ui, sans-serif";
+        ctx.fillText("Gef\u00FChlt " + fmtTemp(s.feelsC), 976, 968);
+
+        // Trend & footer
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#d4e4f7";
+        ctx.font = "600 33px Inter, system-ui, sans-serif";
+        ctx.fillText(q.summaryText || "", 104, 1082);
+
+        ctx.fillStyle = "#7dd3fc";
+        ctx.font = "800 32px Inter, system-ui, sans-serif";
+        ctx.fillText("WetterBlick \u00B7 Privat f\u00FCr Freunde", 104, 1235);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#9eb6d4";
+        ctx.font = "600 30px Inter, system-ui, sans-serif";
+        ctx.fillText("Regen " + s.rainChance + "% \u00B7 Wind " + Math.round(s.windSpeed) + " km/h", 976, 1235);
+
+        var caption = s.location.headline + " (" + fmtTemp(s.tempC) + " \u00B7 " + info.label + "): \u201E" + q.text + "\u201C \u2014 WetterBlick";
+        c.toBlob(function (blob) {
+          if (!blob) return;
+          var file = new File([blob], "wetterblick-spruch.png", { type: "image/png" });
+          if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file], title: "WetterBlick", text: caption }).catch(function () {});
+          } else {
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = url;
+            a.download = "wetterblick-spruch.png";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+            setStatus("Wetter-Spruch-Karte als Bild gespeichert \u2013 bereit zum Teilen auf WhatsApp!", false);
+          }
+        }, "image/png");
       }
 
       /* =====================================================================
@@ -4034,6 +5066,7 @@
         renderUvGauge(s.uvNow, s.uvMax);
         renderAqiPrism(state.airQuality);
         renderComfortRadar(s, state.airQuality);
+        renderProInsightsLocal();
 
         // Hourly chips
         var strip = byId("hourlyStrip");
@@ -4233,7 +5266,7 @@
         var aqUrl = "https://air-quality-api.open-meteo.com/v1/air-quality"
           + "?latitude=" + encodeURIComponent(lat)
           + "&longitude=" + encodeURIComponent(lon)
-          + "&current=european_aqi,pm2_5,pm10,ozone,nitrogen_dioxide";
+          + "&current=european_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,birch_pollen,grass_pollen,alder_pollen,ragweed_pollen";
         return fetch(aqUrl)
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (d) {
@@ -4243,7 +5276,11 @@
               pm25: safeNum(d.current.pm2_5, 5),
               pm10: safeNum(d.current.pm10, 10),
               o3: safeNum(d.current.ozone, 40),
-              no2: safeNum(d.current.nitrogen_dioxide, 8)
+              no2: safeNum(d.current.nitrogen_dioxide, 8),
+              birch: safeNum(d.current.birch_pollen, 0),
+              grass: safeNum(d.current.grass_pollen, 0),
+              alder: safeNum(d.current.alder_pollen, 0),
+              ragweed: safeNum(d.current.ragweed_pollen, 0)
             };
           })
           .catch(function () { return null; });
@@ -4449,7 +5486,7 @@
           + "?latitude=" + encodeURIComponent(loc.lat)
           + "&longitude=" + encodeURIComponent(loc.lon)
           + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m"
-          + "&hourly=temperature_2m,apparent_temperature,dew_point_2m,precipitation_probability,weather_code,uv_index,is_day"
+          + "&hourly=temperature_2m,apparent_temperature,dew_point_2m,precipitation_probability,weather_code,uv_index,is_day,pressure_msl,freezing_level_height,cloud_cover,visibility"
           + "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max"
           + "&timezone=auto&forecast_days=7";
 
@@ -4492,7 +5529,11 @@
                 rainChance: data.hourly.precipitation_probability ? safeNum(data.hourly.precipitation_probability[idx], 0) : 0,
                 code: safeNum(data.hourly.weather_code[idx], cur.weather_code),
                 uv: data.hourly.uv_index ? safeNum(data.hourly.uv_index[idx], 0) : 0,
-                isDay: (data.hourly.is_day ? safeNum(data.hourly.is_day[idx], cur.is_day) : cur.is_day) === 1
+                isDay: (data.hourly.is_day ? safeNum(data.hourly.is_day[idx], cur.is_day) : cur.is_day) === 1,
+                pressure: data.hourly.pressure_msl ? safeNum(data.hourly.pressure_msl[idx], cur.pressure_msl) : safeNum(cur.pressure_msl, 1013),
+                freezingLevel: data.hourly.freezing_level_height ? safeNum(data.hourly.freezing_level_height[idx], 1500) : 1500,
+                cloudCover: data.hourly.cloud_cover ? safeNum(data.hourly.cloud_cover[idx], cur.cloud_cover) : safeNum(cur.cloud_cover, 50),
+                visibility: data.hourly.visibility ? safeNum(data.hourly.visibility[idx], 18000) : 18000
               });
             }
 
@@ -4557,6 +5598,7 @@
 
             savePrefs();
             renderSnapshot();
+            fetchModelComparisonAndHistory(loc, state.snapshot, state.geosphere, reqId);
             evaluateWeatherAlerts(state.snapshot, state.geosphere, true);
             setStatus("", false);
           })
@@ -5933,6 +6975,29 @@
         trackGlobalMetric("alerts");
       });
 
+      byId("shareQuoteCardBtn").addEventListener("click", shareWeatherQuoteCard);
+
+      byId("toggleFavoriteLocBtn").addEventListener("click", function () {
+        if (!state.location) return;
+        var favs = getSavedFavorites();
+        var exists = favs.some(function (f) { return f.headline.toLowerCase() === state.location.headline.toLowerCase(); });
+        var next;
+        if (exists) {
+          next = favs.filter(function (f) { return f.headline.toLowerCase() !== state.location.headline.toLowerCase(); });
+          if (!next.length) next = DEFAULT_FAVORITES.slice();
+        } else {
+          next = [{
+            headline: state.location.headline,
+            regionLine: state.location.regionLine || "",
+            lat: state.location.lat,
+            lon: state.location.lon
+          }].concat(favs).slice(0, 6);
+        }
+        saveFavoritesList(next);
+        updateFavoriteToggleButton();
+        refreshFavoritesComparison();
+      });
+
       /* Boot */
       loadPrefs();
       initFriendsCookieSession();
@@ -5941,6 +7006,7 @@
       renderAlertModalUi();
       applyTheme("sunny");
       renderMoonPhase();
+      refreshFavoritesComparison();
       requestAnimationFrame(drawHeroScene);
       requestAnimationFrame(animateWindTunnel);
       requestAnimationFrame(animateHumidity);

@@ -10,12 +10,16 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.data.model.AnalyticsConsent
+import com.example.data.model.FavoritePlace
 import com.example.data.model.SavedLocation
 import com.example.data.model.WeatherAlertSettings
 import com.example.data.model.WeatherAlertSound
+import com.example.data.repository.WeatherProEngine
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import org.json.JSONArray
+import org.json.JSONObject
 import java.util.UUID
 
 private val Context.weatherDataStore: DataStore<Preferences> by preferencesDataStore(
@@ -32,7 +36,8 @@ data class UserWeatherSettings(
     val localOpenCount: Int = 0,
     val installCounted: Boolean = false,
     val adminPin: String = "2026",
-    val isAdminOwner: Boolean = false
+    val isAdminOwner: Boolean = false,
+    val favoritePlaces: List<FavoritePlace> = WeatherProEngine.defaultFavorites
 )
 
 class WeatherPreferences(private val context: Context) {
@@ -68,6 +73,7 @@ class WeatherPreferences(private val context: Context) {
         val ADMIN_PIN = stringPreferencesKey("admin_pin")
         val IS_ADMIN_OWNER = booleanPreferencesKey("is_admin_owner")
         val ADMIN_OWNER_SET = booleanPreferencesKey("admin_owner_explicitly_set")
+        val FAVORITES_JSON = stringPreferencesKey("favorites_places_json_v1")
     }
 
     val settingsFlow: Flow<UserWeatherSettings> = context.weatherDataStore.data.map { prefs ->
@@ -110,6 +116,8 @@ class WeatherPreferences(private val context: Context) {
             else -> false
         }
 
+        val favoritePlaces = parseFavoritesJson(prefs[Keys.FAVORITES_JSON])
+
         UserWeatherSettings(
             useFahrenheit = prefs[Keys.USE_FAHRENHEIT] ?: false,
             manualLocation = manual,
@@ -120,8 +128,48 @@ class WeatherPreferences(private val context: Context) {
             localOpenCount = prefs[Keys.LOCAL_OPEN_COUNT] ?: 0,
             installCounted = prefs[Keys.INSTALL_COUNTED] ?: false,
             adminPin = customPin ?: "2026",
-            isAdminOwner = isAdminOwner
+            isAdminOwner = isAdminOwner,
+            favoritePlaces = favoritePlaces
         )
+    }
+
+    private fun parseFavoritesJson(raw: String?): List<FavoritePlace> {
+        if (raw.isNullOrBlank()) return WeatherProEngine.defaultFavorites
+        return runCatching {
+            val arr = JSONArray(raw)
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val obj = arr.optJSONObject(i) ?: continue
+                    val name = obj.optString("name", "").trim()
+                    if (name.isBlank()) continue
+                    add(
+                        FavoritePlace(
+                            name = name,
+                            region = obj.optString("region", ""),
+                            latitude = obj.optDouble("lat", 0.0),
+                            longitude = obj.optDouble("lon", 0.0)
+                        )
+                    )
+                }
+            }.ifEmpty { WeatherProEngine.defaultFavorites }
+        }.getOrDefault(WeatherProEngine.defaultFavorites)
+    }
+
+    suspend fun saveFavorites(places: List<FavoritePlace>) {
+        val arr = JSONArray()
+        places.take(8).forEach { p ->
+            arr.put(
+                JSONObject().apply {
+                    put("name", p.name)
+                    put("region", p.region)
+                    put("lat", p.latitude)
+                    put("lon", p.longitude)
+                }
+            )
+        }
+        context.weatherDataStore.edit { prefs ->
+            prefs[Keys.FAVORITES_JSON] = arr.toString()
+        }
     }
 
     suspend fun getSettings(): UserWeatherSettings = settingsFlow.first()

@@ -36,7 +36,12 @@ data class HourlyPoint(
     val weatherCode: Int,
     val uvIndex: Double,
     val isDay: Boolean,
-    val isCurrentHour: Boolean = false
+    val isCurrentHour: Boolean = false,
+    val dewPointC: Double = temperatureC - 3.0,
+    val pressureHpa: Double = 1013.0,
+    val freezingLevelMeters: Int = 1500,
+    val cloudCoverPercent: Int = 50,
+    val visibilityMeters: Double = 15000.0
 )
 
 data class DailyForecastItem(
