@@ -178,11 +178,11 @@ class WeatherRepository(
             }
         }.getOrDefault(emptyList())
 
-        if (photonResults.isNotEmpty()) return@withContext photonResults
+        if (photonResults.isNotEmpty()) return@withContext sortSearchAustriaFirst(photonResults)
 
         // 2. Fallback to Open-Meteo city geocoding
         val response = geocodingApi.searchLocations(query = trimmed)
-        response.results.orEmpty().map { dto ->
+        val fallback = response.results.orEmpty().map { dto ->
             val regionParts = listOfNotNull(dto.admin1, dto.country)
                 .filter { it.isNotBlank() && it != dto.name }
             LocationSearchResult(
@@ -193,6 +193,35 @@ class WeatherRepository(
                 longitude = dto.longitude
             )
         }
+        sortSearchAustriaFirst(fallback)
+    }
+
+    private fun sortSearchAustriaFirst(results: List<LocationSearchResult>): List<LocationSearchResult> {
+        fun rank(r: LocationSearchResult): Pair<Int, String> {
+            val reg = r.region.lowercase(Locale.GERMAN)
+            val inAt = reg.contains("österreich") || reg.contains("austria") || isInsideAustria(r.latitude, r.longitude)
+            if (inAt) return 0 to "🇦🇹"
+            val inDe = reg.contains("deutschland") || reg.contains("germany") ||
+                (r.latitude in 47.25..55.15 && r.longitude in 5.85..15.1)
+            if (inDe) return 1 to "🇩🇪"
+            val inCh = reg.contains("schweiz") || reg.contains("switzerland") ||
+                (r.latitude in 45.8..47.85 && r.longitude in 5.95..10.55)
+            if (inCh) return 1 to "🇨🇭"
+            val inEu = r.latitude in 34.5..71.5 && r.longitude in -25.0..45.0
+            if (inEu) return 2 to "🇪🇺"
+            return 3 to "🌍"
+        }
+        return results.mapIndexed { idx, item -> Triple(item, idx, rank(item)) }
+            .sortedWith(compareBy<Triple<LocationSearchResult, Int, Pair<Int, String>>> { it.third.first }.thenBy { it.second })
+            .map { (item, _, rankInfo) ->
+                val flag = rankInfo.second
+                val prefixedRegion = when {
+                    item.region.isBlank() -> flag
+                    item.region.startsWith(flag) -> item.region
+                    else -> "$flag ${item.region}"
+                }
+                item.copy(region = prefixedRegion)
+            }
     }
 
     private fun mapResponseToSnapshot(

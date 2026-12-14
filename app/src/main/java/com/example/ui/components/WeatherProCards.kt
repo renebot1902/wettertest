@@ -409,8 +409,8 @@ private fun ConfidenceAndSnowlineCard(
                     modifier = Modifier.weight(1f)
                 )
                 ModelMiniChip(
-                    label = "GeoSphere",
-                    value = confidence.geoSphereTempC?.let { formatTemperature(it, useFahrenheit) } ?: "außerhalb",
+                    label = confidence.regionalModelLabel,
+                    value = confidence.geoSphereTempC?.let { formatTemperature(it, useFahrenheit) } ?: "—",
                     modifier = Modifier.weight(1f)
                 )
             }

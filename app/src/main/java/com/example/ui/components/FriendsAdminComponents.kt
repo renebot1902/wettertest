@@ -252,7 +252,7 @@ fun AdminAnalyticsSheet(
     localOpenCount: Int,
     consent: AnalyticsConsent,
     friendDeviceId: String,
-    isGeoSphereActive: Boolean,
+    regionalSourceLabel: String,
     isAdminOwner: Boolean,
     onAdminUnlocked: () -> Unit,
     onToggleAdminOwnerExcluded: (Boolean) -> Unit,
@@ -614,7 +614,7 @@ fun AdminAnalyticsSheet(
                             color = MistSilver
                         )
                         Text(
-                            text = "Wetterquelle: ${if (isGeoSphereActive) "GeoSphere Austria 1×1 km + Open-Meteo" else "Open-Meteo Global"}",
+                            text = "Wetterquelle: $regionalSourceLabel",
                             style = MaterialTheme.typography.bodySmall,
                             color = MistSilver
                         )

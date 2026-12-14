@@ -44,7 +44,7 @@
     <string name="action_search_city">Adresse oder Ort wählen</string>
     <string name="action_retry">Erneut versuchen</string>
     <string name="search_sheet_title">Adresse oder Ort suchen</string>
-    <string name="search_placeholder">Straße, Stadtteil oder Ort (z. B. Liebenau)…</string>
+    <string name="search_placeholder">Straße oder Ort (AT · DE · Europa, z. B. Graz, München)…</string>
     <string name="search_use_gps">Meinen aktuellen Standort nutzen</string>
     <string name="search_no_results">Keine Orte gefunden</string>
     <string name="search_hint_typing">Gib mindestens 2 Zeichen ein</string>
@@ -71,8 +71,8 @@
 
     <string name="radar_title">Live-Wetterradar</string>
     <string name="radar_subtitle_rain">RainViewer HD · Niederschlag &amp; Vorschau</string>
-    <string name="radar_subtitle_wind">GeoSphere Austria · Windfeld &amp; Strömung</string>
-    <string name="radar_subtitle_temp">GeoSphere Austria · Temperatur-Heatmap</string>
+    <string name="radar_subtitle_wind">Österreich &amp; Europa · Windfeld &amp; Strömung</string>
+    <string name="radar_subtitle_temp">Österreich &amp; Europa · Temperatur-Heatmap</string>
     <string name="cd_radar_zoom_in">Karte vergrößern</string>
     <string name="cd_radar_zoom_out">Karte verkleinern</string>
     <string name="cd_radar_play_pause">Radar-Animation starten oder pausieren</string>

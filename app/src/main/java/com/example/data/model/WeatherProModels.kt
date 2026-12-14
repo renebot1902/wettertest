@@ -34,6 +34,7 @@ data class ForecastConfidenceInfo(
     val iconTempC: Double?,
     val ecmwfTempC: Double?,
     val geoSphereTempC: Double?,
+    val regionalModelLabel: String = "GeoSphere",
     val freezingLevelMeters: Int,
     val snowlineMeters: Int,
     val snowlineLabel: String

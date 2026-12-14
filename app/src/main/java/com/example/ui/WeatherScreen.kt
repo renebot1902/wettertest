@@ -174,7 +174,8 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
                     TopAtmosphericBar(
                         useFahrenheit = useFahrenheit,
                         showRefresh = uiState is WeatherUiState.Success,
-                        isGeoSphereActive = successSnapshot?.isGeoSphereActive == true,
+                        regionalBadgeLabel = successSnapshot?.regionalBadgeLabel,
+                        isRegionalHighRes = successSnapshot != null && (successSnapshot.isGeoSphereActive || successSnapshot.isInsideGermany),
                         alertsActive = alertSettings.anyEnabled,
                         hasHazardWarning = upcomingHazard != null,
                         onToggleUnit = viewModel::toggleTemperatureUnit,
@@ -286,7 +287,7 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
                         localOpenCount = localOpenCount,
                         consent = analyticsConsent,
                         friendDeviceId = friendDeviceId,
-                        isGeoSphereActive = successSnapshot?.isGeoSphereActive == true,
+                        regionalSourceLabel = successSnapshot?.regionalSourceLabel ?: "GeoSphere AT & DWD / Europa HD",
                         isAdminOwner = isAdminOwner,
                         onAdminUnlocked = viewModel::onAdminUnlocked,
                         onToggleAdminOwnerExcluded = viewModel::setAdminOwnerExcluded,
@@ -304,7 +305,8 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
 private fun TopAtmosphericBar(
     useFahrenheit: Boolean,
     showRefresh: Boolean,
-    isGeoSphereActive: Boolean,
+    regionalBadgeLabel: String?,
+    isRegionalHighRes: Boolean,
     alertsActive: Boolean,
     hasHazardWarning: Boolean,
     onToggleUnit: () -> Unit,
@@ -333,17 +335,13 @@ private fun TopAtmosphericBar(
                 Icon(
                     imageVector = Icons.Rounded.Lock,
                     contentDescription = null,
-                    tint = if (isGeoSphereActive) Color(0xFF7DD3FC) else AuroraMint,
+                    tint = if (isRegionalHighRes) Color(0xFF7DD3FC) else AuroraMint,
                     modifier = Modifier.size(11.dp)
                 )
                 Text(
-                    text = if (isGeoSphereActive) {
-                        stringResource(R.string.geosphere_badge)
-                    } else {
-                        stringResource(R.string.privacy_badge)
-                    },
+                    text = regionalBadgeLabel ?: stringResource(R.string.privacy_badge),
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (isGeoSphereActive) Color(0xFFBAE6FD) else MistSilver
+                    color = if (isRegionalHighRes) Color(0xFFBAE6FD) else MistSilver
                 )
             }
         }

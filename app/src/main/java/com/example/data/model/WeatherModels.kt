@@ -188,6 +188,46 @@ data class WeatherSnapshot(
     val conditionLabel: String
         get() = WeatherCodeMapper.toGermanLabel(weatherCode)
 
+    val isInsideAustria: Boolean
+        get() = location.latitude in 46.3..49.1 && location.longitude in 9.4..17.3
+
+    val isInsideGermany: Boolean
+        get() = !isInsideAustria && location.latitude in 47.25..55.15 && location.longitude in 5.85..15.1
+
+    val isInsideSwitzerland: Boolean
+        get() = !isInsideAustria && !isInsideGermany && location.latitude in 45.8..47.85 && location.longitude in 5.95..10.55
+
+    val isInsideEurope: Boolean
+        get() = location.latitude in 34.5..71.5 && location.longitude in -25.0..45.0
+
+    val regionalBadgeLabel: String
+        get() = when {
+            isInsideAustria && isGeoSphereActive -> "GeoSphere AT · 1×1 km"
+            isInsideAustria -> "Österreich HD · AT"
+            isInsideGermany -> "DWD ICON-D2 · 2 km"
+            isInsideSwitzerland -> "DACH HD · ICON-D2"
+            isInsideEurope -> "Europa HD · ICON-EU"
+            else -> "Global HD · ECMWF"
+        }
+
+    val regionalSourceLabel: String
+        get() = when {
+            isInsideAustria && isGeoSphereActive -> "GeoSphere Austria 1×1 km & Open-Meteo"
+            isInsideAustria -> "Österreich HD & Open-Meteo"
+            isInsideGermany -> "DWD ICON-D2 (2×2 km) & ECMWF Europa"
+            isInsideSwitzerland -> "ICON-D2 (2×2 km) & ECMWF Europa"
+            isInsideEurope -> "ICON-EU (7 km) & ECMWF Europa Live"
+            else -> "Open-Meteo & ECMWF Global Live"
+        }
+
+    val regionalModelShortLabel: String
+        get() = when {
+            isInsideAustria -> "GeoSphere"
+            isInsideGermany || isInsideSwitzerland -> "ICON-D2"
+            isInsideEurope -> "ICON-EU"
+            else -> "ECMWF"
+        }
+
     @get:DrawableRes
     val heroArtworkRes: Int
         get() = when (atmosphere) {

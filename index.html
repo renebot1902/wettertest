@@ -2125,7 +2125,7 @@
     <section class="search-wrapper" aria-label="Stra&szlig;en- und Ortssuche">
       <div class="search-row">
         <div class="search-input-box">
-          <input id="cityInput" type="search" autocomplete="off" placeholder="Stra&szlig;e, Bezirk oder Ort (z. B. Eduard-Keil-Gasse Graz)...">
+          <input id="cityInput" type="search" autocomplete="off" placeholder="Stra&szlig;e, Bezirk oder Ort (AT &middot; DE &middot; Europa, z. B. Graz, M&uuml;nchen)...">
           <button class="clear-btn" id="clearInputBtn" type="button" aria-label="Eingabe l&ouml;schen">&times;</button>
         </div>
         <button class="btn-primary" id="searchBtn" type="button">Suchen</button>
@@ -2622,7 +2622,7 @@
     </div>
 
     <footer class="footer-bar">
-      <div class="footer-note" id="coordsNote">GeoSphere Austria &amp; Open-Meteo Live &middot; Privat f&uuml;r Freunde &amp; Bekannte (nicht kommerziell)</div>
+      <div class="footer-note" id="coordsNote">GeoSphere Austria (1&times;1 km) &middot; DWD ICON-D2 &middot; Europa HD Live &middot; Privat f&uuml;r Freunde</div>
       <div class="footer-links">
         <button class="footer-link-btn" id="openCookiePrefsBtn" type="button">Datenschutz &amp; Cookies</button>
         <button class="footer-link-btn" id="openAdminBtn" type="button">&#128274; Admin-Statistik</button>
@@ -4479,9 +4479,9 @@
       var FAVORITES_STORAGE_KEY = "wetterblick_favorites_v1";
       var DEFAULT_FAVORITES = [
         { headline: "Graz", regionLine: "Steiermark \u00B7 \u00D6sterreich", lat: 47.0707, lon: 15.4395 },
-        { headline: "Sch\u00F6ckl (1445 m)", regionLine: "Hausberg \u00B7 Steiermark", lat: 47.1983, lon: 15.4614 },
         { headline: "Wien", regionLine: "\u00D6sterreich", lat: 48.2082, lon: 16.3738 },
-        { headline: "Salzburg", regionLine: "\u00D6sterreich", lat: 47.8095, lon: 13.0550 }
+        { headline: "Salzburg", regionLine: "\u00D6sterreich", lat: 47.8095, lon: 13.0550 },
+        { headline: "M\u00FCnchen", regionLine: "Bayern \u00B7 Deutschland", lat: 48.1351, lon: 11.5820 }
       ];
 
       function getSavedFavorites() {
@@ -4714,9 +4714,12 @@
             byId("confidenceBadge").className = conf >= 80 ? "pro-badge good" : (conf >= 65 ? "pro-badge warn" : "pro-badge high");
             byId("confidenceBar").style.width = conf + "%";
 
-            byId("modelIconChip").textContent = "ICON: " + (tIcon[0] !== null && typeof tIcon[0] === "number" ? fmtTemp(tIcon[0]) : fmtTemp(snap.tempC));
+            var regInfo = detectWeatherRegion(loc.lat, loc.lon, geo && geo.active);
+            byId("modelIconChip").textContent = (regInfo.code === "DE" ? "DWD ICON: " : "ICON: ") + (tIcon[0] !== null && typeof tIcon[0] === "number" ? fmtTemp(tIcon[0]) : fmtTemp(snap.tempC));
             byId("modelEcmwfChip").textContent = "ECMWF: " + (tEcmwf[0] !== null && typeof tEcmwf[0] === "number" ? fmtTemp(tEcmwf[0]) : fmtTemp(snap.tempC));
-            byId("modelGeoChip").textContent = (geo && geo.active) ? ("GeoSphere 1km: " + fmtTemp(geo.currentTempC)) : "GeoSphere: au\u00DFerhalb AT";
+            byId("modelGeoChip").textContent = (geo && geo.active)
+              ? ("GeoSphere 1km: " + fmtTemp(geo.currentTempC))
+              : (regInfo.thirdModelLabel + ": " + (tIcon[0] !== null && typeof tIcon[0] === "number" ? fmtTemp(tIcon[0]) : fmtTemp(snap.tempC)));
           })
           .catch(function () {});
 
@@ -5183,19 +5186,12 @@
           dailyBox.appendChild(row);
         });
 
+        var regMeta = detectWeatherRegion(s.location.lat, s.location.lon, state.geosphere && state.geosphere.active);
         var srcBadge = byId("sourceBadge");
-        if (state.geosphere && state.geosphere.active) {
-          srcBadge.textContent = "GeoSphere 1\u00D71 km";
-          srcBadge.classList.add("geosphere");
-        } else {
-          srcBadge.textContent = "HD Live";
-          srcBadge.classList.remove("geosphere");
-        }
+        srcBadge.textContent = regMeta.badgeText;
+        srcBadge.classList.toggle("geosphere", regMeta.code === "AT" || regMeta.code === "DE");
 
-        var sourceLabel = (state.geosphere && state.geosphere.active)
-          ? "GeoSphere Austria 1\u00D71 km & Open-Meteo"
-          : "Open-Meteo & OSM Live";
-        byId("coordsNote").textContent = sourceLabel + " \u00B7 " + s.location.lat.toFixed(5) + "\u00B0 N, " + s.location.lon.toFixed(5) + "\u00B0 O \u00B7 Privat auf deinem Ger\u00E4t";
+        byId("coordsNote").textContent = regMeta.sourceLabel + " \u00B7 " + s.location.lat.toFixed(5) + "\u00B0 N, " + s.location.lon.toFixed(5) + "\u00B0 O \u00B7 Privat auf deinem Ger\u00E4t";
       }
 
       /* =====================================================================
@@ -5321,10 +5317,68 @@
       }
 
       /* =====================================================================
-         GEOSPHERE AUSTRIA 1x1 KM INCA NOWCAST (15-Minuten-Aufloesung!)
+         REGIONAL WEATHER ENGINE: AUSTRIA #1 (GeoSphere 1x1 km) -> DE (DWD ICON-D2) -> EUROPE HD
          ===================================================================== */
       function isInsideAustria(lat, lon) {
         return lat >= 46.3 && lat <= 49.1 && lon >= 9.4 && lon <= 17.3;
+      }
+
+      function isInsideGermany(lat, lon) {
+        return !isInsideAustria(lat, lon) && lat >= 47.25 && lat <= 55.15 && lon >= 5.85 && lon <= 15.1;
+      }
+
+      function isInsideSwitzerland(lat, lon) {
+        return !isInsideAustria(lat, lon) && !isInsideGermany(lat, lon) && lat >= 45.8 && lat <= 47.85 && lon >= 5.95 && lon <= 10.55;
+      }
+
+      function isInsideEurope(lat, lon) {
+        return lat >= 34.5 && lat <= 71.5 && lon >= -25.0 && lon <= 45.0;
+      }
+
+      function detectWeatherRegion(lat, lon, geoActive) {
+        if (isInsideAustria(lat, lon)) {
+          return {
+            code: "AT",
+            badgeText: geoActive ? "GeoSphere AT \u00B7 1\u00D71 km" : "\u00D6sterreich HD \u00B7 AT",
+            sourceLabel: geoActive ? "GeoSphere Austria 1\u00D71 km & Open-Meteo" : "\u00D6sterreich HD & Open-Meteo",
+            thirdModelLabel: "GeoSphere AT",
+            mapCredit: "basemap.at (\u00D6sterreich HD) / OSM"
+          };
+        }
+        if (isInsideGermany(lat, lon)) {
+          return {
+            code: "DE",
+            badgeText: "DWD ICON-D2 \u00B7 2 km",
+            sourceLabel: "DWD ICON-D2 (2\u00D72 km) & ECMWF Europa",
+            thirdModelLabel: "ICON-D2 2km",
+            mapCredit: "OpenStreetMap Europa \u00B7 RainViewer HD"
+          };
+        }
+        if (isInsideSwitzerland(lat, lon)) {
+          return {
+            code: "CH",
+            badgeText: "DACH HD \u00B7 ICON-D2",
+            sourceLabel: "ICON-D2 (2\u00D72 km) & ECMWF Europa",
+            thirdModelLabel: "ICON-D2 2km",
+            mapCredit: "OpenStreetMap Europa \u00B7 RainViewer HD"
+          };
+        }
+        if (isInsideEurope(lat, lon)) {
+          return {
+            code: "EU",
+            badgeText: "Europa HD \u00B7 ICON-EU",
+            sourceLabel: "ICON-EU (7 km) & ECMWF Europa Live",
+            thirdModelLabel: "ICON-EU 7km",
+            mapCredit: "OpenStreetMap Europa \u00B7 RainViewer HD"
+          };
+        }
+        return {
+          code: "GLOBAL",
+          badgeText: "Global HD \u00B7 ECMWF",
+          sourceLabel: "Open-Meteo & ECMWF Global Live",
+          thirdModelLabel: "ECMWF Global",
+          mapCredit: "OpenStreetMap \u00B7 RainViewer"
+        };
       }
 
       function fetchGeoSphereNowcast(lat, lon) {
@@ -5844,6 +5898,41 @@
         });
       }
 
+      function searchRegionRank(countryStr, lat, lon) {
+        var c = String(countryStr || "").toLowerCase();
+        if (c.indexOf("\u00F6sterreich") !== -1 || c.indexOf("austria") !== -1 || isInsideAustria(lat, lon)) {
+          return { tier: 0, flag: "\uD83C\uDDE6\uD83C\uDDF9" }; // Austria ALWAYS #1
+        }
+        if (c.indexOf("deutschland") !== -1 || c.indexOf("germany") !== -1 || isInsideGermany(lat, lon)) {
+          return { tier: 1, flag: "\uD83C\uDDE9\uD83C\uDDEA" }; // Germany #2
+        }
+        if (c.indexOf("schweiz") !== -1 || c.indexOf("switzerland") !== -1 || isInsideSwitzerland(lat, lon)) {
+          return { tier: 1, flag: "\uD83C\uDDE8\uD83C\uDDED" }; // Switzerland #2
+        }
+        if (isInsideEurope(lat, lon)) {
+          return { tier: 2, flag: "\uD83C\uDDEA\uD83C\uDDFA" }; // Europe #3
+        }
+        return { tier: 3, flag: "\uD83C\uDF0D" };
+      }
+
+      function sortSearchItemsAustriaFirst(items) {
+        return (items || []).map(function (it, idx) {
+          var r = searchRegionRank(it.subtitle || it.regionLine, it.lat, it.lon);
+          return { item: it, idx: idx, tier: r.tier, flag: r.flag };
+        }).sort(function (a, b) {
+          if (a.tier !== b.tier) return a.tier - b.tier;
+          return a.idx - b.idx;
+        }).slice(0, 7).map(function (entry) {
+          var out = Object.assign({}, entry.item);
+          if (out.subtitle && out.subtitle.indexOf(entry.flag) === -1) {
+            out.subtitle = entry.flag + " " + out.subtitle;
+          } else if (!out.subtitle) {
+            out.subtitle = entry.flag;
+          }
+          return out;
+        });
+      }
+
       function searchExactAddress(query, autoPickFirst) {
         var trimmed = String(query || "").trim();
         var dropdown = byId("searchDropdown");
@@ -5853,22 +5942,18 @@
           return;
         }
 
-        var photonUrl = "https://photon.komoot.io/api/?q=" + encodeURIComponent(trimmed) + "&lang=de&limit=7";
-        fetch(photonUrl)
-          .then(function (res) {
-            if (!res.ok) throw new Error("Photon HTTP " + res.status);
-            return res.json();
-          })
+        // Bias Photon softly toward DACH/Austria while remaining 100% Europe- & worldwide searchable
+        var photonUrl = "https://photon.komoot.io/api/?q=" + encodeURIComponent(trimmed) + "&lang=de&limit=12";
+        fetchJsonWithTimeout(photonUrl, 5000)
           .then(function (data) {
             var features = (data && data.features) ? data.features : [];
-            return features.map(formatPhotonFeature);
+            return sortSearchItemsAustriaFirst(features.map(formatPhotonFeature));
           })
           .catch(function () {
-            var omUrl = "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(trimmed) + "&count=6&language=de&format=json";
-            return fetch(omUrl)
-              .then(function (r) { return r.ok ? r.json() : { results: [] }; })
+            var omUrl = "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(trimmed) + "&count=10&language=de&format=json";
+            return fetchJsonWithTimeout(omUrl, 5000)
               .then(function (d) {
-                return (d.results || []).map(function (it) {
+                var mapped = (d.results || []).map(function (it) {
                   var reg = [it.admin1, it.country].filter(function (v) { return v && v !== it.name; }).join(" \u00B7 ");
                   return {
                     title: it.name,
@@ -5880,6 +5965,7 @@
                     lon: Number(it.longitude)
                   };
                 });
+                return sortSearchItemsAustriaFirst(mapped);
               });
           })
           .then(function (items) {
@@ -6360,7 +6446,8 @@
         }
         var creditEl = byId("radarMapCredit");
         if (creditEl) {
-          creditEl.textContent = radarState.locationName + " (" + radarState.homeLat.toFixed(3) + "\u00B0N, " + radarState.homeLon.toFixed(3) + "\u00B0O) \u00B7 basemap.at / OSM";
+          var mapReg = detectWeatherRegion(radarState.homeLat, radarState.homeLon, state.geosphere && state.geosphere.active);
+          creditEl.textContent = radarState.locationName + " (" + radarState.homeLat.toFixed(3) + "\u00B0N, " + radarState.homeLon.toFixed(3) + "\u00B0O) \u00B7 " + mapReg.mapCredit;
         }
         syncRadarZoomButtons();
         fetchRainViewerFrames();
@@ -7045,7 +7132,10 @@
         var fid = getCookie("wb_friend_id") || "deaktiviert";
         var adminTag = isAdminOwnerExcluded() ? "Admin-Ger\u00E4t (wird ignoriert)" : ("Status: " + consent + " \u00B7 Cookie-ID: " + fid);
         byId("adminCookieStatus").textContent = adminTag;
-        byId("adminDataSource").textContent = "Wetterquelle: " + (state.geosphere && state.geosphere.active ? "GeoSphere Austria (1\u00D71 km)" : "Open-Meteo HD");
+        var adminReg = state.location
+          ? detectWeatherRegion(state.location.lat, state.location.lon, state.geosphere && state.geosphere.active)
+          : { sourceLabel: "GeoSphere Austria (AT) & DWD / Europa HD" };
+        byId("adminDataSource").textContent = "Wetterquelle: " + adminReg.sourceLabel;
 
         Promise.all([
           fetchGlobalMetric("opens"),

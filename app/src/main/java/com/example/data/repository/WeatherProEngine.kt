@@ -33,9 +33,9 @@ object WeatherProEngine {
 
     val defaultFavorites: List<FavoritePlace> = listOf(
         FavoritePlace("Graz", "Steiermark · Österreich", 47.0707, 15.4395),
-        FavoritePlace("Schöckl (1445 m)", "Hausberg · Steiermark", 47.1983, 15.4614),
         FavoritePlace("Wien", "Österreich", 48.2082, 16.3738),
-        FavoritePlace("Salzburg", "Österreich", 47.8095, 13.0550)
+        FavoritePlace("Salzburg", "Österreich", 47.8095, 13.0550),
+        FavoritePlace("München", "Bayern · Deutschland", 48.1351, 11.5820)
     )
 
     suspend fun fetchProInsights(snapshot: WeatherSnapshot): WeatherProInsights = withContext(Dispatchers.IO) {
@@ -384,7 +384,8 @@ object WeatherProEngine {
             ratingLabel = rating,
             iconTempC = iconCur,
             ecmwfTempC = ecmwfCur,
-            geoSphereTempC = geoCur,
+            geoSphereTempC = geoCur ?: if (!snapshot.isInsideAustria) (iconCur ?: snapshot.currentTempC) else null,
+            regionalModelLabel = snapshot.regionalModelShortLabel,
             freezingLevelMeters = freezing,
             snowlineMeters = snowline,
             snowlineLabel = snowlineLabel
