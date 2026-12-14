@@ -25,6 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -91,7 +92,9 @@ class WeatherRepository(
     private suspend fun fetchGeoSphereSteps(lat: Double, lon: Double): List<GeoSphereStep> {
         return runCatching {
             val latLon = String.format(Locale.US, "%.5f,%.5f", lat, lon)
-            val res = geoSphereApi.getNowcast(latLon = latLon)
+            val res = withTimeoutOrNull(4500L) {
+                geoSphereApi.getNowcast(latLon = latLon)
+            } ?: return@runCatching emptyList()
             val timestamps = res.timestamps.orEmpty()
             val params = res.features?.firstOrNull()?.properties?.parameters ?: return@runCatching emptyList()
             val temps = params.t2m?.data.orEmpty()

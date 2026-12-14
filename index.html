@@ -5199,18 +5199,39 @@
       }
 
       /* =====================================================================
-         HYPERLOCAL STREET-EXACT GEOCODING (OpenStreetMap Nominatim + Photon)
+         FAST FETCH WITH HARD ABORT TIMEOUT (NEVER HANGS ON SLOW APIS)
+         ===================================================================== */
+      function fetchJsonWithTimeout(url, timeoutMs) {
+        var ms = timeoutMs || 8000;
+        var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+        var timer = null;
+        var fetchPromise = fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          });
+        var timeoutPromise = new Promise(function (_, reject) {
+          timer = setTimeout(function () {
+            if (ctrl) {
+              try { ctrl.abort(); } catch (e) {}
+            }
+            reject(new Error("Timeout nach " + ms + "ms"));
+          }, ms);
+        });
+        return Promise.race([fetchPromise, timeoutPromise]).finally(function () {
+          clearTimeout(timer);
+        });
+      }
+
+      /* =====================================================================
+         HYPERLOCAL STREET-EXACT GEOCODING (OpenStreetMap Nominatim + BigDataCloud)
          ===================================================================== */
       function reverseGeocodeExact(lat, lon) {
         var nomUrl = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="
           + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon)
           + "&zoom=18&addressdetails=1&accept-language=de";
 
-        return fetch(nomUrl)
-          .then(function (res) {
-            if (!res.ok) throw new Error("Nominatim HTTP " + res.status);
-            return res.json();
-          })
+        return fetchJsonWithTimeout(nomUrl, 4000)
           .then(function (data) {
             if (!data || !data.address) throw new Error("No address");
             var a = data.address;
@@ -5243,11 +5264,10 @@
             };
           })
           .catch(function () {
-            // Fallback to BigDataCloud if Nominatim is temporarily busy
+            // Fast fallback to BigDataCloud if Nominatim is slow or busy
             var bdcUrl = "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="
               + encodeURIComponent(lat) + "&longitude=" + encodeURIComponent(lon) + "&localityLanguage=de";
-            return fetch(bdcUrl)
-              .then(function (r) { return r.ok ? r.json() : null; })
+            return fetchJsonWithTimeout(bdcUrl, 3500)
               .then(function (d) {
                 if (!d) return null;
                 var city = d.city || d.locality || "Mein Standort";
@@ -5282,8 +5302,7 @@
           + "?latitude=" + encodeURIComponent(lat)
           + "&longitude=" + encodeURIComponent(lon)
           + "&current=european_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,birch_pollen,grass_pollen,alder_pollen,ragweed_pollen";
-        return fetch(aqUrl)
-          .then(function (r) { return r.ok ? r.json() : null; })
+        return fetchJsonWithTimeout(aqUrl, 5000)
           .then(function (d) {
             if (!d || !d.current) return null;
             return {
@@ -5314,8 +5333,7 @@
           + "?parameters=t2m&parameters=rr&lat_lon=" + encodeURIComponent(lat.toFixed(5) + "," + lon.toFixed(5))
           + "&output_format=geojson";
 
-        return fetch(geoUrl)
-          .then(function (r) { return r.ok ? r.json() : null; })
+        return fetchJsonWithTimeout(geoUrl, 4500)
           .then(function (d) {
             if (!d || !d.features || !d.features.length || !d.timestamps) return null;
             var params = d.features[0].properties && d.features[0].properties.parameters;
@@ -5486,13 +5504,13 @@
       var weatherReqSeq = 0;
       var gpsReqSeq = 0;
 
-      function loadWeather(loc) {
+      function loadWeather(loc, opts) {
         var reqId = ++weatherReqSeq;
-        gpsReqSeq++; // invalidate any older in-flight GPS resolve
+        if (!(opts && opts.keepGps)) {
+          gpsReqSeq++; // invalidate any older in-flight GPS resolve on manual city change
+        }
         byId("refreshBtn").classList.add("spinning");
-        setStatus(isInsideAustria(loc.lat, loc.lon)
-          ? "Lade GeoSphere Austria (1\u00D71 km) & Live-Daten f\u00FCr " + loc.headline + "..."
-          : "Lade hyperlokale Live-Daten f\u00FCr " + loc.headline + "...", false);
+        setStatus("Lade Live-Wetter f\u00FCr " + loc.headline + "...", false);
 
         // Immediately sync map coordinates & title to the newly requested location so no stale map lingers
         refreshRadarForLocation(loc);
@@ -5505,19 +5523,43 @@
           + "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max"
           + "&timezone=auto&forecast_days=7";
 
-        Promise.all([
-          fetch(weatherUrl).then(function (res) {
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            return res.json();
-          }),
-          fetchAirQuality(loc.lat, loc.lon),
-          fetchGeoSphereNowcast(loc.lat, loc.lon)
-        ])
-          .then(function (triple) {
+        // Fire GeoSphere 1x1 km and Air Quality asynchronously so slow secondary APIs NEVER block weather rendering!
+        var latestAq = null;
+        var latestGeo = null;
+        var snapshotReady = false;
+
+        fetchAirQuality(loc.lat, loc.lon).then(function (aq) {
+          if (reqId !== weatherReqSeq || !aq) return;
+          latestAq = aq;
+          state.airQuality = aq;
+          if (snapshotReady && state.snapshot) {
+            renderAqiPrism(aq);
+            renderComfortRadar(state.snapshot, aq);
+          }
+        });
+
+        fetchGeoSphereNowcast(loc.lat, loc.lon).then(function (geo) {
+          if (reqId !== weatherReqSeq || !geo || !geo.active) return;
+          latestGeo = geo;
+          state.geosphere = geo;
+          if (snapshotReady && state.snapshot) {
+            if (isFinite(geo.currentTempC)) {
+              state.snapshot.tempC = geo.currentTempC;
+              if (state.snapshot.hourly.length) state.snapshot.hourly[0].tempC = geo.currentTempC;
+              state.snapshot.highC = Math.max(state.snapshot.highC, geo.currentTempC);
+              state.snapshot.lowC = Math.min(state.snapshot.lowC, geo.currentTempC);
+            }
+            if (isFinite(geo.currentPrecipMm)) {
+              state.snapshot.precipMm = Math.max(geo.currentPrecipMm, state.snapshot.precipMm);
+            }
+            renderSnapshot();
+            evaluateWeatherAlerts(state.snapshot, geo, true);
+          }
+        });
+
+        fetchJsonWithTimeout(weatherUrl, 10000)
+          .then(function (data) {
             if (reqId !== weatherReqSeq) return; // Discard stale response from earlier location
-            var data = triple[0];
-            var aq = triple[1];
-            var geo = triple[2];
             if (!data || !data.current || !data.hourly || !data.daily) {
               throw new Error("Unvollstaendige Daten");
             }
@@ -5575,13 +5617,14 @@
             var hh = String(nowDate.getHours()).padStart(2, "0");
             var mm = String(nowDate.getMinutes()).padStart(2, "0");
 
-            // Upgrade live temperature & precipitation with GeoSphere Austria 1x1 km INCA when in Austria
+            // Upgrade live temperature & precipitation with GeoSphere Austria 1x1 km INCA if already returned
+            var geo = latestGeo;
             var liveTemp = (geo && geo.active && isFinite(geo.currentTempC)) ? geo.currentTempC : safeNum(cur.temperature_2m, 0);
             var livePrecip = (geo && geo.active && isFinite(geo.currentPrecipMm)) ? Math.max(geo.currentPrecipMm, safeNum(cur.precipitation, 0)) : safeNum(cur.precipitation, 0);
             if (hourly.length) hourly[0].tempC = liveTemp;
 
             state.location = loc;
-            state.airQuality = aq;
+            state.airQuality = latestAq;
             state.geosphere = geo;
             state.selectedHourIdx = 0;
             state.snapshot = {
@@ -5610,6 +5653,7 @@
               hourly: hourly,
               daily: daily
             };
+            snapshotReady = true;
 
             savePrefs();
             renderSnapshot();
@@ -5619,7 +5663,7 @@
           })
           .catch(function () {
             if (reqId !== weatherReqSeq) return;
-            setStatus("Wetterdaten konnten nicht geladen werden. Bitte Internetverbindung pr\u00FCfen.", true);
+            setStatus("Wetterdaten konnten nicht geladen werden. Bitte Internetverbindung pr\u00FCfen oder neu laden.", true);
           })
           .finally(function () {
             if (reqId === weatherReqSeq) {
@@ -5628,40 +5672,121 @@
           });
       }
 
-      /* HIGH-ACCURACY GPS (enableHighAccuracy: true -> Street & House Precision!) */
+      /* FAST 2-STAGE GPS (High-Accuracy -> Instant Indoor Wi-Fi/Cell Fallback + Hard Watchdog) */
+      function requestBrowserPosition(geoOpts, hardTimeoutMs) {
+        return new Promise(function (resolve, reject) {
+          var settled = false;
+          var guard = setTimeout(function () {
+            if (!settled) {
+              settled = true;
+              reject({ code: 3, message: "GPS-Zeit\u00FCberschreitung" });
+            }
+          }, hardTimeoutMs || 6500);
+
+          try {
+            navigator.geolocation.getCurrentPosition(
+              function (pos) {
+                if (!settled) {
+                  settled = true;
+                  clearTimeout(guard);
+                  resolve(pos);
+                }
+              },
+              function (err) {
+                if (!settled) {
+                  settled = true;
+                  clearTimeout(guard);
+                  reject(err || { code: 2 });
+                }
+              },
+              geoOpts
+            );
+          } catch (e) {
+            if (!settled) {
+              settled = true;
+              clearTimeout(guard);
+              reject({ code: 2 });
+            }
+          }
+        });
+      }
+
       function useGpsLocation() {
         if (!navigator.geolocation) {
-          setStatus("Standort wird von diesem Browser nicht unterst\u00FCtzt - bitte Stra\u00DFe/Ort suchen.", true);
+          setStatus("Standort wird von diesem Browser nicht unterst\u00FCtzt \u2013 bitte Stra\u00DFe/Ort suchen.", true);
           return;
         }
         var myGpsId = ++gpsReqSeq;
-        setStatus("Ermittle exakte GPS-Position (Stra\u00DFe & Bezirk)...", false);
+        byId("gpsBtn").classList.add("gps-active");
+        setStatus("Suche deinen Standort (GPS / WLAN)...", false);
 
-        navigator.geolocation.getCurrentPosition(
-          function (pos) {
+        function onGpsFixed(pos) {
+          if (myGpsId !== gpsReqSeq) return;
+          var lat = pos.coords.latitude;
+          var lon = pos.coords.longitude;
+          var acc = pos.coords.accuracy;
+
+          // Reuse cached street/headline immediately if user is at the same place (< 250m)
+          var sameSpot = state.location
+            && Math.abs(Number(state.location.lat) - lat) < 0.0022
+            && Math.abs(Number(state.location.lon) - lon) < 0.003;
+
+          var liveLoc = {
+            headline: sameSpot ? state.location.headline : "Mein Standort",
+            streetLine: sameSpot ? (state.location.streetLine || state.location.headline) : (lat.toFixed(4) + "\u00B0N, " + lon.toFixed(4) + "\u00B0O"),
+            regionLine: sameSpot ? (state.location.regionLine || "GPS-Position") : "Ermittle Stra\u00DFe & Bezirk...",
+            lat: lat,
+            lon: lon,
+            accuracyM: acc,
+            isGps: true
+          };
+
+          // Load live weather IMMEDIATELY without waiting for Nominatim reverse geocoding!
+          loadWeather(liveLoc, { keepGps: true });
+
+          // Resolve exact street & district in parallel and smoothly update labels when ready
+          reverseGeocodeExact(lat, lon).then(function (resolved) {
+            if (myGpsId !== gpsReqSeq || !resolved) return;
+            liveLoc.headline = resolved.headline;
+            liveLoc.streetLine = resolved.streetLine;
+            liveLoc.regionLine = resolved.regionLine;
+            if (state.location && Math.abs(state.location.lat - lat) < 0.0005 && Math.abs(state.location.lon - lon) < 0.0005) {
+              state.location.headline = resolved.headline;
+              state.location.streetLine = resolved.streetLine;
+              state.location.regionLine = resolved.regionLine;
+              savePrefs();
+              byId("placeName").textContent = resolved.headline;
+              byId("exactStreetVal").textContent = resolved.streetLine;
+              byId("regionVal").textContent = resolved.regionLine;
+              var radarTitle = byId("radarLocationTitle");
+              if (radarTitle) radarTitle.textContent = "Wetterkarte heute \u00B7 " + resolved.headline;
+            }
+          });
+        }
+
+        // Stage 1: Try precise GPS (5.5s max) -> Stage 2: Instant Wi-Fi/Cell fallback (5.5s max)
+        requestBrowserPosition({ enableHighAccuracy: true, timeout: 5200, maximumAge: 120000 }, 5800)
+          .then(onGpsFixed)
+          .catch(function (err) {
             if (myGpsId !== gpsReqSeq) return;
-            var lat = pos.coords.latitude;
-            var lon = pos.coords.longitude;
-            var acc = pos.coords.accuracy;
-            reverseGeocodeExact(lat, lon).then(function (resolved) {
-              if (myGpsId !== gpsReqSeq) return;
-              loadWeather({
-                headline: resolved ? resolved.headline : "Mein Standort",
-                streetLine: resolved ? resolved.streetLine : (lat.toFixed(5) + ", " + lon.toFixed(5)),
-                regionLine: resolved ? resolved.regionLine : "GPS-Position",
-                lat: lat,
-                lon: lon,
-                accuracyM: acc,
-                isGps: true
+            if (err && err.code === 1) {
+              byId("gpsBtn").classList.remove("gps-active");
+              setStatus("Standortzugriff im Browser blockiert \u2013 bitte Standort erlauben oder oben Ort suchen.", true);
+              if (!state.snapshot && state.location) loadWeather(state.location, { keepGps: true });
+              return;
+            }
+            setStatus("GPS drinnen schwach \u2013 nutze schnellen WLAN-/Netz-Standort...", false);
+            requestBrowserPosition({ enableHighAccuracy: false, timeout: 5200, maximumAge: 600000 }, 5800)
+              .then(onGpsFixed)
+              .catch(function () {
+                if (myGpsId !== gpsReqSeq) return;
+                byId("gpsBtn").classList.remove("gps-active");
+                setStatus("Kein GPS-Signal gefunden \u2013 bitte Standort am Handy einschalten oder oben Ort suchen.", true);
+                if (!state.snapshot && state.location) {
+                  loadWeather(state.location, { keepGps: true });
+                }
               });
-            });
-          },
-          function () {
-            if (myGpsId !== gpsReqSeq) return;
-            setStatus("GPS-Freigabe nicht verf\u00FCgbar - gib oben einfach deine Stra\u00DFe & Stadt ein (z. B. Eduard-Keil-Gasse Graz).", true);
-          },
-          { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
-        );
+          });
       }
 
       /* STREET-EXACT AUTOCOMPLETE SEARCH (Photon OSM + Open-Meteo Fallback) */
@@ -7028,7 +7153,7 @@
       requestAnimationFrame(animateRadarMap);
 
       if (state.location) {
-        loadWeather(state.location);
+        loadWeather(state.location, { keepGps: true });
       } else {
         useGpsLocation();
       }
@@ -7036,7 +7161,7 @@
       // Automatic background refresh every 10 minutes to catch approaching rain/snow/ice
       setInterval(function () {
         if (state.location && !document.hidden) {
-          loadWeather(state.location);
+          loadWeather(state.location, { keepGps: true });
         }
       }, 600000);
     })();

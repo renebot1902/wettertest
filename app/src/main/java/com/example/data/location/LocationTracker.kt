@@ -66,7 +66,7 @@ class LocationTracker(private val context: Context) {
             Priority.PRIORITY_BALANCED_POWER_ACCURACY
         }
 
-        val current = withTimeoutOrNull(8000L) {
+        val current = withTimeoutOrNull(5000L) {
             suspendCancellableCoroutine<Location?> { cont ->
                 val cancellation = CancellationTokenSource()
                 cont.invokeOnCancellation { cancellation.cancel() }
@@ -85,6 +85,29 @@ class LocationTracker(private val context: Context) {
             }
         }
         if (current != null) return current
+
+        // Fast indoor Wi-Fi / cell fallback if high-accuracy satellite fix timed out
+        if (priority == Priority.PRIORITY_HIGH_ACCURACY) {
+            val balanced = withTimeoutOrNull(3500L) {
+                suspendCancellableCoroutine<Location?> { cont ->
+                    val cancellation = CancellationTokenSource()
+                    cont.invokeOnCancellation { cancellation.cancel() }
+                    try {
+                        fusedClient.getCurrentLocation(
+                            Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+                            cancellation.token
+                        ).addOnSuccessListener { location ->
+                            if (cont.isActive) cont.resume(location)
+                        }.addOnFailureListener {
+                            if (cont.isActive) cont.resume(null)
+                        }
+                    } catch (_: Exception) {
+                        if (cont.isActive) cont.resume(null)
+                    }
+                }
+            }
+            if (balanced != null) return balanced
+        }
 
         return withTimeoutOrNull(2500L) {
             suspendCancellableCoroutine<Location?> { cont ->
