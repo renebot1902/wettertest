@@ -25,12 +25,20 @@ import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.WbTwilight
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,6 +46,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.model.AirQualityPollenInfo
@@ -47,6 +56,7 @@ import com.example.data.model.FavoritePlace
 import com.example.data.model.FavoritePlaceWeather
 import com.example.data.model.ForecastConfidenceInfo
 import com.example.data.model.IceScraperRisk
+import com.example.data.model.RouteWeatherUiState
 import com.example.data.model.SkyAndHistoryInfo
 import com.example.data.model.WeatherProInsights
 import com.example.data.model.formatTemperature
@@ -65,10 +75,18 @@ fun WeatherProSuiteSection(
     currentLocationName: String,
     favoritePlaces: List<FavoritePlace>,
     favoritesWeather: List<FavoritePlaceWeather>,
+    routeWeather: RouteWeatherUiState,
     useFahrenheit: Boolean,
     onToggleCurrentFavorite: () -> Unit,
+    onAddFavoriteByQuery: (String) -> Unit,
     onSelectFavorite: (FavoritePlace) -> Unit,
     onRemoveFavorite: (FavoritePlace) -> Unit,
+    onRouteStartChange: (String) -> Unit,
+    onRouteEndChange: (String) -> Unit,
+    onSwapRoute: () -> Unit,
+    onSelectRouteDepartOffset: (Int) -> Unit,
+    onQuickCheckRouteTo: (String) -> Unit,
+    onCheckRouteWeather: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -97,6 +115,19 @@ fun WeatherProSuiteSection(
             )
         }
 
+        RouteWeatherCard(
+            routeState = routeWeather,
+            currentLocationName = currentLocationName,
+            favoritePlaces = favoritePlaces,
+            useFahrenheit = useFahrenheit,
+            onStartChange = onRouteStartChange,
+            onEndChange = onRouteEndChange,
+            onSwap = onSwapRoute,
+            onSelectDepartOffset = onSelectRouteDepartOffset,
+            onQuickPickDestination = onQuickCheckRouteTo,
+            onCheckRoute = onCheckRouteWeather
+        )
+
         if (favoritesWeather.isNotEmpty()) {
             val isCurrentSaved = favoritePlaces.any { it.name.equals(currentLocationName, ignoreCase = true) }
             FavoritesWeekendCard(
@@ -104,6 +135,7 @@ fun WeatherProSuiteSection(
                 isCurrentSaved = isCurrentSaved,
                 useFahrenheit = useFahrenheit,
                 onToggleCurrentFavorite = onToggleCurrentFavorite,
+                onAddFavoriteByQuery = onAddFavoriteByQuery,
                 onSelectFavorite = onSelectFavorite,
                 onRemoveFavorite = onRemoveFavorite
             )
@@ -696,10 +728,12 @@ private fun FavoritesWeekendCard(
     isCurrentSaved: Boolean,
     useFahrenheit: Boolean,
     onToggleCurrentFavorite: () -> Unit,
+    onAddFavoriteByQuery: (String) -> Unit,
     onSelectFavorite: (FavoritePlace) -> Unit,
     onRemoveFavorite: (FavoritePlace) -> Unit
 ) {
     val winner = items.maxByOrNull { it.weekendScore } ?: return
+    var quickPlaceQuery by remember { mutableStateOf("") }
 
     GlassWeatherCard(
         modifier = Modifier
@@ -723,7 +757,7 @@ private fun FavoritesWeekendCard(
                 ) {
                     Icon(Icons.Rounded.Star, null, tint = SunGold, modifier = Modifier.size(20.dp))
                     Text(
-                        text = "Lieblingsorte & Wochenende",
+                        text = "Gespeicherte Orte & Wochenende",
                         style = MaterialTheme.typography.titleMedium,
                         color = FrostWhite
                     )
@@ -756,6 +790,62 @@ private fun FavoritesWeekendCard(
                             color = FrostWhite
                         )
                     }
+                }
+            }
+
+            // Direct inline "+ Weiteren Ort speichern" row
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedTextField(
+                    value = quickPlaceQuery,
+                    onValueChange = { quickPlaceQuery = it },
+                    singleLine = true,
+                    placeholder = { Text("Ort speichern (z. B. Klagenfurt, Berlin)…", color = MistSilver) },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = {
+                        if (quickPlaceQuery.trim().length >= 2) {
+                            onAddFavoriteByQuery(quickPlaceQuery)
+                            quickPlaceQuery = ""
+                        }
+                    }),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = FrostWhite,
+                        unfocusedTextColor = FrostWhite,
+                        focusedBorderColor = RainAqua,
+                        unfocusedBorderColor = GlassBorder,
+                        focusedContainerColor = Color(0x44081122),
+                        unfocusedContainerColor = Color(0x44081122)
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("favorite_quick_add_input")
+                )
+
+                Surface(
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable {
+                            if (quickPlaceQuery.trim().length >= 2) {
+                                onAddFavoriteByQuery(quickPlaceQuery)
+                                quickPlaceQuery = ""
+                            }
+                        }
+                        .testTag("favorite_quick_add_button"),
+                    shape = RoundedCornerShape(12.dp),
+                    color = RainAqua.copy(alpha = 0.24f),
+                    border = BorderStroke(1.dp, RainAqua.copy(alpha = 0.5f))
+                ) {
+                    Text(
+                        text = "+ Ort",
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                        color = FrostWhite,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp)
+                    )
                 }
             }
 

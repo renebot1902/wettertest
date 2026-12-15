@@ -17,12 +17,14 @@ import com.example.data.model.FriendsAdminStats
 import com.example.data.model.LocationSearchResult
 import com.example.data.model.RadarDataBundle
 import com.example.data.model.RadarLayer
+import com.example.data.model.RouteWeatherUiState
 import com.example.data.model.SavedLocation
 import com.example.data.model.UpcomingHazard
 import com.example.data.model.WeatherAlertSettings
 import com.example.data.model.WeatherAlertSound
 import com.example.data.model.WeatherProInsights
 import com.example.data.model.WeatherSnapshot
+import com.example.data.repository.RouteWeatherEngine
 import com.example.data.repository.TelemetryKeys
 import com.example.data.repository.WeatherProEngine
 import com.example.data.repository.WeatherRepository
@@ -127,11 +129,15 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     private val _favoritesWeather = MutableStateFlow<List<FavoritePlaceWeather>>(emptyList())
     val favoritesWeather: StateFlow<List<FavoritePlaceWeather>> = _favoritesWeather.asStateFlow()
 
+    private val _routeWeather = MutableStateFlow(RouteWeatherUiState())
+    val routeWeather: StateFlow<RouteWeatherUiState> = _routeWeather.asStateFlow()
+
     private var searchJob: Job? = null
     private var loadJob: Job? = null
     private var radarJob: Job? = null
     private var proJob: Job? = null
     private var favJob: Job? = null
+    private var routeJob: Job? = null
     private var sessionTelemetrySent = false
 
     init {
@@ -295,9 +301,103 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                         latitude = snap.location.latitude,
                         longitude = snap.location.longitude
                     )
-                ) + cur).take(6)
+                ) + cur).take(8)
             }
             repository.preferences.saveFavorites(updated)
+        }
+    }
+
+    fun addFavoriteByQuery(query: String) {
+        val trimmed = query.trim()
+        if (trimmed.length < 2) return
+        viewModelScope.launch {
+            val found = runCatching { repository.searchCities(trimmed) }.getOrDefault(emptyList()).firstOrNull()
+                ?: return@launch
+            val cur = _favoritePlaces.value.filterNot { it.name.equals(found.name, ignoreCase = true) }
+            val updated = (listOf(
+                FavoritePlace(
+                    name = found.name,
+                    region = found.region,
+                    latitude = found.latitude,
+                    longitude = found.longitude
+                )
+            ) + cur).take(8)
+            repository.preferences.saveFavorites(updated)
+        }
+    }
+
+    fun onRouteStartChanged(value: String) {
+        _routeWeather.value = _routeWeather.value.copy(startQuery = value, errorMessage = null)
+    }
+
+    fun onRouteEndChanged(value: String) {
+        _routeWeather.value = _routeWeather.value.copy(endQuery = value, errorMessage = null)
+    }
+
+    fun swapRouteLocations() {
+        val snapName = (_uiState.value as? WeatherUiState.Success)?.snapshot?.location?.name.orEmpty()
+        val curStart = _routeWeather.value.startQuery.ifBlank { snapName }
+        val curEnd = _routeWeather.value.endQuery
+        _routeWeather.value = _routeWeather.value.copy(startQuery = curEnd, endQuery = curStart, errorMessage = null)
+        if (curEnd.isNotBlank() && curStart.isNotBlank()) {
+            checkRouteWeather()
+        }
+    }
+
+    fun selectRouteDepartOffset(hours: Int) {
+        _routeWeather.value = _routeWeather.value.copy(departOffsetHours = hours)
+        if (_routeWeather.value.endQuery.isNotBlank()) {
+            checkRouteWeather()
+        }
+    }
+
+    fun quickCheckRouteTo(destination: String) {
+        val snapName = (_uiState.value as? WeatherUiState.Success)?.snapshot?.location?.name.orEmpty()
+        val start = _routeWeather.value.startQuery.ifBlank { snapName }
+        _routeWeather.value = _routeWeather.value.copy(startQuery = start, endQuery = destination, errorMessage = null)
+        checkRouteWeather()
+    }
+
+    fun checkRouteWeather() {
+        val snapLoc = (_uiState.value as? WeatherUiState.Success)?.snapshot?.location
+        val startQ = _routeWeather.value.startQuery.ifBlank { snapLoc?.name.orEmpty() }.trim()
+        val endQ = _routeWeather.value.endQuery.trim()
+        if (startQ.isBlank() || endQ.isBlank()) {
+            _routeWeather.value = _routeWeather.value.copy(
+                errorMessage = "Bitte Startort und Zielort für das Strecken-Wetter eingeben."
+            )
+            return
+        }
+        routeJob?.cancel()
+        _routeWeather.value = _routeWeather.value.copy(
+            startQuery = startQ,
+            isLoading = true,
+            errorMessage = null
+        )
+        val offset = _routeWeather.value.departOffsetHours
+        routeJob = viewModelScope.launch {
+            val result = RouteWeatherEngine.computeRouteWeather(
+                startQuery = startQ,
+                endQuery = endQ,
+                departOffsetHours = offset,
+                currentLocation = snapLoc,
+                favorites = _favoritePlaces.value,
+                repository = repository
+            )
+            result.onSuccess { report ->
+                _routeWeather.value = _routeWeather.value.copy(
+                    startQuery = report.startName,
+                    endQuery = report.endName,
+                    isLoading = false,
+                    errorMessage = null,
+                    report = report
+                )
+            }.onFailure { err ->
+                _routeWeather.value = _routeWeather.value.copy(
+                    isLoading = false,
+                    errorMessage = err.message ?: "Strecken-Wetter konnte nicht geladen werden."
+                )
+            }
         }
     }
 

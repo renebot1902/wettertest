@@ -97,3 +97,32 @@ data class WeatherProInsights(
     val airQuality: AirQualityPollenInfo?,
     val skyAndHistory: SkyAndHistoryInfo
 )
+
+data class RouteWeatherCheckpoint(
+    val label: String,
+    val etaLabel: String,
+    val tempC: Double,
+    val rainChance: Int,
+    val weatherCode: Int,
+    val windGustsKmh: Int,
+    val isHazard: Boolean
+)
+
+data class RouteWeatherReport(
+    val startName: String,
+    val endName: String,
+    val distanceKm: Int,
+    val durationMinutes: Int,
+    val verdictSeverity: Int, // 0 = clear, 1 = rain/wind warn, 2 = snow/ice danger
+    val verdictText: String,
+    val checkpoints: List<RouteWeatherCheckpoint>
+)
+
+data class RouteWeatherUiState(
+    val startQuery: String = "",
+    val endQuery: String = "",
+    val departOffsetHours: Int = 0,
+    val isLoading: Boolean = false,
+    val errorMessage: String? = null,
+    val report: RouteWeatherReport? = null
+)

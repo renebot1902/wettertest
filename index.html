@@ -2049,6 +2049,166 @@
       cursor: pointer;
     }
 
+    .fav-quick-add {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .fav-quick-input,
+    .route-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(8, 17, 34, 0.62);
+      color: #ffffff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .fav-quick-input:focus,
+    .route-input:focus {
+      border-color: rgba(125, 211, 252, 0.65);
+    }
+
+    .route-form-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .route-swap-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e0f2fe;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .route-check-btn {
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .route-chip-strip {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .route-mini-chip {
+      padding: 5px 10px;
+      min-height: 32px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.07);
+      color: #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .route-mini-chip.active {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: rgba(125, 211, 252, 0.58);
+      color: #ffffff;
+    }
+
+    .route-verdict {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      border: 1px solid rgba(110, 231, 183, 0.35);
+      background: rgba(16, 185, 129, 0.14);
+      color: #d1fae5;
+    }
+
+    .route-verdict.warn {
+      border-color: rgba(251, 191, 36, 0.42);
+      background: rgba(245, 158, 11, 0.15);
+      color: #fef3c7;
+    }
+
+    .route-verdict.danger {
+      border-color: rgba(248, 113, 113, 0.48);
+      background: rgba(239, 68, 68, 0.16);
+      color: #fee2e2;
+    }
+
+    .route-timeline {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    @media (max-width: 600px) {
+      .route-timeline {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .route-step-card {
+      padding: 9px 8px;
+      border-radius: 13px;
+      background: rgba(8, 17, 34, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .route-step-card.hazard {
+      border-color: rgba(248, 113, 113, 0.5);
+      background: rgba(127, 29, 29, 0.25);
+    }
+
+    .route-step-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #93c5fd;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .route-step-eta {
+      font-size: 10.5px;
+      color: #9eb6d4;
+    }
+
+    .route-step-temp {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .route-step-meta {
+      font-size: 10.5px;
+      color: #cbd5e1;
+    }
+
     .humor-badge {
       display: inline-flex;
       align-items: center;
@@ -2084,7 +2244,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>WetterBlick <span class="live-badge" id="sourceBadge">HD Live</span></h1>
-        <div class="privacy-sub">Hyperlokal &middot; Stra&szlig;engenau &middot; <span id="headerVersionTag">v1.14</span></div>
+        <div class="privacy-sub">Hyperlokal &middot; Stra&szlig;engenau &middot; <span id="headerVersionTag">v1.15</span></div>
       </div>
 
       <div class="topbar-actions">
@@ -2403,16 +2563,53 @@
           </div>
         </article>
 
-        <!-- PRO 6: LIEBLINGSORTE & WOCHENEND-SONNEN-CHECK -->
+        <!-- PRO 8: STRECKEN-WETTER (WEGSTRECKE ZWISCHEN ZWEI ORTEN ABCHECKEN) -->
+        <article class="card card-pad pro-span-2" id="proRouteCard">
+          <div class="card-header">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"></circle><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path><circle cx="18" cy="5" r="3"></circle></svg>
+              <span>Strecken-Wetter (Start &rarr; Ziel)</span>
+            </div>
+            <span class="pro-badge" id="routeMetaBadge">Wegstrecke pr&uuml;fen</span>
+          </div>
+
+          <div class="route-form-row">
+            <input class="route-input" id="routeStartInput" type="text" placeholder="Startort (z. B. Graz)" aria-label="Startort f&uuml;r Strecken-Wetter">
+            <button class="route-swap-btn" id="routeSwapBtn" type="button" aria-label="Start und Ziel tauschen" title="Start &amp; Ziel tauschen">&#8644;</button>
+            <input class="route-input" id="routeEndInput" type="text" placeholder="Zielort (z. B. Wien oder M&uuml;nchen)" aria-label="Zielort f&uuml;r Strecken-Wetter">
+            <button class="route-check-btn" id="routeCheckBtn" type="button">Strecke checken</button>
+          </div>
+
+          <div class="route-chip-strip" id="routeDepartChips" aria-label="Abfahrtszeit w&auml;hlen">
+            <button class="route-mini-chip active" data-offset="0" type="button">Abfahrt: Jetzt</button>
+            <button class="route-mini-chip" data-offset="1" type="button">+1 Std</button>
+            <button class="route-mini-chip" data-offset="2" type="button">+2 Std</button>
+            <button class="route-mini-chip" data-offset="3" type="button">+3 Std</button>
+            <button class="route-mini-chip" data-offset="6" type="button">+6 Std</button>
+          </div>
+
+          <div class="route-chip-strip" id="routeQuickTargets" aria-label="Schnellauswahl gespeicherte Ziele"></div>
+
+          <div id="routeResultBox" style="display:none">
+            <div class="route-verdict" id="routeVerdictBanner">Pr&uuml;fe Strecke...</div>
+            <div class="route-timeline" id="routeTimeline"></div>
+          </div>
+        </article>
+
+        <!-- PRO 6: MEHRERE ORTE SPEICHERN & WOCHENEND-SONNEN-CHECK -->
         <article class="card card-pad pro-span-2" id="proFavoritesCard">
           <div class="card-header">
             <div class="card-title">
               <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-              <span>Lieblingsorte &amp; Wochenend-Check</span>
+              <span>Gespeicherte Orte &amp; Wochenend-Check</span>
             </div>
-            <button class="fav-add-btn" id="toggleFavoriteLocBtn" type="button">+ Ort merken</button>
+            <button class="fav-add-btn" id="toggleFavoriteLocBtn" type="button">+ Aktuellen Ort merken</button>
           </div>
-          <div class="fav-winner-banner" id="favWinnerBanner">Lade Wochenend-Vergleich deiner Lieblingsorte...</div>
+          <div class="fav-quick-add">
+            <input class="fav-quick-input" id="favQuickAddInput" type="text" placeholder="Weiteren Ort direkt speichern (z. B. Klagenfurt, Berlin, Schladming)...">
+            <button class="fav-add-btn" id="favQuickAddBtn" type="button">+ Hinzuf&uuml;gen</button>
+          </div>
+          <div class="fav-winner-banner" id="favWinnerBanner" style="margin-top:10px">Lade Wochenend-Vergleich deiner gespeicherten Orte...</div>
           <div class="fav-grid" id="favPlacesGrid" style="margin-top:10px"></div>
         </article>
       </section>
@@ -2624,7 +2821,7 @@
     <footer class="footer-bar">
       <div class="footer-note" id="coordsNote">GeoSphere Austria (1&times;1 km) &middot; DWD ICON-D2 &middot; Europa HD Live &middot; Privat f&uuml;r Freunde</div>
       <div class="footer-links">
-        <span class="footer-link-btn" id="footerVersionTag" style="cursor:default;opacity:0.85">Version v1.14 (Build 14)</span>
+        <span class="footer-link-btn" id="footerVersionTag" style="cursor:default;opacity:0.85">Version v1.15 (Build 15)</span>
         <button class="footer-link-btn" id="openCookiePrefsBtn" type="button">Datenschutz &amp; Cookies</button>
         <button class="footer-link-btn" id="openAdminBtn" type="button">&#128274; Admin-Statistik</button>
       </div>
@@ -2698,7 +2895,7 @@
           <strong style="font-size:13px">Ger&auml;te- &amp; Cookie-Status</strong>
           <span style="font-size:12px;color:#9eb6d4" id="adminCookieStatus">Cookie-ID: --</span>
           <span style="font-size:12px;color:#9eb6d4" id="adminDataSource">Wetterquelle: --</span>
-          <span style="font-size:12px;color:#7dd3fc;font-weight:700" id="adminVersionVal">App-Version: v1.14 (Build 14)</span>
+          <span style="font-size:12px;color:#7dd3fc;font-weight:700" id="adminVersionVal">App-Version: v1.15 (Build 15)</span>
         </div>
 
         <div style="display:flex;flex-direction:column;gap:6px">
@@ -2787,8 +2984,8 @@
     (function () {
       "use strict";
 
-      var APP_VERSION = "v1.14";
-      var APP_BUILD = 14;
+      var APP_VERSION = "v1.15";
+      var APP_BUILD = 15;
       var STORAGE_KEY = "wetterblick_hd_v4";
 
       var ALERT_SOUNDS = [
@@ -4500,7 +4697,7 @@
       }
 
       function saveFavoritesList(list) {
-        try { localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(list.slice(0, 6))); } catch (e) {}
+        try { localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(list.slice(0, 8))); } catch (e) {}
       }
 
       function shiftHmStr(hm, deltaMin) {
@@ -4764,11 +4961,330 @@
         if (!btn || !state.location) return;
         var favs = getSavedFavorites();
         var exists = favs.some(function (f) { return f.headline.toLowerCase() === state.location.headline.toLowerCase(); });
-        btn.textContent = exists ? "\u2605 Gemerkt" : "+ Ort merken";
+        btn.textContent = exists ? "\u2605 Gemerkt" : "+ Aktuellen Ort merken";
+        renderRouteQuickTargetChips();
+        var startEl = byId("routeStartInput");
+        if (startEl && !startEl.value.trim()) {
+          startEl.value = state.location.headline;
+        }
+      }
+
+      /* =====================================================================
+         PRO 8: STRECKEN-WETTER ENGINE (START -> ZIEL MIT 5 ETA-ETAPPEN)
+         ===================================================================== */
+      var routeState = { departOffsetHours: 0, reqSeq: 0 };
+
+      function renderRouteQuickTargetChips() {
+        var box = byId("routeQuickTargets");
+        if (!box) return;
+        var favs = getSavedFavorites();
+        var curName = state.location ? state.location.headline.toLowerCase() : "";
+        box.textContent = "";
+        favs.forEach(function (f) {
+          if (f.headline.toLowerCase() === curName) return;
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "route-mini-chip";
+          b.textContent = "\u27A1 " + f.headline;
+          b.addEventListener("click", function () {
+            if (state.location && !byId("routeStartInput").value.trim()) {
+              byId("routeStartInput").value = state.location.headline;
+            }
+            byId("routeEndInput").value = f.headline;
+            checkRouteWeather();
+          });
+          box.appendChild(b);
+        });
+      }
+
+      function haversineKm(lat1, lon1, lat2, lon2) {
+        var R = 6371;
+        var dLat = (lat2 - lat1) * Math.PI / 180;
+        var dLon = (lon2 - lon1) * Math.PI / 180;
+        var a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+          + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180)
+          * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function resolvePlaceForRouteOrFav(query) {
+        var q = String(query || "").trim();
+        if (!q) return Promise.resolve(null);
+        var low = q.toLowerCase();
+        if (state.location && state.location.headline.toLowerCase() === low) {
+          return Promise.resolve({
+            headline: state.location.headline,
+            regionLine: state.location.regionLine || "",
+            lat: Number(state.location.lat),
+            lon: Number(state.location.lon)
+          });
+        }
+        var favs = getSavedFavorites();
+        for (var i = 0; i < favs.length; i++) {
+          if (favs[i].headline.toLowerCase() === low) {
+            return Promise.resolve(favs[i]);
+          }
+        }
+        var photonUrl = "https://photon.komoot.io/api/?q=" + encodeURIComponent(q) + "&lang=de&limit=8";
+        return fetchJsonWithTimeout(photonUrl, 5000)
+          .then(function (data) {
+            var feats = (data && data.features) ? data.features : [];
+            var sorted = sortSearchItemsAustriaFirst(feats.map(formatPhotonFeature));
+            return sorted.length ? sorted[0] : null;
+          })
+          .catch(function () {
+            var omUrl = "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(q) + "&count=6&language=de&format=json";
+            return fetchJsonWithTimeout(omUrl, 5000)
+              .then(function (d) {
+                var list = (d && d.results ? d.results : []).map(function (it) {
+                  var reg = [it.admin1, it.country].filter(function (v) { return v && v !== it.name; }).join(" \u00B7 ");
+                  return {
+                    headline: it.name,
+                    regionLine: reg,
+                    subtitle: reg,
+                    lat: Number(it.latitude),
+                    lon: Number(it.longitude)
+                  };
+                });
+                var sorted = sortSearchItemsAustriaFirst(list);
+                return sorted.length ? sorted[0] : null;
+              })
+              .catch(function () { return null; });
+          });
+      }
+
+      function addFavoriteByQuery() {
+        var input = byId("favQuickAddInput");
+        var q = input ? input.value.trim() : "";
+        if (q.length < 2) {
+          setStatus("Bitte mindestens 2 Zeichen f\u00FCr den neuen Ort eingeben.", true);
+          return;
+        }
+        var btn = byId("favQuickAddBtn");
+        if (btn) btn.textContent = "Suche...";
+        resolvePlaceForRouteOrFav(q).then(function (place) {
+          if (btn) btn.textContent = "+ Hinzuf\u00FCgen";
+          if (!place) {
+            setStatus("Ort \"" + q + "\" nicht gefunden \u2013 bitte Schreibweise pr\u00FCfen.", true);
+            return;
+          }
+          var favs = getSavedFavorites().filter(function (f) {
+            return f.headline.toLowerCase() !== place.headline.toLowerCase();
+          });
+          var next = [{
+            headline: place.headline,
+            regionLine: place.regionLine || "",
+            lat: Number(place.lat),
+            lon: Number(place.lon)
+          }].concat(favs).slice(0, 8);
+          saveFavoritesList(next);
+          if (input) input.value = "";
+          updateFavoriteToggleButton();
+          refreshFavoritesComparison();
+          setStatus("\u2605 " + place.headline + " wurde zu deinen gespeicherten Orten hinzugef\u00FCgt!", false);
+        });
+      }
+
+      function formatDurationDe(totalMin) {
+        var m = Math.max(5, Math.round(totalMin));
+        if (m < 60) return "ca. " + m + " Min.";
+        var h = Math.floor(m / 60);
+        var rem = m % 60;
+        return rem > 0 ? ("ca. " + h + " Std. " + rem + " Min.") : ("ca. " + h + " Std.");
+      }
+
+      function checkRouteWeather() {
+        var startQ = byId("routeStartInput").value.trim() || (state.location ? state.location.headline : "");
+        var endQ = byId("routeEndInput").value.trim();
+        if (!startQ || !endQ) {
+          setStatus("Bitte Startort und Zielort f\u00FCr das Strecken-Wetter eingeben.", true);
+          return;
+        }
+        var mySeq = ++routeState.reqSeq;
+        var resBox = byId("routeResultBox");
+        var verdictEl = byId("routeVerdictBanner");
+        var timelineEl = byId("routeTimeline");
+        var badgeEl = byId("routeMetaBadge");
+        resBox.style.display = "block";
+        verdictEl.className = "route-verdict";
+        verdictEl.textContent = "Berechne Wegstrecke & Wetter entlang " + startQ + " \u2192 " + endQ + "...";
+        timelineEl.textContent = "";
+        badgeEl.textContent = "L\u00E4dt Strecke...";
+
+        Promise.all([
+          resolvePlaceForRouteOrFav(startQ),
+          resolvePlaceForRouteOrFav(endQ)
+        ]).then(function (pair) {
+          if (mySeq !== routeState.reqSeq) return;
+          var startP = pair[0];
+          var endP = pair[1];
+          if (!startP || !endP) {
+            verdictEl.className = "route-verdict warn";
+            verdictEl.textContent = !startP
+              ? ("Startort \"" + startQ + "\" nicht gefunden.")
+              : ("Zielort \"" + endQ + "\" nicht gefunden.");
+            badgeEl.textContent = "Ort pr\u00FCfen";
+            return;
+          }
+
+          byId("routeStartInput").value = startP.headline;
+          byId("routeEndInput").value = endP.headline;
+
+          var osrmUrl = "https://router.project-osrm.org/route/v1/driving/"
+            + startP.lon.toFixed(5) + "," + startP.lat.toFixed(5) + ";"
+            + endP.lon.toFixed(5) + "," + endP.lat.toFixed(5)
+            + "?overview=simplified&geometries=geojson";
+
+          return fetchJsonWithTimeout(osrmUrl, 4500)
+            .then(function (rData) {
+              var route = rData && rData.routes && rData.routes[0];
+              if (route && route.geometry && route.geometry.coordinates && route.geometry.coordinates.length >= 2) {
+                var coords = route.geometry.coordinates;
+                var fracs = [0, 0.25, 0.5, 0.75, 1];
+                var pts = fracs.map(function (f) {
+                  var idx = Math.min(coords.length - 1, Math.round(f * (coords.length - 1)));
+                  return { lat: coords[idx][1], lon: coords[idx][0], frac: f };
+                });
+                return {
+                  distanceKm: Math.round(route.distance / 1000),
+                  durationMin: Math.round(route.duration / 60),
+                  points: pts
+                };
+              }
+              throw new Error("No OSRM route");
+            })
+            .catch(function () {
+              // Graceful geodesic fallback if OSRM is busy
+              var directKm = Math.max(5, Math.round(haversineKm(startP.lat, startP.lon, endP.lat, endP.lon) * 1.22));
+              var estMin = Math.round((directKm / 82) * 60);
+              var fracs = [0, 0.25, 0.5, 0.75, 1];
+              var pts = fracs.map(function (f) {
+                return {
+                  lat: startP.lat + (endP.lat - startP.lat) * f,
+                  lon: startP.lon + (endP.lon - startP.lon) * f,
+                  frac: f
+                };
+              });
+              return { distanceKm: directKm, durationMin: estMin, points: pts };
+            })
+            .then(function (routeInfo) {
+              if (mySeq !== routeState.reqSeq) return;
+              var lats = routeInfo.points.map(function (p) { return p.lat.toFixed(4); }).join(",");
+              var lons = routeInfo.points.map(function (p) { return p.lon.toFixed(4); }).join(",");
+              var wxUrl = "https://api.open-meteo.com/v1/forecast"
+                + "?latitude=" + encodeURIComponent(lats)
+                + "&longitude=" + encodeURIComponent(lons)
+                + "&hourly=temperature_2m,precipitation_probability,weather_code,wind_gusts_10m"
+                + "&timezone=auto&forecast_days=2";
+
+              return fetchJsonWithTimeout(wxUrl, 8000).then(function (wxData) {
+                if (mySeq !== routeState.reqSeq) return;
+                var list = Array.isArray(wxData) ? wxData : [wxData];
+                var nowMs = Date.now();
+                var departMs = nowMs + routeState.departOffsetHours * 3600000;
+                var stepLabels = [startP.headline, "25% Strecke", "Streckenmitte", "75% Strecke", endP.headline];
+
+                var hasIceOrSnow = false;
+                var hasRain = false;
+                var maxGust = 0;
+                var minTemp = 99;
+                var maxTemp = -99;
+                var checkpoints = [];
+
+                for (var k = 0; k < routeInfo.points.length && k < list.length; k++) {
+                  var hObj = list[k] && list[k].hourly ? list[k].hourly : null;
+                  if (!hObj || !hObj.time || !hObj.time.length) continue;
+                  var etaMs = departMs + Math.round(routeInfo.durationMin * routeInfo.points[k].frac) * 60000;
+                  var etaDate = new Date(etaMs);
+                  var etaIsoPrefix = etaDate.getFullYear() + "-"
+                    + String(etaDate.getMonth() + 1).padStart(2, "0") + "-"
+                    + String(etaDate.getDate()).padStart(2, "0") + "T"
+                    + String(etaDate.getHours()).padStart(2, "0");
+                  var hIdx = 0;
+                  for (var t = 0; t < hObj.time.length; t++) {
+                    if (hObj.time[t].indexOf(etaIsoPrefix) === 0) { hIdx = t; break; }
+                  }
+                  var tempC = safeNum(hObj.temperature_2m[hIdx], 0);
+                  var rainPct = safeNum(hObj.precipitation_probability && hObj.precipitation_probability[hIdx], 0);
+                  var code = safeNum(hObj.weather_code[hIdx], 0);
+                  var gust = safeNum(hObj.wind_gusts_10m && hObj.wind_gusts_10m[hIdx], 0);
+                  var isSnowOrFreeze = (code === 56 || code === 57 || code === 66 || code === 67 || code === 71 || code === 73 || code === 75 || code === 77 || code === 85 || code === 86) || (tempC <= 1.2 && rainPct >= 40);
+                  var isRainy = isWetWmoCode(code) || rainPct >= 45;
+                  if (isSnowOrFreeze) hasIceOrSnow = true;
+                  if (isRainy) hasRain = true;
+                  if (gust > maxGust) maxGust = gust;
+                  if (tempC < minTemp) minTemp = tempC;
+                  if (tempC > maxTemp) maxTemp = tempC;
+
+                  var etaHm = String(etaDate.getHours()).padStart(2, "0") + ":" + String(etaDate.getMinutes()).padStart(2, "0");
+                  checkpoints.push({
+                    label: stepLabels[k],
+                    etaHm: etaHm,
+                    tempC: tempC,
+                    rainPct: rainPct,
+                    code: code,
+                    gust: Math.round(gust),
+                    isHazard: isSnowOrFreeze || gust >= 55
+                  });
+                }
+
+                badgeEl.textContent = "~" + routeInfo.distanceKm + " km \u00B7 " + formatDurationDe(routeInfo.durationMin);
+
+                if (hasIceOrSnow) {
+                  verdictEl.className = "route-verdict danger";
+                  verdictEl.textContent = "\u2744\uFE0F Achtung: Schnee- oder Glatteisgefahr entlang der Strecke (" + fmtTemp(minTemp) + " bis " + fmtTemp(maxTemp) + ") \u2013 vorsichtig fahren & Winterreifen pr\u00FCfen!";
+                } else if (maxGust >= 55) {
+                  verdictEl.className = "route-verdict warn";
+                  verdictEl.textContent = "\uD83D\uDCA8 Kr\u00E4ftige Seitenwindb\u00F6en bis " + Math.round(maxGust) + " km/h unterwegs (" + fmtTemp(minTemp) + " bis " + fmtTemp(maxTemp) + ") \u2013 auf Br\u00FCcken & Autobahnen aufpassen.";
+                } else if (hasRain) {
+                  verdictEl.className = "route-verdict warn";
+                  verdictEl.textContent = "\uD83C\uDF27\uFE0F Nasse Fahrbahn / Regen auf Teilen der Wegstrecke (" + fmtTemp(minTemp) + " bis " + fmtTemp(maxTemp) + ") \u2013 etwas mehr Fahrzeit einplanen.";
+                } else {
+                  verdictEl.className = "route-verdict";
+                  verdictEl.textContent = "\u2705 Freie Fahrt: Entlang der gesamten Strecke \u00FCberwiegend trocken & gute Sicht (" + fmtTemp(minTemp) + " bis " + fmtTemp(maxTemp) + ").";
+                }
+
+                timelineEl.textContent = "";
+                checkpoints.forEach(function (cp) {
+                  var cInfo = weatherInfo(cp.code, true);
+                  var card = document.createElement("div");
+                  card.className = cp.isHazard ? "route-step-card hazard" : "route-step-card";
+
+                  var lbl = document.createElement("div");
+                  lbl.className = "route-step-label";
+                  lbl.textContent = cp.label;
+
+                  var eta = document.createElement("div");
+                  eta.className = "route-step-eta";
+                  eta.textContent = "ca. " + cp.etaHm + " Uhr";
+
+                  var tmp = document.createElement("div");
+                  tmp.className = "route-step-temp";
+                  tmp.textContent = cInfo.icon + " " + fmtTemp(cp.tempC);
+
+                  var meta = document.createElement("div");
+                  meta.className = "route-step-meta";
+                  meta.textContent = cp.rainPct + "% Regen \u00B7 " + cp.gust + " km/h";
+
+                  card.appendChild(lbl);
+                  card.appendChild(eta);
+                  card.appendChild(tmp);
+                  card.appendChild(meta);
+                  timelineEl.appendChild(card);
+                });
+              });
+            });
+        }).catch(function () {
+          if (mySeq !== routeState.reqSeq) return;
+          verdictEl.className = "route-verdict warn";
+          verdictEl.textContent = "Strecken-Wetter konnte gerade nicht geladen werden \u2013 bitte kurz erneut versuchen.";
+          badgeEl.textContent = "Fehler";
+        });
       }
 
       function refreshFavoritesComparison() {
         var favs = getSavedFavorites();
+        renderRouteQuickTargetChips();
         if (!favs.length) return;
         var lats = favs.map(function (f) { return f.lat.toFixed(4); }).join(",");
         var lons = favs.map(function (f) { return f.lon.toFixed(4); }).join(",");
@@ -7226,11 +7742,51 @@
             regionLine: state.location.regionLine || "",
             lat: state.location.lat,
             lon: state.location.lon
-          }].concat(favs).slice(0, 6);
+          }].concat(favs).slice(0, 8);
         }
         saveFavoritesList(next);
         updateFavoriteToggleButton();
         refreshFavoritesComparison();
+      });
+
+      byId("favQuickAddBtn").addEventListener("click", addFavoriteByQuery);
+      byId("favQuickAddInput").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addFavoriteByQuery();
+        }
+      });
+
+      byId("routeCheckBtn").addEventListener("click", checkRouteWeather);
+      byId("routeEndInput").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          checkRouteWeather();
+        }
+      });
+      byId("routeStartInput").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          checkRouteWeather();
+        }
+      });
+      byId("routeSwapBtn").addEventListener("click", function () {
+        var sEl = byId("routeStartInput");
+        var eEl = byId("routeEndInput");
+        var tmp = sEl.value;
+        sEl.value = eEl.value;
+        eEl.value = tmp;
+        if (sEl.value.trim() && eEl.value.trim()) checkRouteWeather();
+      });
+      byId("routeDepartChips").addEventListener("click", function (e) {
+        var chip = e.target.closest ? e.target.closest(".route-mini-chip") : null;
+        if (!chip) return;
+        routeState.departOffsetHours = parseInt(chip.getAttribute("data-offset"), 10) || 0;
+        var all = byId("routeDepartChips").querySelectorAll(".route-mini-chip");
+        for (var i = 0; i < all.length; i++) {
+          all[i].classList.toggle("active", all[i] === chip);
+        }
+        if (byId("routeEndInput").value.trim()) checkRouteWeather();
       });
 
       /* Boot */

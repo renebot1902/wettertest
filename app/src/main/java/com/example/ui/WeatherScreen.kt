@@ -71,6 +71,7 @@ import com.example.data.model.FavoritePlace
 import com.example.data.model.FavoritePlaceWeather
 import com.example.data.model.RadarDataBundle
 import com.example.data.model.RadarLayer
+import com.example.data.model.RouteWeatherUiState
 import com.example.data.model.UpcomingHazard
 import com.example.data.model.WeatherAtmosphere
 import com.example.data.model.WeatherProInsights
@@ -124,6 +125,7 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
     val proInsights by viewModel.proInsights.collectAsStateWithLifecycle()
     val favoritePlaces by viewModel.favoritePlaces.collectAsStateWithLifecycle()
     val favoritesWeather by viewModel.favoritesWeather.collectAsStateWithLifecycle()
+    val routeWeather by viewModel.routeWeather.collectAsStateWithLifecycle()
 
     val locationPermissions = arrayOf(
         Manifest.permission.ACCESS_FINE_LOCATION,
@@ -220,6 +222,7 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
                                     proInsights = proInsights,
                                     favoritePlaces = favoritePlaces,
                                     favoritesWeather = favoritesWeather,
+                                    routeWeather = routeWeather,
                                     onSelectRadarLayer = viewModel::selectRadarLayer,
                                     onAcceptConsent = viewModel::acceptFriendsAnalytics,
                                     onDeclineConsent = viewModel::declineFriendsAnalytics,
@@ -227,8 +230,15 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
                                     onOpenAdmin = viewModel::openAdminSheet,
                                     onOpenAlerts = viewModel::openAlertSheet,
                                     onToggleCurrentFavorite = viewModel::toggleCurrentLocationFavorite,
+                                    onAddFavoriteByQuery = viewModel::addFavoriteByQuery,
                                     onSelectFavorite = viewModel::selectFavoritePlace,
-                                    onRemoveFavorite = viewModel::removeFavoritePlace
+                                    onRemoveFavorite = viewModel::removeFavoritePlace,
+                                    onRouteStartChange = viewModel::onRouteStartChanged,
+                                    onRouteEndChange = viewModel::onRouteEndChanged,
+                                    onSwapRoute = viewModel::swapRouteLocations,
+                                    onSelectRouteDepartOffset = viewModel::selectRouteDepartOffset,
+                                    onQuickCheckRouteTo = viewModel::quickCheckRouteTo,
+                                    onCheckRouteWeather = viewModel::checkRouteWeather
                                 )
                             }
                         }
@@ -477,6 +487,7 @@ private fun WeatherDashboardContent(
     proInsights: WeatherProInsights?,
     favoritePlaces: List<FavoritePlace>,
     favoritesWeather: List<FavoritePlaceWeather>,
+    routeWeather: RouteWeatherUiState,
     onSelectRadarLayer: (RadarLayer) -> Unit,
     onAcceptConsent: () -> Unit,
     onDeclineConsent: () -> Unit,
@@ -484,8 +495,15 @@ private fun WeatherDashboardContent(
     onOpenAdmin: () -> Unit,
     onOpenAlerts: () -> Unit,
     onToggleCurrentFavorite: () -> Unit,
+    onAddFavoriteByQuery: (String) -> Unit,
     onSelectFavorite: (FavoritePlace) -> Unit,
-    onRemoveFavorite: (FavoritePlace) -> Unit
+    onRemoveFavorite: (FavoritePlace) -> Unit,
+    onRouteStartChange: (String) -> Unit,
+    onRouteEndChange: (String) -> Unit,
+    onSwapRoute: () -> Unit,
+    onSelectRouteDepartOffset: (Int) -> Unit,
+    onQuickCheckRouteTo: (String) -> Unit,
+    onCheckRouteWeather: () -> Unit
 ) {
     val scrollState = rememberScrollState()
 
@@ -573,10 +591,18 @@ private fun WeatherDashboardContent(
                     currentLocationName = snapshot.location.name,
                     favoritePlaces = favoritePlaces,
                     favoritesWeather = favoritesWeather,
+                    routeWeather = routeWeather,
                     useFahrenheit = useFahrenheit,
                     onToggleCurrentFavorite = onToggleCurrentFavorite,
+                    onAddFavoriteByQuery = onAddFavoriteByQuery,
                     onSelectFavorite = onSelectFavorite,
-                    onRemoveFavorite = onRemoveFavorite
+                    onRemoveFavorite = onRemoveFavorite,
+                    onRouteStartChange = onRouteStartChange,
+                    onRouteEndChange = onRouteEndChange,
+                    onSwapRoute = onSwapRoute,
+                    onSelectRouteDepartOffset = onSelectRouteDepartOffset,
+                    onQuickCheckRouteTo = onQuickCheckRouteTo,
+                    onCheckRouteWeather = onCheckRouteWeather
                 )
 
                 GraphicsGridSection(snapshot = snapshot)
@@ -639,10 +665,18 @@ private fun WeatherDashboardContent(
                     currentLocationName = snapshot.location.name,
                     favoritePlaces = favoritePlaces,
                     favoritesWeather = favoritesWeather,
+                    routeWeather = routeWeather,
                     useFahrenheit = useFahrenheit,
                     onToggleCurrentFavorite = onToggleCurrentFavorite,
+                    onAddFavoriteByQuery = onAddFavoriteByQuery,
                     onSelectFavorite = onSelectFavorite,
-                    onRemoveFavorite = onRemoveFavorite
+                    onRemoveFavorite = onRemoveFavorite,
+                    onRouteStartChange = onRouteStartChange,
+                    onRouteEndChange = onRouteEndChange,
+                    onSwapRoute = onSwapRoute,
+                    onSelectRouteDepartOffset = onSelectRouteDepartOffset,
+                    onQuickCheckRouteTo = onQuickCheckRouteTo,
+                    onCheckRouteWeather = onCheckRouteWeather
                 )
 
                 Text(
