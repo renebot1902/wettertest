@@ -62,6 +62,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
 import com.example.R
 import com.example.data.model.AnalyticsConsent
 import com.example.data.model.FriendsAdminStats
@@ -174,10 +175,11 @@ fun FriendsFooterRow(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text(
-            text = stringResource(R.string.footer_private_note),
+            text = "${stringResource(R.string.footer_private_note)} · v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})",
             style = MaterialTheme.typography.bodySmall,
             color = MistSilver.copy(alpha = 0.85f),
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            modifier = Modifier.testTag("footer_version_text")
         )
 
         Row(
@@ -617,6 +619,11 @@ fun AdminAnalyticsSheet(
                             text = "Wetterquelle: $regionalSourceLabel",
                             style = MaterialTheme.typography.bodySmall,
                             color = MistSilver
+                        )
+                        Text(
+                            text = "App-Version: v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color(0xFF7DD3FC)
                         )
                         if (stats.lastRefreshedLabel.isNotBlank()) {
                             Text(
