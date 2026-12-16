@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wetterblick-app-v16';
+const CACHE_NAME = 'wetterblick-app-v17';
 const SHELL_ASSETS = [
   './',
   './index.html',
