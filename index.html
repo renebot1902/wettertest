@@ -2237,6 +2237,260 @@
       letter-spacing: -0.005em;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.38);
     }
+
+    /* PROMINENT SETTINGS BUTTON & COLLAPSIBLE DRAWERS (v1.16) */
+    .icon-btn.settings-highlight {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(251, 191, 36, 0.24));
+      border-color: rgba(125, 211, 252, 0.62);
+      color: #ffffff;
+      font-weight: 700;
+      padding: 0 12px;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.22);
+    }
+
+    .icon-btn.settings-highlight:hover {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.38), rgba(251, 191, 36, 0.34));
+      border-color: rgba(186, 230, 253, 0.85);
+    }
+
+    .extras-control-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      padding: 10px 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(15, 29, 52, 0.82), rgba(11, 22, 42, 0.72));
+      border: 1px solid rgba(125, 211, 252, 0.26);
+    }
+
+    .extras-control-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .extras-control-copy strong {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .extras-control-copy span {
+      font-size: 11.5px;
+      color: #9eb6d4;
+    }
+
+    .extras-control-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .settings-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(125, 211, 252, 0.55);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(251, 191, 36, 0.2));
+      color: #ffffff;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+
+    .settings-pill-btn:hover {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.36), rgba(251, 191, 36, 0.3));
+    }
+
+    .settings-pill-btn.subtle {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+      color: #dbeafe;
+      font-weight: 700;
+    }
+
+    .drawer-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .drawer-toggle-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: linear-gradient(145deg, rgba(20, 36, 62, 0.78), rgba(10, 20, 38, 0.72));
+      color: #ffffff;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.16s ease;
+    }
+
+    .drawer-toggle-btn:hover {
+      border-color: rgba(125, 211, 252, 0.45);
+      background: linear-gradient(145deg, rgba(25, 46, 78, 0.84), rgba(12, 24, 46, 0.78));
+    }
+
+    .drawer-toggle-btn[aria-expanded="true"] {
+      border-color: rgba(125, 211, 252, 0.48);
+      background: linear-gradient(145deg, rgba(19, 44, 74, 0.86), rgba(11, 24, 44, 0.8));
+    }
+
+    .drawer-toggle-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .drawer-toggle-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .drawer-toggle-sub {
+      font-size: 12px;
+      color: #9eb6d4;
+      line-height: 1.35;
+    }
+
+    .drawer-toggle-pill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(125, 211, 252, 0.36);
+      color: #bae6fd;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .drawer-body {
+      display: none;
+    }
+
+    .drawer-body.open {
+      display: block;
+    }
+
+    .settings-preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .settings-preset-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 12px 13px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f8fafc;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .settings-preset-btn strong {
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .settings-preset-btn span {
+      font-size: 11.5px;
+      color: #9eb6d4;
+      line-height: 1.35;
+    }
+
+    .settings-preset-btn.active {
+      border-color: rgba(56, 189, 248, 0.72);
+      background: rgba(56, 189, 248, 0.18);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .settings-switch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .settings-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .settings-switch-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .settings-switch-copy strong {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .settings-switch-copy span {
+      font-size: 11.5px;
+      color: #9eb6d4;
+    }
+
+    .settings-quick-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .settings-quick-btn {
+      flex: 1 1 140px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -2244,10 +2498,14 @@
     <header class="topbar">
       <div class="brand">
         <h1>WetterBlick <span class="live-badge" id="sourceBadge">HD Live</span></h1>
-        <div class="privacy-sub">Hyperlokal &middot; Stra&szlig;engenau &middot; <span id="headerVersionTag">v1.15</span></div>
+        <div class="privacy-sub">Hyperlokal &middot; Stra&szlig;engenau &middot; <span id="headerVersionTag">v1.16</span></div>
       </div>
 
       <div class="topbar-actions">
+        <button class="icon-btn settings-highlight" id="openSettingsBtn" type="button" aria-label="Ansicht und Einstellungen &ouml;ffnen">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          <span>Einstellungen</span>
+        </button>
         <button class="icon-btn" id="alertBtn" type="button" aria-label="Wetter-Alarm &amp; Push-Benachrichtigungen">
           <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
           <span class="bell-dot" id="alertDot"></span>
@@ -2455,8 +2713,30 @@
         </section>
       </div>
 
-      <!-- PRO-FEATURES: REGENLUECKE, EISKRATZ/BIOWETTER, MODELL-CHECK, FAVORITEN & STERNENHIMMEL -->
-      <section class="pro-features-grid" aria-label="Profi-Wetter-Tools">
+      <!-- KOMPAKTE STEUERLEISTE FUER EXTRAS & EINSTELLUNGEN -->
+      <section class="extras-control-bar" aria-label="Ansicht und weitere Module">
+        <div class="extras-control-copy">
+          <strong>Weitere Wetter-Tools &amp; Detail-Grafiken</strong>
+          <span>Kompakt eingeklappt f&uuml;r schnelles Scrollen &middot; jederzeit aufklappbar</span>
+        </div>
+        <div class="extras-control-actions">
+          <button class="settings-pill-btn subtle" id="expandAllInlineBtn" type="button">Alle ausklappen</button>
+          <button class="settings-pill-btn" id="openSettingsInlineBtn" type="button">&#9881;&#65039; Einstellungen</button>
+        </div>
+      </section>
+
+      <!-- EINKLAPPBARE PRO-FEATURES: STRECKE, ORTE, REGENLUECKE, EISKRATZ, MODELL-CHECK & STERNENHIMMEL -->
+      <div class="drawer-shell" id="proDrawerSection">
+        <button class="drawer-toggle-btn" id="proDrawerToggleBtn" type="button" aria-expanded="false" aria-controls="proDrawerBody">
+          <div class="drawer-toggle-left">
+            <span class="drawer-toggle-title">&#10024; Pro-Extras &amp; Strecken-Wetter</span>
+            <span class="drawer-toggle-sub" id="proDrawerSummary">Strecken-Wetter &middot; Gespeicherte Orte &middot; Trockene L&uuml;cke &middot; Eiskratz &amp; Bio &middot; Schneegrenze &middot; Sterne</span>
+          </div>
+          <span class="drawer-toggle-pill" id="proDrawerStateBadge">Ausklappen &#9662;</span>
+        </button>
+
+        <div class="drawer-body" id="proDrawerBody">
+          <section class="pro-features-grid" id="proFeaturesGrid" aria-label="Profi-Wetter-Tools">
         <!-- PRO 2: BESTE TROCKENE LUECKE -->
         <article class="card card-pad" id="proDryWindowCard">
           <div class="card-header">
@@ -2612,10 +2892,22 @@
           <div class="fav-winner-banner" id="favWinnerBanner" style="margin-top:10px">Lade Wochenend-Vergleich deiner gespeicherten Orte...</div>
           <div class="fav-grid" id="favPlacesGrid" style="margin-top:10px"></div>
         </article>
-      </section>
+          </section>
+        </div>
+      </div>
 
-      <!-- WEITERE DETAIL-GRAFIKEN UNTERHALB DER 4 HAUPTBEREICHE -->
-      <div class="secondary-grid">
+      <!-- EINKLAPPBARE DETAIL-GRAFIKEN UNTERHALB DER 4 HAUPTBEREICHE -->
+      <div class="drawer-shell" id="detailsDrawerSection">
+        <button class="drawer-toggle-btn" id="detailsDrawerToggleBtn" type="button" aria-expanded="false" aria-controls="detailsDrawerBody">
+          <div class="drawer-toggle-left">
+            <span class="drawer-toggle-title">&#128202; Detail-Grafiken &amp; Atmosph&auml;re</span>
+            <span class="drawer-toggle-sub">Live-Windfeld &middot; Luftqualit&auml;t &amp; Pollen &middot; Komfort-Radar &middot; Sonne, Mond, UV &amp; Feuchte</span>
+          </div>
+          <span class="drawer-toggle-pill" id="detailsDrawerStateBadge">Ausklappen &#9662;</span>
+        </button>
+
+        <div class="drawer-body" id="detailsDrawerBody">
+          <div class="secondary-grid">
         <div class="col">
           <!-- SIGNATURE GRAPHIC: LIVE FLUID WIND TUNNEL -->
           <section class="card card-pad" aria-label="Live Wind-Str&ouml;mungsfeld">
@@ -2816,12 +3108,15 @@
           </section>
         </div>
       </div>
+        </div>
+      </div>
     </div>
 
     <footer class="footer-bar">
       <div class="footer-note" id="coordsNote">GeoSphere Austria (1&times;1 km) &middot; DWD ICON-D2 &middot; Europa HD Live &middot; Privat f&uuml;r Freunde</div>
       <div class="footer-links">
-        <span class="footer-link-btn" id="footerVersionTag" style="cursor:default;opacity:0.85">Version v1.15 (Build 15)</span>
+        <span class="footer-link-btn" id="footerVersionTag" style="cursor:default;opacity:0.85">Version v1.16 (Build 16)</span>
+        <button class="footer-link-btn" id="footerSettingsBtn" type="button">&#9881;&#65039; Einstellungen</button>
         <button class="footer-link-btn" id="openCookiePrefsBtn" type="button">Datenschutz &amp; Cookies</button>
         <button class="footer-link-btn" id="openAdminBtn" type="button">&#128274; Admin-Statistik</button>
       </div>
@@ -2895,7 +3190,7 @@
           <strong style="font-size:13px">Ger&auml;te- &amp; Cookie-Status</strong>
           <span style="font-size:12px;color:#9eb6d4" id="adminCookieStatus">Cookie-ID: --</span>
           <span style="font-size:12px;color:#9eb6d4" id="adminDataSource">Wetterquelle: --</span>
-          <span style="font-size:12px;color:#7dd3fc;font-weight:700" id="adminVersionVal">App-Version: v1.15 (Build 15)</span>
+          <span style="font-size:12px;color:#7dd3fc;font-weight:700" id="adminVersionVal">App-Version: v1.16 (Build 16)</span>
         </div>
 
         <div style="display:flex;flex-direction:column;gap:6px">
@@ -2980,13 +3275,121 @@
     </div>
   </div>
 
+  <!-- VIEW & DISPLAY SETTINGS MODAL (v1.16) -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="alert-modal">
+      <div class="modal-head">
+        <h2 id="settingsModalTitle">&#9881;&#65039; Ansicht &amp; Einstellungen</h2>
+        <button class="btn-dismiss" id="closeSettingsModalBtn" type="button" aria-label="Schlie&szlig;en">&times;</button>
+      </div>
+
+      <div>
+        <div class="modal-section-title">Schnell-Modus (Seitenl&auml;nge)</div>
+        <div class="settings-preset-grid">
+          <button class="settings-preset-btn active" id="presetCompactBtn" type="button">
+            <strong>&#9889; Kompakt</strong>
+            <span>Nur die 4 Kern-Karten oben, Extras mit 1 Tipp aufklappbar</span>
+          </button>
+          <button class="settings-preset-btn" id="presetFullBtn" type="button">
+            <strong>&#128203; Alles aufgeklappt</strong>
+            <span>Alle Pro-Extras &amp; Detail-Grafiken direkt sichtbar</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="modal-section-title">Beim Start automatisch aufgeklappt</div>
+        <div class="settings-switch-list">
+          <div class="settings-switch-row">
+            <div class="settings-switch-copy">
+              <strong>Pro-Extras aufgeklappt</strong>
+              <span>Strecken-Wetter, Orte, Trockene L&uuml;cke &amp; Co.</span>
+            </div>
+            <button class="admin-switch-btn" id="toggleDefaultProOpen" type="button" role="switch" aria-checked="false">Aus</button>
+          </div>
+          <div class="settings-switch-row">
+            <div class="settings-switch-copy">
+              <strong>Detail-Grafiken aufgeklappt</strong>
+              <span>Windfeld, Luftqualit&auml;t &amp; Pollen, Sonne, Mond, UV</span>
+            </div>
+            <button class="admin-switch-btn" id="toggleDefaultDetailsOpen" type="button" role="switch" aria-checked="false">Aus</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="modal-section-title">Einzelne Module ein- oder ausblenden</div>
+        <div class="settings-switch-list">
+          <div class="settings-switch-row">
+            <div class="settings-switch-copy">
+              <strong>&#128739;&#65039; Strecken-Wetter (Start &rarr; Ziel)</strong>
+              <span>Wetter-Check entlang deiner Fahrtstrecke</span>
+            </div>
+            <button class="admin-switch-btn active" id="modToggleRoute" type="button" role="switch" aria-checked="true">An</button>
+          </div>
+          <div class="settings-switch-row">
+            <div class="settings-switch-copy">
+              <strong>&#11088; Gespeicherte Orte &amp; Wochenende</strong>
+              <span>Bis zu 8 Orte merken &amp; vergleichen</span>
+            </div>
+            <button class="admin-switch-btn active" id="modToggleFavorites" type="button" role="switch" aria-checked="true">An</button>
+          </div>
+          <div class="settings-switch-row">
+            <div class="settings-switch-copy">
+              <strong>&#9201;&#65039; Beste trockene L&uuml;cke &amp; Outfit</strong>
+              <span>Ideales Zeitfenster f&uuml;r Gassi, Sport &amp; Rausgehen</span>
+            </div>
+            <button class="admin-switch-btn active" id="modToggleDryWindow" type="button" role="switch" aria-checked="true">An</button>
+          </div>
+          <div class="settings-switch-row">
+            <div class="settings-switch-copy">
+              <strong>&#10052;&#65039; Auto-Eiskratz &amp; Biowetter</strong>
+              <span>Morgenfrost-Warnung &amp; Luftdruck-Kopfweh-Check</span>
+            </div>
+            <button class="admin-switch-btn active" id="modToggleIceBio" type="button" role="switch" aria-checked="true">An</button>
+          </div>
+          <div class="settings-switch-row">
+            <div class="settings-switch-copy">
+              <strong>&#128737;&#65039; Prognose-Sicherheit &amp; Schneegrenze</strong>
+              <span>Modell-Vergleich (ICON / ECMWF / GeoSphere)</span>
+            </div>
+            <button class="admin-switch-btn active" id="modToggleConfidence" type="button" role="switch" aria-checked="true">An</button>
+          </div>
+          <div class="settings-switch-row">
+            <div class="settings-switch-copy">
+              <strong>&#10024; Goldene Stunde, Sterne &amp; Zeitreise</strong>
+              <span>Fotolicht, Sternenhimmel &amp; Heute vor 1 Jahr</span>
+            </div>
+            <button class="admin-switch-btn active" id="modToggleSkyHistory" type="button" role="switch" aria-checked="true">An</button>
+          </div>
+          <div class="settings-switch-row">
+            <div class="settings-switch-copy">
+              <strong>&#128202; Detail-Grafiken (Wind, Pollen, UV &amp; Co.)</strong>
+              <span>Kompletter Grafik-Bereich unterhalb der Pro-Extras</span>
+            </div>
+            <button class="admin-switch-btn active" id="modToggleDetails" type="button" role="switch" aria-checked="true">An</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="modal-section-title">Weitere Einstellungen</div>
+        <div class="settings-quick-row">
+          <button class="settings-quick-btn" id="settingsOpenAlertsBtn" type="button">&#128276; Wetter-Alarme &amp; T&ouml;ne</button>
+          <button class="settings-quick-btn" id="settingsToggleUnitBtn" type="button">&#127777;&#65039; Einheit: <span id="settingsUnitBadge">&deg;C</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       "use strict";
 
-      var APP_VERSION = "v1.15";
-      var APP_BUILD = 15;
+      var APP_VERSION = "v1.16";
+      var APP_BUILD = 16;
       var STORAGE_KEY = "wetterblick_hd_v4";
+      var VIEW_PREFS_KEY = "wetterblick_view_prefs_v1";
 
       var ALERT_SOUNDS = [
         { id: "crystal_rain", name: "Kristall-Regen", desc: "Schimmernde Wassertropfen-Marimba-Kaskade" },
@@ -3019,6 +3422,17 @@
           thresholdPct: 45,
           soundId: "crystal_rain",
           lastNotifiedKey: ""
+        },
+        view: {
+          proExpanded: false,
+          detailsExpanded: false,
+          showRoute: true,
+          showFavorites: true,
+          showDryWindow: true,
+          showIceBio: true,
+          showConfidence: true,
+          showSkyHistory: true,
+          showDetails: true
         }
       };
 
@@ -3104,6 +3518,18 @@
             if (typeof parsed.alerts.lastNotifiedKey === "string") state.alerts.lastNotifiedKey = parsed.alerts.lastNotifiedKey;
           }
         } catch (e) {}
+        try {
+          var rawView = localStorage.getItem(VIEW_PREFS_KEY);
+          if (rawView) {
+            var vp = JSON.parse(rawView);
+            if (vp && typeof vp === "object") {
+              var keys = ["proExpanded", "detailsExpanded", "showRoute", "showFavorites", "showDryWindow", "showIceBio", "showConfidence", "showSkyHistory", "showDetails"];
+              for (var i = 0; i < keys.length; i++) {
+                if (typeof vp[keys[i]] === "boolean") state.view[keys[i]] = vp[keys[i]];
+              }
+            }
+          }
+        } catch (e) {}
       }
 
       function savePrefs() {
@@ -3114,6 +3540,98 @@
             alerts: state.alerts
           }));
         } catch (e) {}
+      }
+
+      function saveViewPrefs() {
+        try {
+          localStorage.setItem(VIEW_PREFS_KEY, JSON.stringify(state.view));
+        } catch (e) {}
+      }
+
+      function setSwitchButtonUi(btnId, active) {
+        var btn = byId(btnId);
+        if (!btn) return;
+        btn.classList.toggle("active", !!active);
+        btn.setAttribute("aria-checked", active ? "true" : "false");
+        btn.textContent = active ? "An" : "Aus";
+      }
+
+      function applyViewSettingsUi(redrawCanvases) {
+        var v = state.view;
+        var cardMap = [
+          { id: "proRouteCard", on: v.showRoute, label: "Strecke" },
+          { id: "proFavoritesCard", on: v.showFavorites, label: "Orte" },
+          { id: "proDryWindowCard", on: v.showDryWindow, label: "Trockene L\u00FCcke" },
+          { id: "proDailyRiskCard", on: v.showIceBio, label: "Eiskratz & Bio" },
+          { id: "proConfidenceCard", on: v.showConfidence, label: "Schneegrenze" },
+          { id: "proSkyHistoryCard", on: v.showSkyHistory, label: "Sterne" }
+        ];
+        var activeLabels = [];
+        for (var i = 0; i < cardMap.length; i++) {
+          var el = byId(cardMap[i].id);
+          if (el) el.style.display = cardMap[i].on ? "" : "none";
+          if (cardMap[i].on) activeLabels.push(cardMap[i].label);
+        }
+
+        var proSection = byId("proDrawerSection");
+        if (proSection) proSection.style.display = activeLabels.length > 0 ? "" : "none";
+
+        var proSummary = byId("proDrawerSummary");
+        if (proSummary) {
+          proSummary.textContent = activeLabels.length > 0
+            ? activeLabels.join(" \u00B7 ")
+            : "Alle Pro-Module in den Einstellungen ausgeblendet";
+        }
+
+        var proBody = byId("proDrawerBody");
+        var proToggle = byId("proDrawerToggleBtn");
+        var proBadge = byId("proDrawerStateBadge");
+        if (proBody) proBody.classList.toggle("open", !!v.proExpanded);
+        if (proToggle) proToggle.setAttribute("aria-expanded", v.proExpanded ? "true" : "false");
+        if (proBadge) proBadge.textContent = v.proExpanded ? "Einklappen \u25B4" : "Ausklappen \u25BE";
+
+        var detSection = byId("detailsDrawerSection");
+        if (detSection) detSection.style.display = v.showDetails ? "" : "none";
+
+        var detBody = byId("detailsDrawerBody");
+        var detToggle = byId("detailsDrawerToggleBtn");
+        var detBadge = byId("detailsDrawerStateBadge");
+        if (detBody) detBody.classList.toggle("open", !!v.detailsExpanded);
+        if (detToggle) detToggle.setAttribute("aria-expanded", v.detailsExpanded ? "true" : "false");
+        if (detBadge) detBadge.textContent = v.detailsExpanded ? "Einklappen \u25B4" : "Ausklappen \u25BE";
+
+        var bothOpen = (activeLabels.length === 0 || v.proExpanded) && (!v.showDetails || v.detailsExpanded);
+        var expandAllBtn = byId("expandAllInlineBtn");
+        if (expandAllBtn) {
+          expandAllBtn.textContent = bothOpen ? "Alle einklappen" : "Alle ausklappen";
+        }
+
+        var isCompact = !v.proExpanded && !v.detailsExpanded;
+        var isFull = v.proExpanded && v.detailsExpanded && activeLabels.length === 6 && v.showDetails;
+        var compactBtn = byId("presetCompactBtn");
+        var fullBtn = byId("presetFullBtn");
+        if (compactBtn) compactBtn.classList.toggle("active", isCompact);
+        if (fullBtn) fullBtn.classList.toggle("active", isFull);
+
+        setSwitchButtonUi("toggleDefaultProOpen", v.proExpanded);
+        setSwitchButtonUi("toggleDefaultDetailsOpen", v.detailsExpanded);
+        setSwitchButtonUi("modToggleRoute", v.showRoute);
+        setSwitchButtonUi("modToggleFavorites", v.showFavorites);
+        setSwitchButtonUi("modToggleDryWindow", v.showDryWindow);
+        setSwitchButtonUi("modToggleIceBio", v.showIceBio);
+        setSwitchButtonUi("modToggleConfidence", v.showConfidence);
+        setSwitchButtonUi("modToggleSkyHistory", v.showSkyHistory);
+        setSwitchButtonUi("modToggleDetails", v.showDetails);
+
+        var unitBadge = byId("settingsUnitBadge");
+        if (unitBadge) unitBadge.textContent = state.useFahrenheit ? "\u00B0F" : "\u00B0C";
+
+        if (redrawCanvases && v.detailsExpanded && v.showDetails) {
+          requestAnimationFrame(function () {
+            if (state.snapshot && typeof renderSnapshot === "function") renderSnapshot();
+            if (typeof renderMoonPhase === "function") renderMoonPhase();
+          });
+        }
       }
 
       /* =====================================================================
@@ -7789,10 +8307,98 @@
         if (byId("routeEndInput").value.trim()) checkRouteWeather();
       });
 
+      /* Settings & Collapsible Drawers Listeners (v1.16) */
+      function openSettingsModal() {
+        applyViewSettingsUi(false);
+        byId("settingsModal").classList.add("open");
+      }
+
+      byId("openSettingsBtn").addEventListener("click", openSettingsModal);
+      byId("openSettingsInlineBtn").addEventListener("click", openSettingsModal);
+      byId("footerSettingsBtn").addEventListener("click", openSettingsModal);
+      byId("closeSettingsModalBtn").addEventListener("click", function () {
+        byId("settingsModal").classList.remove("open");
+      });
+      byId("settingsModal").addEventListener("click", function (e) {
+        if (e.target === byId("settingsModal")) byId("settingsModal").classList.remove("open");
+      });
+
+      byId("proDrawerToggleBtn").addEventListener("click", function () {
+        state.view.proExpanded = !state.view.proExpanded;
+        saveViewPrefs();
+        applyViewSettingsUi(false);
+      });
+
+      byId("detailsDrawerToggleBtn").addEventListener("click", function () {
+        state.view.detailsExpanded = !state.view.detailsExpanded;
+        saveViewPrefs();
+        applyViewSettingsUi(true);
+      });
+
+      byId("expandAllInlineBtn").addEventListener("click", function () {
+        var openNow = !(state.view.proExpanded && state.view.detailsExpanded);
+        state.view.proExpanded = openNow;
+        state.view.detailsExpanded = openNow;
+        saveViewPrefs();
+        applyViewSettingsUi(true);
+      });
+
+      byId("presetCompactBtn").addEventListener("click", function () {
+        state.view.proExpanded = false;
+        state.view.detailsExpanded = false;
+        saveViewPrefs();
+        applyViewSettingsUi(false);
+      });
+
+      byId("presetFullBtn").addEventListener("click", function () {
+        state.view.proExpanded = true;
+        state.view.detailsExpanded = true;
+        state.view.showRoute = true;
+        state.view.showFavorites = true;
+        state.view.showDryWindow = true;
+        state.view.showIceBio = true;
+        state.view.showConfidence = true;
+        state.view.showSkyHistory = true;
+        state.view.showDetails = true;
+        saveViewPrefs();
+        applyViewSettingsUi(true);
+      });
+
+      var viewToggleBindings = [
+        { id: "toggleDefaultProOpen", key: "proExpanded", redraw: false },
+        { id: "toggleDefaultDetailsOpen", key: "detailsExpanded", redraw: true },
+        { id: "modToggleRoute", key: "showRoute", redraw: false },
+        { id: "modToggleFavorites", key: "showFavorites", redraw: false },
+        { id: "modToggleDryWindow", key: "showDryWindow", redraw: false },
+        { id: "modToggleIceBio", key: "showIceBio", redraw: false },
+        { id: "modToggleConfidence", key: "showConfidence", redraw: false },
+        { id: "modToggleSkyHistory", key: "showSkyHistory", redraw: false },
+        { id: "modToggleDetails", key: "showDetails", redraw: true }
+      ];
+      viewToggleBindings.forEach(function (item) {
+        byId(item.id).addEventListener("click", function () {
+          state.view[item.key] = !state.view[item.key];
+          saveViewPrefs();
+          applyViewSettingsUi(item.redraw);
+        });
+      });
+
+      byId("settingsOpenAlertsBtn").addEventListener("click", function () {
+        byId("settingsModal").classList.remove("open");
+        renderAlertModalUi();
+        byId("alertModal").classList.add("open");
+      });
+
+      byId("settingsToggleUnitBtn").addEventListener("click", function () {
+        byId("unitBtn").click();
+        applyViewSettingsUi(false);
+      });
+
       /* Boot */
       byId("headerVersionTag").textContent = APP_VERSION;
       byId("footerVersionTag").textContent = "Version " + APP_VERSION + " (Build " + APP_BUILD + ")";
       loadPrefs();
+      applyViewSettingsUi(false);
       initFriendsCookieSession();
       updateRadarLegendUi();
       byId("unitBtn").textContent = state.useFahrenheit ? "\u00B0F" : "\u00B0C";

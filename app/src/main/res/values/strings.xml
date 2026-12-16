@@ -103,4 +103,11 @@
     <string name="admin_save_pin">PIN ändern</string>
     <string name="admin_pin_saved">Neuer PIN gespeichert!</string>
     <string name="cd_close_admin">Admin-Bereich schließen</string>
+    <string name="cd_open_settings">Ansicht und Einstellungen öffnen</string>
+    <string name="cd_close_settings">Einstellungen schließen</string>
+    <string name="settings_title">Ansicht &amp; Einstellungen</string>
+    <string name="settings_button_short">Ansicht</string>
+    <string name="settings_button_full">Einstellungen</string>
+    <string name="drawer_expand">Ausklappen</string>
+    <string name="drawer_collapse">Einklappen</string>
 </resources>

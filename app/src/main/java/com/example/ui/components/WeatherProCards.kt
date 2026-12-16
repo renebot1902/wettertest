@@ -58,6 +58,7 @@ import com.example.data.model.ForecastConfidenceInfo
 import com.example.data.model.IceScraperRisk
 import com.example.data.model.RouteWeatherUiState
 import com.example.data.model.SkyAndHistoryInfo
+import com.example.data.model.ViewDisplaySettings
 import com.example.data.model.WeatherProInsights
 import com.example.data.model.formatTemperature
 import com.example.ui.theme.AuroraMint
@@ -77,6 +78,7 @@ fun WeatherProSuiteSection(
     favoritesWeather: List<FavoritePlaceWeather>,
     routeWeather: RouteWeatherUiState,
     useFahrenheit: Boolean,
+    viewSettings: ViewDisplaySettings = ViewDisplaySettings(),
     onToggleCurrentFavorite: () -> Unit,
     onAddFavoriteByQuery: (String) -> Unit,
     onSelectFavorite: (FavoritePlace) -> Unit,
@@ -94,41 +96,51 @@ fun WeatherProSuiteSection(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         if (insights != null) {
-            DryWindowFinderCard(
-                info = insights.dryWindow,
-                useFahrenheit = useFahrenheit
-            )
-            IceAndBioweatherCard(
-                ice = insights.iceScraper,
-                bio = insights.bioweather
-            )
-            ConfidenceAndSnowlineCard(
-                confidence = insights.confidence,
-                useFahrenheit = useFahrenheit
-            )
-            if (insights.airQuality != null) {
+            if (viewSettings.showDryWindow) {
+                DryWindowFinderCard(
+                    info = insights.dryWindow,
+                    useFahrenheit = useFahrenheit
+                )
+            }
+            if (viewSettings.showIceBio) {
+                IceAndBioweatherCard(
+                    ice = insights.iceScraper,
+                    bio = insights.bioweather
+                )
+            }
+            if (viewSettings.showConfidence) {
+                ConfidenceAndSnowlineCard(
+                    confidence = insights.confidence,
+                    useFahrenheit = useFahrenheit
+                )
+            }
+            if (viewSettings.showAirQuality && insights.airQuality != null) {
                 AirQualityPollenCard(aq = insights.airQuality)
             }
-            SkyAndHistoryCard(
-                info = insights.skyAndHistory,
-                useFahrenheit = useFahrenheit
+            if (viewSettings.showSkyHistory) {
+                SkyAndHistoryCard(
+                    info = insights.skyAndHistory,
+                    useFahrenheit = useFahrenheit
+                )
+            }
+        }
+
+        if (viewSettings.showRoute) {
+            RouteWeatherCard(
+                routeState = routeWeather,
+                currentLocationName = currentLocationName,
+                favoritePlaces = favoritePlaces,
+                useFahrenheit = useFahrenheit,
+                onStartChange = onRouteStartChange,
+                onEndChange = onRouteEndChange,
+                onSwap = onSwapRoute,
+                onSelectDepartOffset = onSelectRouteDepartOffset,
+                onQuickPickDestination = onQuickCheckRouteTo,
+                onCheckRoute = onCheckRouteWeather
             )
         }
 
-        RouteWeatherCard(
-            routeState = routeWeather,
-            currentLocationName = currentLocationName,
-            favoritePlaces = favoritePlaces,
-            useFahrenheit = useFahrenheit,
-            onStartChange = onRouteStartChange,
-            onEndChange = onRouteEndChange,
-            onSwap = onSwapRoute,
-            onSelectDepartOffset = onSelectRouteDepartOffset,
-            onQuickPickDestination = onQuickCheckRouteTo,
-            onCheckRoute = onCheckRouteWeather
-        )
-
-        if (favoritesWeather.isNotEmpty()) {
+        if (viewSettings.showFavorites && favoritesWeather.isNotEmpty()) {
             val isCurrentSaved = favoritePlaces.any { it.name.equals(currentLocationName, ignoreCase = true) }
             FavoritesWeekendCard(
                 items = favoritesWeather,

@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -73,12 +74,16 @@ import com.example.data.model.RadarDataBundle
 import com.example.data.model.RadarLayer
 import com.example.data.model.RouteWeatherUiState
 import com.example.data.model.UpcomingHazard
+import com.example.data.model.ViewDisplaySettings
 import com.example.data.model.WeatherAtmosphere
 import com.example.data.model.WeatherProInsights
 import com.example.data.model.WeatherSnapshot
 import com.example.ui.components.AdminAnalyticsSheet
+import com.example.ui.components.CollapsibleSectionDrawer
 import com.example.ui.components.WeatherProSuiteSection
 import com.example.ui.components.DailyForecastCard
+import com.example.ui.components.DisplaySettingsSheet
+import com.example.ui.components.ExtrasControlStrip
 import com.example.ui.components.FriendsFooterRow
 import com.example.ui.components.FriendsPrivacyConsentCard
 import com.example.ui.components.GlassWeatherCard
@@ -98,6 +103,7 @@ import com.example.ui.theme.FrostWhite
 import com.example.ui.theme.GlassBorder
 import com.example.ui.theme.LocalAtmosphereColors
 import com.example.ui.theme.MistSilver
+import com.example.ui.theme.RainAqua
 import com.example.ui.theme.SkyObsidian
 import com.example.ui.theme.SunGold
 import com.example.ui.theme.WetterBlickTheme
@@ -126,6 +132,8 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
     val favoritePlaces by viewModel.favoritePlaces.collectAsStateWithLifecycle()
     val favoritesWeather by viewModel.favoritesWeather.collectAsStateWithLifecycle()
     val routeWeather by viewModel.routeWeather.collectAsStateWithLifecycle()
+    val viewSettings by viewModel.viewSettings.collectAsStateWithLifecycle()
+    val isSettingsSheetVisible by viewModel.isSettingsSheetVisible.collectAsStateWithLifecycle()
 
     val locationPermissions = arrayOf(
         Manifest.permission.ACCESS_FINE_LOCATION,
@@ -181,6 +189,7 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
                         isRegionalHighRes = successSnapshot != null && (successSnapshot.isGeoSphereActive || successSnapshot.isInsideGermany),
                         alertsActive = alertSettings.anyEnabled,
                         hasHazardWarning = upcomingHazard != null,
+                        onOpenSettings = viewModel::openSettingsSheet,
                         onToggleUnit = viewModel::toggleTemperatureUnit,
                         onOpenAlerts = viewModel::openAlertSheet,
                         onOpenSearch = viewModel::openSearch,
@@ -223,12 +232,21 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
                                     favoritePlaces = favoritePlaces,
                                     favoritesWeather = favoritesWeather,
                                     routeWeather = routeWeather,
+                                    viewSettings = viewSettings,
                                     onSelectRadarLayer = viewModel::selectRadarLayer,
                                     onAcceptConsent = viewModel::acceptFriendsAnalytics,
                                     onDeclineConsent = viewModel::declineFriendsAnalytics,
                                     onOpenPrivacyNotice = viewModel::showPrivacyConsentCard,
                                     onOpenAdmin = viewModel::openAdminSheet,
                                     onOpenAlerts = viewModel::openAlertSheet,
+                                    onOpenSettings = viewModel::openSettingsSheet,
+                                    onToggleProExpanded = {
+                                        viewModel.updateViewSettings { it.copy(proExpanded = !it.proExpanded) }
+                                    },
+                                    onToggleDetailsExpanded = {
+                                        viewModel.updateViewSettings { it.copy(detailsExpanded = !it.detailsExpanded) }
+                                    },
+                                    onToggleExpandAll = viewModel::toggleExpandAllSections,
                                     onToggleCurrentFavorite = viewModel::toggleCurrentLocationFavorite,
                                     onAddFavoriteByQuery = viewModel::addFavoriteByQuery,
                                     onSelectFavorite = viewModel::selectFavoritePlace,
@@ -307,6 +325,19 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
                         onDismiss = viewModel::closeAdminSheet
                     )
                 }
+
+                if (isSettingsSheetVisible) {
+                    DisplaySettingsSheet(
+                        settings = viewSettings,
+                        useFahrenheit = useFahrenheit,
+                        onSelectCompactPreset = viewModel::applyCompactViewPreset,
+                        onSelectFullPreset = viewModel::applyFullViewPreset,
+                        onUpdateSettings = viewModel::updateViewSettings,
+                        onOpenAlerts = viewModel::openAlertSheet,
+                        onToggleUnit = viewModel::toggleTemperatureUnit,
+                        onDismiss = viewModel::closeSettingsSheet
+                    )
+                }
             }
         }
     }
@@ -320,6 +351,7 @@ private fun TopAtmosphericBar(
     isRegionalHighRes: Boolean,
     alertsActive: Boolean,
     hasHazardWarning: Boolean,
+    onOpenSettings: () -> Unit,
     onToggleUnit: () -> Unit,
     onOpenAlerts: () -> Unit,
     onOpenSearch: () -> Unit,
@@ -378,8 +410,26 @@ private fun TopAtmosphericBar(
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
         ) {
+            // Prominent Settings button (unmistakably visible in header)
+            Surface(
+                shape = CircleShape,
+                color = RainAqua.copy(alpha = 0.28f),
+                border = BorderStroke(1.2.dp, RainAqua.copy(alpha = 0.72f))
+            ) {
+                IconButton(
+                    onClick = onOpenSettings,
+                    modifier = Modifier.testTag("open_settings_header_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Settings,
+                        contentDescription = stringResource(R.string.cd_open_settings),
+                        tint = SunGold
+                    )
+                }
+            }
+
             // Weather alerts bell button
             Surface(
                 shape = CircleShape,
@@ -488,12 +538,17 @@ private fun WeatherDashboardContent(
     favoritePlaces: List<FavoritePlace>,
     favoritesWeather: List<FavoritePlaceWeather>,
     routeWeather: RouteWeatherUiState,
+    viewSettings: ViewDisplaySettings,
     onSelectRadarLayer: (RadarLayer) -> Unit,
     onAcceptConsent: () -> Unit,
     onDeclineConsent: () -> Unit,
     onOpenPrivacyNotice: () -> Unit,
     onOpenAdmin: () -> Unit,
     onOpenAlerts: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onToggleProExpanded: () -> Unit,
+    onToggleDetailsExpanded: () -> Unit,
+    onToggleExpandAll: () -> Unit,
     onToggleCurrentFavorite: () -> Unit,
     onAddFavoriteByQuery: (String) -> Unit,
     onSelectFavorite: (FavoritePlace) -> Unit,
@@ -586,26 +641,53 @@ private fun WeatherDashboardContent(
                     )
                 }
 
-                WeatherProSuiteSection(
-                    insights = proInsights,
-                    currentLocationName = snapshot.location.name,
-                    favoritePlaces = favoritePlaces,
-                    favoritesWeather = favoritesWeather,
-                    routeWeather = routeWeather,
-                    useFahrenheit = useFahrenheit,
-                    onToggleCurrentFavorite = onToggleCurrentFavorite,
-                    onAddFavoriteByQuery = onAddFavoriteByQuery,
-                    onSelectFavorite = onSelectFavorite,
-                    onRemoveFavorite = onRemoveFavorite,
-                    onRouteStartChange = onRouteStartChange,
-                    onRouteEndChange = onRouteEndChange,
-                    onSwapRoute = onSwapRoute,
-                    onSelectRouteDepartOffset = onSelectRouteDepartOffset,
-                    onQuickCheckRouteTo = onQuickCheckRouteTo,
-                    onCheckRouteWeather = onCheckRouteWeather
+                ExtrasControlStrip(
+                    viewSettings = viewSettings,
+                    onToggleExpandAll = onToggleExpandAll,
+                    onOpenSettings = onOpenSettings
                 )
 
-                GraphicsGridSection(snapshot = snapshot)
+                if (viewSettings.activeProCount > 0) {
+                    CollapsibleSectionDrawer(
+                        title = "✨ Pro-Extras & Strecken-Wetter",
+                        subtitle = viewSettings.activeProSummary,
+                        expanded = viewSettings.proExpanded,
+                        testTagPrefix = "pro_extras_wide",
+                        onToggle = onToggleProExpanded
+                    ) {
+                        WeatherProSuiteSection(
+                            insights = proInsights,
+                            currentLocationName = snapshot.location.name,
+                            favoritePlaces = favoritePlaces,
+                            favoritesWeather = favoritesWeather,
+                            routeWeather = routeWeather,
+                            useFahrenheit = useFahrenheit,
+                            viewSettings = viewSettings,
+                            onToggleCurrentFavorite = onToggleCurrentFavorite,
+                            onAddFavoriteByQuery = onAddFavoriteByQuery,
+                            onSelectFavorite = onSelectFavorite,
+                            onRemoveFavorite = onRemoveFavorite,
+                            onRouteStartChange = onRouteStartChange,
+                            onRouteEndChange = onRouteEndChange,
+                            onSwapRoute = onSwapRoute,
+                            onSelectRouteDepartOffset = onSelectRouteDepartOffset,
+                            onQuickCheckRouteTo = onQuickCheckRouteTo,
+                            onCheckRouteWeather = onCheckRouteWeather
+                        )
+                    }
+                }
+
+                if (viewSettings.showDetails) {
+                    CollapsibleSectionDrawer(
+                        title = "📊 Detail-Grafiken & Atmosphäre",
+                        subtitle = "Wind & Böen · Sonnenverlauf · UV-Index · Luftfeuchte · Luftdruck",
+                        expanded = viewSettings.detailsExpanded,
+                        testTagPrefix = "detail_graphics_wide",
+                        onToggle = onToggleDetailsExpanded
+                    ) {
+                        GraphicsGridSection(snapshot = snapshot)
+                    }
+                }
 
                 FriendsFooterRow(
                     onOpenPrivacyNotice = onOpenPrivacyNotice,
@@ -660,33 +742,53 @@ private fun WeatherDashboardContent(
                     onSelectLayer = onSelectRadarLayer
                 )
 
-                WeatherProSuiteSection(
-                    insights = proInsights,
-                    currentLocationName = snapshot.location.name,
-                    favoritePlaces = favoritePlaces,
-                    favoritesWeather = favoritesWeather,
-                    routeWeather = routeWeather,
-                    useFahrenheit = useFahrenheit,
-                    onToggleCurrentFavorite = onToggleCurrentFavorite,
-                    onAddFavoriteByQuery = onAddFavoriteByQuery,
-                    onSelectFavorite = onSelectFavorite,
-                    onRemoveFavorite = onRemoveFavorite,
-                    onRouteStartChange = onRouteStartChange,
-                    onRouteEndChange = onRouteEndChange,
-                    onSwapRoute = onSwapRoute,
-                    onSelectRouteDepartOffset = onSelectRouteDepartOffset,
-                    onQuickCheckRouteTo = onQuickCheckRouteTo,
-                    onCheckRouteWeather = onCheckRouteWeather
+                ExtrasControlStrip(
+                    viewSettings = viewSettings,
+                    onToggleExpandAll = onToggleExpandAll,
+                    onOpenSettings = onOpenSettings
                 )
 
-                Text(
-                    text = stringResource(R.string.section_metrics_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MistSilver,
-                    modifier = Modifier.padding(start = 6.dp, top = 4.dp)
-                )
+                if (viewSettings.activeProCount > 0) {
+                    CollapsibleSectionDrawer(
+                        title = "✨ Pro-Extras & Strecken-Wetter",
+                        subtitle = viewSettings.activeProSummary,
+                        expanded = viewSettings.proExpanded,
+                        testTagPrefix = "pro_extras",
+                        onToggle = onToggleProExpanded
+                    ) {
+                        WeatherProSuiteSection(
+                            insights = proInsights,
+                            currentLocationName = snapshot.location.name,
+                            favoritePlaces = favoritePlaces,
+                            favoritesWeather = favoritesWeather,
+                            routeWeather = routeWeather,
+                            useFahrenheit = useFahrenheit,
+                            viewSettings = viewSettings,
+                            onToggleCurrentFavorite = onToggleCurrentFavorite,
+                            onAddFavoriteByQuery = onAddFavoriteByQuery,
+                            onSelectFavorite = onSelectFavorite,
+                            onRemoveFavorite = onRemoveFavorite,
+                            onRouteStartChange = onRouteStartChange,
+                            onRouteEndChange = onRouteEndChange,
+                            onSwapRoute = onSwapRoute,
+                            onSelectRouteDepartOffset = onSelectRouteDepartOffset,
+                            onQuickCheckRouteTo = onQuickCheckRouteTo,
+                            onCheckRouteWeather = onCheckRouteWeather
+                        )
+                    }
+                }
 
-                GraphicsGridSection(snapshot = snapshot)
+                if (viewSettings.showDetails) {
+                    CollapsibleSectionDrawer(
+                        title = "📊 Detail-Grafiken & Atmosphäre",
+                        subtitle = "Wind & Böen · Sonnenverlauf · UV-Index · Luftfeuchte · Luftdruck",
+                        expanded = viewSettings.detailsExpanded,
+                        testTagPrefix = "detail_graphics",
+                        onToggle = onToggleDetailsExpanded
+                    ) {
+                        GraphicsGridSection(snapshot = snapshot)
+                    }
+                }
 
                 FriendsFooterRow(
                     onOpenPrivacyNotice = onOpenPrivacyNotice,

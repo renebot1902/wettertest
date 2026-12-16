@@ -20,6 +20,7 @@ import com.example.data.model.RadarLayer
 import com.example.data.model.RouteWeatherUiState
 import com.example.data.model.SavedLocation
 import com.example.data.model.UpcomingHazard
+import com.example.data.model.ViewDisplaySettings
 import com.example.data.model.WeatherAlertSettings
 import com.example.data.model.WeatherAlertSound
 import com.example.data.model.WeatherProInsights
@@ -132,6 +133,12 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     private val _routeWeather = MutableStateFlow(RouteWeatherUiState())
     val routeWeather: StateFlow<RouteWeatherUiState> = _routeWeather.asStateFlow()
 
+    private val _viewSettings = MutableStateFlow(ViewDisplaySettings())
+    val viewSettings: StateFlow<ViewDisplaySettings> = _viewSettings.asStateFlow()
+
+    private val _isSettingsSheetVisible = MutableStateFlow(false)
+    val isSettingsSheetVisible: StateFlow<Boolean> = _isSettingsSheetVisible.asStateFlow()
+
     private var searchJob: Job? = null
     private var loadJob: Job? = null
     private var radarJob: Job? = null
@@ -150,6 +157,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                 _localOpenCount.value = settings.localOpenCount
                 _adminPin.value = settings.adminPin
                 _isAdminOwner.value = settings.isAdminOwner
+                _viewSettings.value = settings.viewSettings
                 val favChanged = _favoritePlaces.value != settings.favoritePlaces
                 _favoritePlaces.value = settings.favoritePlaces
                 if (favChanged || _favoritesWeather.value.isEmpty()) {
@@ -575,6 +583,52 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     fun toggleTemperatureUnit() {
         viewModelScope.launch {
             repository.preferences.setUseFahrenheit(!_useFahrenheit.value)
+        }
+    }
+
+    fun openSettingsSheet() {
+        _isSettingsSheetVisible.value = true
+    }
+
+    fun closeSettingsSheet() {
+        _isSettingsSheetVisible.value = false
+    }
+
+    fun updateViewSettings(transform: (ViewDisplaySettings) -> ViewDisplaySettings) {
+        val next = transform(_viewSettings.value)
+        _viewSettings.value = next
+        viewModelScope.launch {
+            repository.preferences.saveViewDisplaySettings(next)
+        }
+    }
+
+    fun applyCompactViewPreset() {
+        updateViewSettings { it.copy(proExpanded = false, detailsExpanded = false) }
+    }
+
+    fun applyFullViewPreset() {
+        updateViewSettings {
+            ViewDisplaySettings(
+                proExpanded = true,
+                detailsExpanded = true,
+                showRoute = true,
+                showFavorites = true,
+                showDryWindow = true,
+                showIceBio = true,
+                showConfidence = true,
+                showAirQuality = true,
+                showSkyHistory = true,
+                showDetails = true
+            )
+        }
+    }
+
+    fun toggleExpandAllSections() {
+        val current = _viewSettings.value
+        val openNow = !((current.activeProCount == 0 || current.proExpanded) &&
+            (!current.showDetails || current.detailsExpanded))
+        updateViewSettings {
+            it.copy(proExpanded = openNow, detailsExpanded = openNow)
         }
     }
 

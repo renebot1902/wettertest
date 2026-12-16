@@ -126,3 +126,44 @@ data class RouteWeatherUiState(
     val errorMessage: String? = null,
     val report: RouteWeatherReport? = null
 )
+
+data class ViewDisplaySettings(
+    val proExpanded: Boolean = false,
+    val detailsExpanded: Boolean = false,
+    val showRoute: Boolean = true,
+    val showFavorites: Boolean = true,
+    val showDryWindow: Boolean = true,
+    val showIceBio: Boolean = true,
+    val showConfidence: Boolean = true,
+    val showAirQuality: Boolean = true,
+    val showSkyHistory: Boolean = true,
+    val showDetails: Boolean = true
+) {
+    val activeProCount: Int
+        get() = listOf(
+            showRoute,
+            showFavorites,
+            showDryWindow,
+            showIceBio,
+            showConfidence,
+            showAirQuality,
+            showSkyHistory
+        ).count { it }
+
+    val activeProSummary: String
+        get() = buildList {
+            if (showRoute) add("Strecke")
+            if (showFavorites) add("Orte")
+            if (showDryWindow) add("Trockene Lücke")
+            if (showIceBio) add("Eiskratz & Bio")
+            if (showConfidence) add("Schneegrenze")
+            if (showAirQuality) add("Pollen")
+            if (showSkyHistory) add("Sterne")
+        }.joinToString(" · ").ifEmpty { "Alle Pro-Module ausgeblendet" }
+
+    val isCompactPreset: Boolean
+        get() = !proExpanded && !detailsExpanded
+
+    val isFullPreset: Boolean
+        get() = proExpanded && detailsExpanded && activeProCount == 7 && showDetails
+}

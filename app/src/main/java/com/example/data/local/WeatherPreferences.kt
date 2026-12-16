@@ -12,6 +12,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.example.data.model.AnalyticsConsent
 import com.example.data.model.FavoritePlace
 import com.example.data.model.SavedLocation
+import com.example.data.model.ViewDisplaySettings
 import com.example.data.model.WeatherAlertSettings
 import com.example.data.model.WeatherAlertSound
 import com.example.data.repository.WeatherProEngine
@@ -37,7 +38,8 @@ data class UserWeatherSettings(
     val installCounted: Boolean = false,
     val adminPin: String = "2026",
     val isAdminOwner: Boolean = false,
-    val favoritePlaces: List<FavoritePlace> = WeatherProEngine.defaultFavorites
+    val favoritePlaces: List<FavoritePlace> = WeatherProEngine.defaultFavorites,
+    val viewSettings: ViewDisplaySettings = ViewDisplaySettings()
 )
 
 class WeatherPreferences(private val context: Context) {
@@ -74,6 +76,7 @@ class WeatherPreferences(private val context: Context) {
         val IS_ADMIN_OWNER = booleanPreferencesKey("is_admin_owner")
         val ADMIN_OWNER_SET = booleanPreferencesKey("admin_owner_explicitly_set")
         val FAVORITES_JSON = stringPreferencesKey("favorites_places_json_v1")
+        val VIEW_DISPLAY_JSON = stringPreferencesKey("view_display_settings_v1")
     }
 
     val settingsFlow: Flow<UserWeatherSettings> = context.weatherDataStore.data.map { prefs ->
@@ -117,6 +120,7 @@ class WeatherPreferences(private val context: Context) {
         }
 
         val favoritePlaces = parseFavoritesJson(prefs[Keys.FAVORITES_JSON])
+        val viewSettings = parseViewDisplayJson(prefs[Keys.VIEW_DISPLAY_JSON])
 
         UserWeatherSettings(
             useFahrenheit = prefs[Keys.USE_FAHRENHEIT] ?: false,
@@ -129,8 +133,46 @@ class WeatherPreferences(private val context: Context) {
             installCounted = prefs[Keys.INSTALL_COUNTED] ?: false,
             adminPin = customPin ?: "2026",
             isAdminOwner = isAdminOwner,
-            favoritePlaces = favoritePlaces
+            favoritePlaces = favoritePlaces,
+            viewSettings = viewSettings
         )
+    }
+
+    private fun parseViewDisplayJson(raw: String?): ViewDisplaySettings {
+        if (raw.isNullOrBlank()) return ViewDisplaySettings()
+        return runCatching {
+            val obj = JSONObject(raw)
+            ViewDisplaySettings(
+                proExpanded = obj.optBoolean("proExpanded", false),
+                detailsExpanded = obj.optBoolean("detailsExpanded", false),
+                showRoute = obj.optBoolean("showRoute", true),
+                showFavorites = obj.optBoolean("showFavorites", true),
+                showDryWindow = obj.optBoolean("showDryWindow", true),
+                showIceBio = obj.optBoolean("showIceBio", true),
+                showConfidence = obj.optBoolean("showConfidence", true),
+                showAirQuality = obj.optBoolean("showAirQuality", true),
+                showSkyHistory = obj.optBoolean("showSkyHistory", true),
+                showDetails = obj.optBoolean("showDetails", true)
+            )
+        }.getOrDefault(ViewDisplaySettings())
+    }
+
+    suspend fun saveViewDisplaySettings(settings: ViewDisplaySettings) {
+        val obj = JSONObject().apply {
+            put("proExpanded", settings.proExpanded)
+            put("detailsExpanded", settings.detailsExpanded)
+            put("showRoute", settings.showRoute)
+            put("showFavorites", settings.showFavorites)
+            put("showDryWindow", settings.showDryWindow)
+            put("showIceBio", settings.showIceBio)
+            put("showConfidence", settings.showConfidence)
+            put("showAirQuality", settings.showAirQuality)
+            put("showSkyHistory", settings.showSkyHistory)
+            put("showDetails", settings.showDetails)
+        }
+        context.weatherDataStore.edit { prefs ->
+            prefs[Keys.VIEW_DISPLAY_JSON] = obj.toString()
+        }
     }
 
     private fun parseFavoritesJson(raw: String?): List<FavoritePlace> {
