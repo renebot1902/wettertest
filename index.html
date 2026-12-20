@@ -120,9 +120,25 @@
 
     .topbar-actions {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
+      max-width: 100%;
+    }
+
+    @media (max-width: 560px) {
+      #searchToggleBtn span,
+      #gpsBtn span {
+        display: none;
+      }
+      .topbar-actions .icon-btn {
+        min-width: 38px;
+        padding: 0 9px;
+      }
+      .topbar-actions .icon-btn.settings-highlight {
+        padding: 0 11px;
+      }
     }
 
     .icon-btn {
@@ -2944,7 +2960,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>WetterBlick <span class="live-badge" id="sourceBadge">HD Live</span></h1>
-        <div class="privacy-sub">Hyperlokal &middot; Stra&szlig;engenau &middot; <span id="headerVersionTag">v1.19</span></div>
+        <div class="privacy-sub">Hyperlokal &middot; Stra&szlig;engenau &middot; <span id="headerVersionTag">v1.20</span></div>
       </div>
 
       <div class="topbar-actions">
@@ -3337,10 +3353,8 @@
               </div>
             </div>
 
-            <div class="pro-model-chips" id="modelCompareChips">
-              <span class="pro-model-chip" id="modelIconChip">ICON-D2: --</span>
-              <span class="pro-model-chip" id="modelEcmwfChip">ECMWF: --</span>
-              <span class="pro-model-chip" id="modelGeoChip">GeoSphere: --</span>
+            <div class="pro-model-chips" id="modelCompareChips" style="display:none">
+              <span class="pro-model-chip" id="modelGeoChip" style="border-color:rgba(52,211,153,0.45);background:rgba(16,185,129,0.16);color:#a7f3d0">GeoSphere INCA 1km: --</span>
             </div>
 
             <div class="model-guide-box">
@@ -3674,7 +3688,7 @@
     <footer class="footer-bar">
       <div class="footer-note" id="coordsNote">GeoSphere Austria (1&times;1 km) &middot; DWD ICON-D2 &middot; ECMWF &middot; AROME &middot; Privat f&uuml;r Freunde</div>
       <div class="footer-links">
-        <span class="footer-link-btn" id="footerVersionTag" style="cursor:default;opacity:0.85">Version v1.19 (Build 19)</span>
+        <span class="footer-link-btn" id="footerVersionTag" style="cursor:default;opacity:0.85">Version v1.20 (Build 20)</span>
         <button class="footer-link-btn" id="footerSettingsBtn" type="button">&#9881;&#65039; Einstellungen</button>
         <button class="footer-link-btn" id="openCookiePrefsBtn" type="button">Datenschutz &amp; Cookies</button>
         <button class="footer-link-btn" id="openAdminBtn" type="button">&#128274; Admin-Statistik</button>
@@ -3749,7 +3763,7 @@
           <strong style="font-size:13px">Ger&auml;te- &amp; Cookie-Status</strong>
           <span style="font-size:12px;color:#9eb6d4" id="adminCookieStatus">Cookie-ID: --</span>
           <span style="font-size:12px;color:#9eb6d4" id="adminDataSource">Wetterquelle: --</span>
-          <span style="font-size:12px;color:#7dd3fc;font-weight:700" id="adminVersionVal">App-Version: v1.19 (Build 19)</span>
+          <span style="font-size:12px;color:#7dd3fc;font-weight:700" id="adminVersionVal">App-Version: v1.20 (Build 20)</span>
         </div>
 
         <div style="display:flex;flex-direction:column;gap:6px">
@@ -3979,8 +3993,8 @@
     (function () {
       "use strict";
 
-      var APP_VERSION = "v1.19";
-      var APP_BUILD = 19;
+      var APP_VERSION = "v1.20";
+      var APP_BUILD = 20;
       var STORAGE_KEY = "wetterblick_hd_v4";
       var VIEW_PREFS_KEY = "wetterblick_view_prefs_v1";
 
@@ -6085,10 +6099,14 @@
         var decUmbVal = byId("decUmbrellaVal");
         if (decUmbBtn && decUmbVal) {
           if (maxRainNext12 >= 55) {
-            decUmbVal.textContent = rainStartLbl ? ("Ab " + rainStartLbl + " Uhr") : ("Schirm (" + maxRainNext12 + "%)");
+            decUmbVal.textContent = rainStartLbl === "Jetzt"
+              ? "Jetzt Regen"
+              : (rainStartLbl ? ("Ab " + rainStartLbl + " Uhr") : ("Schirm (" + maxRainNext12 + "%)"));
             decUmbBtn.className = "decision-pill high";
           } else if (maxRainNext12 >= 30) {
-            decUmbVal.textContent = "M\u00F6glich (" + maxRainNext12 + "%)";
+            decUmbVal.textContent = rainStartLbl === "Jetzt"
+              ? ("Jetzt (" + maxRainNext12 + "%)")
+              : ("M\u00F6glich (" + maxRainNext12 + "%)");
             decUmbBtn.className = "decision-pill warn";
           } else {
             decUmbVal.textContent = "Kein Schirm";
@@ -6476,16 +6494,45 @@
             state.modelComparison.geoActive = geoActive;
 
             updateModelSummaryCards();
+            applyGeoSphereToModelComparison(state.geosphere || geo);
             renderModelComparisonChart();
-
-            var regInfo = detectWeatherRegion(loc.lat, loc.lon, geoActive);
-            byId("modelIconChip").textContent = (regInfo.code === "DE" ? "DWD ICON-D2: " : "ICON-D2: ") + fmtTemp(iconNowC);
-            byId("modelEcmwfChip").textContent = "ECMWF: " + fmtTemp(ecmwfNowC);
-            byId("modelGeoChip").textContent = geoActive
-              ? ("GeoSphere INCA 1km: " + fmtTemp(geo.currentTempC))
-              : ("AROME 2,5km: " + fmtTemp(aromeNowC));
           })
           .catch(function () {});
+
+        function applyGeoSphereToModelComparison(geoObj) {
+          var mc = state.modelComparison;
+          var chipsWrap = byId("modelCompareChips");
+          var geoChip = byId("modelGeoChip");
+          if (!geoObj || !geoObj.active) {
+            if (chipsWrap) chipsWrap.style.display = "none";
+            return;
+          }
+          mc.geoActive = true;
+          if (mc.series && mc.series.length) {
+            for (var idx = 0; idx < Math.min(4, mc.series.length); idx++) {
+              if (idx === 0 && typeof geoObj.currentTempC === "number") {
+                mc.series[idx].incaTemp = geoObj.currentTempC;
+                mc.series[idx].incaRain = typeof geoObj.currentPrecipMm === "number" ? Math.max(0, geoObj.currentPrecipMm) : 0;
+              } else if (geoObj.steps && geoObj.steps.length) {
+                var tMin = idx * 60;
+                var best = null, bDist = 999;
+                for (var g = 0; g < geoObj.steps.length; g++) {
+                  var dMin = Math.abs((geoObj.steps[g].minutesAhead || 0) - tMin);
+                  if (dMin < bDist && dMin <= 35) { bDist = dMin; best = geoObj.steps[g]; }
+                }
+                if (best) {
+                  if (typeof best.tempC === "number") mc.series[idx].incaTemp = best.tempC;
+                  if (typeof best.precipMm === "number") mc.series[idx].incaRain = Math.max(0, best.precipMm * 4);
+                }
+              }
+            }
+          }
+          if (geoChip) {
+            geoChip.textContent = "\uD83D\uDFE2 GeoSphere INCA 1\u00D71 km aktiv: " + fmtTemp(geoObj.currentTempC) + " (gr\u00FCne Punkte 0\u20133 Std.)";
+          }
+          if (chipsWrap) chipsWrap.style.display = "flex";
+        }
+        state._applyGeoSphereToModelComparison = applyGeoSphereToModelComparison;
 
         // Historical "Today 1 Year Ago"
         var lastYear = new Date();
@@ -7124,7 +7171,9 @@
         applyTheme(info.atmo);
 
         byId("placeName").textContent = s.location.headline;
-        byId("exactStreetVal").textContent = s.location.streetLine || s.location.headline;
+        var streetTxt = (s.location.streetLine || s.location.headline || "").trim();
+        var headTxt = (s.location.headline || "").trim();
+        byId("exactStreetVal").textContent = streetTxt;
         byId("regionVal").textContent = s.location.regionLine || "";
         renderHumorQuoteCard();
 
@@ -7134,6 +7183,12 @@
           accBadge.textContent = "GPS \u00B1" + Math.round(s.location.accuracyM) + " m";
         } else {
           accBadge.style.display = "none";
+        }
+
+        var addrStrip = byId("addressStrip");
+        if (addrStrip) {
+          var isDuplicateStreet = streetTxt.toLowerCase() === headTxt.toLowerCase();
+          addrStrip.style.display = (!isDuplicateStreet || !!s.location.accuracyM) ? "inline-flex" : "none";
         }
 
         byId("gpsBtn").classList.toggle("gps-active", !!s.location.isGps);
@@ -7592,7 +7647,7 @@
                 });
               }
             }
-            if (cfg.rain && !isSnowCode && !isFreezingCode && (isRainCode || hPt.rainChance >= threshold)) {
+            if (cfg.rain && !isSnowCode && !isFreezingCode && (hPt.rainChance >= threshold || (isRainCode && hPt.rainChance >= 25))) {
               if (!hazards.some(function (x) { return x.type === "rain"; })) {
                 hazards.push({
                   type: "rain",
@@ -7729,6 +7784,10 @@
               state.snapshot.precipMm = Math.max(geo.currentPrecipMm, state.snapshot.precipMm);
             }
             renderSnapshot();
+            if (typeof state._applyGeoSphereToModelComparison === "function") {
+              state._applyGeoSphereToModelComparison(geo);
+              renderModelComparisonChart();
+            }
             evaluateWeatherAlerts(state.snapshot, geo, true);
           }
         });

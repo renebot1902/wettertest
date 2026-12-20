@@ -209,7 +209,7 @@ object WeatherHazardEvaluator {
                     etaMinutes = eta
                 )
             }
-            if (settings.rainEnabled && !isSnow && !isFreezing && (isRain || pt.precipitationChance >= threshold)) {
+            if (settings.rainEnabled && !isSnow && !isFreezing && (pt.precipitationChance >= threshold || (isRain && pt.precipitationChance >= 25))) {
                 return UpcomingHazard(
                     type = HazardType.RAIN,
                     title = "Regen-Vorwarnung",

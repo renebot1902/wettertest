@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wetterblick-app-v19';
+const CACHE_NAME = 'wetterblick-app-v20';
 const CONFIG_CACHE = 'wetterblick-alert-config-v1';
 const CONFIG_URL = './__wetterblick_alert_config.json';
 const PERIODIC_SYNC_TAG = 'wetterblick-weather-check';
@@ -300,7 +300,7 @@ function runBackgroundWeatherCheck() {
             };
             break;
           }
-          if (alerts.rain && !isSnow && !isFreezing && (isRain || rainChance >= threshold)) {
+          if (alerts.rain && !isSnow && !isFreezing && (rainChance >= threshold || (isRain && rainChance >= 25))) {
             topHazard = {
               type: 'rain',
               title: 'Regen-Vorwarnung',
