@@ -71,6 +71,102 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Composable
+fun TravelSuiteSection(
+    currentLocationName: String,
+    favoritePlaces: List<FavoritePlace>,
+    favoritesWeather: List<FavoritePlaceWeather>,
+    routeWeather: RouteWeatherUiState,
+    useFahrenheit: Boolean,
+    viewSettings: ViewDisplaySettings = ViewDisplaySettings(),
+    onToggleCurrentFavorite: () -> Unit,
+    onAddFavoriteByQuery: (String) -> Unit,
+    onSelectFavorite: (FavoritePlace) -> Unit,
+    onRemoveFavorite: (FavoritePlace) -> Unit,
+    onRouteStartChange: (String) -> Unit,
+    onRouteEndChange: (String) -> Unit,
+    onSwapRoute: () -> Unit,
+    onSelectRouteDepartOffset: (Int) -> Unit,
+    onQuickCheckRouteTo: (String) -> Unit,
+    onCheckRouteWeather: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        if (viewSettings.showRoute) {
+            RouteWeatherCard(
+                routeState = routeWeather,
+                currentLocationName = currentLocationName,
+                favoritePlaces = favoritePlaces,
+                useFahrenheit = useFahrenheit,
+                onStartChange = onRouteStartChange,
+                onEndChange = onRouteEndChange,
+                onSwap = onSwapRoute,
+                onSelectDepartOffset = onSelectRouteDepartOffset,
+                onQuickPickDestination = onQuickCheckRouteTo,
+                onCheckRoute = onCheckRouteWeather
+            )
+        }
+        if (viewSettings.showFavorites && favoritesWeather.isNotEmpty()) {
+            val isCurrentSaved = favoritePlaces.any { it.name.equals(currentLocationName, ignoreCase = true) }
+            FavoritesWeekendCard(
+                items = favoritesWeather,
+                isCurrentSaved = isCurrentSaved,
+                useFahrenheit = useFahrenheit,
+                onToggleCurrentFavorite = onToggleCurrentFavorite,
+                onAddFavoriteByQuery = onAddFavoriteByQuery,
+                onSelectFavorite = onSelectFavorite,
+                onRemoveFavorite = onRemoveFavorite
+            )
+        }
+    }
+}
+
+@Composable
+fun ModelsDetailSuiteSection(
+    insights: WeatherProInsights?,
+    useFahrenheit: Boolean,
+    viewSettings: ViewDisplaySettings = ViewDisplaySettings(),
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        if (insights != null) {
+            if (viewSettings.showConfidence) {
+                MultiModelComparisonCard(
+                    confidence = insights.confidence,
+                    useFahrenheit = useFahrenheit
+                )
+            }
+            if (viewSettings.showDryWindow) {
+                DryWindowFinderCard(
+                    info = insights.dryWindow,
+                    useFahrenheit = useFahrenheit
+                )
+            }
+            if (viewSettings.showIceBio) {
+                IceAndBioweatherCard(
+                    ice = insights.iceScraper,
+                    bio = insights.bioweather
+                )
+            }
+            if (viewSettings.showAirQuality && insights.airQuality != null) {
+                AirQualityPollenCard(aq = insights.airQuality)
+            }
+            if (viewSettings.showSkyHistory) {
+                SkyAndHistoryCard(
+                    info = insights.skyAndHistory,
+                    useFahrenheit = useFahrenheit
+                )
+            }
+        }
+    }
+}
+
+@Composable
 fun WeatherProSuiteSection(
     insights: WeatherProInsights?,
     currentLocationName: String,
@@ -95,63 +191,29 @@ fun WeatherProSuiteSection(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        if (insights != null) {
-            if (viewSettings.showDryWindow) {
-                DryWindowFinderCard(
-                    info = insights.dryWindow,
-                    useFahrenheit = useFahrenheit
-                )
-            }
-            if (viewSettings.showIceBio) {
-                IceAndBioweatherCard(
-                    ice = insights.iceScraper,
-                    bio = insights.bioweather
-                )
-            }
-            if (viewSettings.showConfidence) {
-                ConfidenceAndSnowlineCard(
-                    confidence = insights.confidence,
-                    useFahrenheit = useFahrenheit
-                )
-            }
-            if (viewSettings.showAirQuality && insights.airQuality != null) {
-                AirQualityPollenCard(aq = insights.airQuality)
-            }
-            if (viewSettings.showSkyHistory) {
-                SkyAndHistoryCard(
-                    info = insights.skyAndHistory,
-                    useFahrenheit = useFahrenheit
-                )
-            }
-        }
-
-        if (viewSettings.showRoute) {
-            RouteWeatherCard(
-                routeState = routeWeather,
-                currentLocationName = currentLocationName,
-                favoritePlaces = favoritePlaces,
-                useFahrenheit = useFahrenheit,
-                onStartChange = onRouteStartChange,
-                onEndChange = onRouteEndChange,
-                onSwap = onSwapRoute,
-                onSelectDepartOffset = onSelectRouteDepartOffset,
-                onQuickPickDestination = onQuickCheckRouteTo,
-                onCheckRoute = onCheckRouteWeather
-            )
-        }
-
-        if (viewSettings.showFavorites && favoritesWeather.isNotEmpty()) {
-            val isCurrentSaved = favoritePlaces.any { it.name.equals(currentLocationName, ignoreCase = true) }
-            FavoritesWeekendCard(
-                items = favoritesWeather,
-                isCurrentSaved = isCurrentSaved,
-                useFahrenheit = useFahrenheit,
-                onToggleCurrentFavorite = onToggleCurrentFavorite,
-                onAddFavoriteByQuery = onAddFavoriteByQuery,
-                onSelectFavorite = onSelectFavorite,
-                onRemoveFavorite = onRemoveFavorite
-            )
-        }
+        ModelsDetailSuiteSection(
+            insights = insights,
+            useFahrenheit = useFahrenheit,
+            viewSettings = viewSettings
+        )
+        TravelSuiteSection(
+            currentLocationName = currentLocationName,
+            favoritePlaces = favoritePlaces,
+            favoritesWeather = favoritesWeather,
+            routeWeather = routeWeather,
+            useFahrenheit = useFahrenheit,
+            viewSettings = viewSettings,
+            onToggleCurrentFavorite = onToggleCurrentFavorite,
+            onAddFavoriteByQuery = onAddFavoriteByQuery,
+            onSelectFavorite = onSelectFavorite,
+            onRemoveFavorite = onRemoveFavorite,
+            onRouteStartChange = onRouteStartChange,
+            onRouteEndChange = onRouteEndChange,
+            onSwapRoute = onSwapRoute,
+            onSelectRouteDepartOffset = onSelectRouteDepartOffset,
+            onQuickCheckRouteTo = onQuickCheckRouteTo,
+            onCheckRouteWeather = onCheckRouteWeather
+        )
     }
 }
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wetterblick-app-v18';
+const CACHE_NAME = 'wetterblick-app-v19';
 const CONFIG_CACHE = 'wetterblick-alert-config-v1';
 const CONFIG_URL = './__wetterblick_alert_config.json';
 const PERIODIC_SYNC_TAG = 'wetterblick-weather-check';

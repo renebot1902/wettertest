@@ -2,6 +2,7 @@ package com.example.ui
 
 import android.Manifest
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,13 +34,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsNone
+import androidx.compose.material.icons.rounded.QueryStats
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -46,6 +52,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -54,6 +66,9 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -78,12 +93,10 @@ import com.example.data.model.ViewDisplaySettings
 import com.example.data.model.WeatherAtmosphere
 import com.example.data.model.WeatherProInsights
 import com.example.data.model.WeatherSnapshot
+import com.example.data.model.WetterBlickTab
 import com.example.ui.components.AdminAnalyticsSheet
-import com.example.ui.components.CollapsibleSectionDrawer
-import com.example.ui.components.WeatherProSuiteSection
 import com.example.ui.components.DailyForecastCard
 import com.example.ui.components.DisplaySettingsSheet
-import com.example.ui.components.ExtrasControlStrip
 import com.example.ui.components.FriendsFooterRow
 import com.example.ui.components.FriendsPrivacyConsentCard
 import com.example.ui.components.GlassWeatherCard
@@ -91,9 +104,12 @@ import com.example.ui.components.HourlyTemperatureSplineCard
 import com.example.ui.components.HumidityWaveCard
 import com.example.ui.components.LiveRadarCard
 import com.example.ui.components.LocationSearchSheet
+import com.example.ui.components.ModelsDetailSuiteSection
 import com.example.ui.components.PressureAndCloudsRow
 import com.example.ui.components.PushOnboardingBanner
 import com.example.ui.components.SunArcCard
+import com.example.ui.components.TodayDecisionStrip
+import com.example.ui.components.TravelSuiteSection
 import com.example.ui.components.UpcomingHazardBanner
 import com.example.ui.components.UvIndexGaugeCard
 import com.example.ui.components.WeatherAlertSheet
@@ -152,6 +168,11 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
         viewModel.onNotificationPermissionResult(granted)
+    }
+
+    var selectedTab by rememberSaveable { mutableStateOf(WetterBlickTab.WEATHER) }
+    BackHandler(enabled = selectedTab != WetterBlickTab.WEATHER && !searchState.isVisible && !isAlertSheetVisible && !isAdminSheetVisible && !isSettingsSheetVisible) {
+        selectedTab = WetterBlickTab.WEATHER
     }
 
     val successSnapshot = (uiState as? WeatherUiState.Success)?.snapshot
@@ -225,6 +246,8 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
                             ) {
                                 WeatherDashboardContent(
                                     snapshot = state.snapshot,
+                                    selectedTab = selectedTab,
+                                    onSelectTab = { selectedTab = it },
                                     upcomingHazard = upcomingHazard,
                                     useFahrenheit = useFahrenheit,
                                     radarData = radarData,
@@ -250,17 +273,12 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
                                     onOpenPrivacyNotice = viewModel::showPrivacyConsentCard,
                                     onOpenAdmin = viewModel::openAdminSheet,
                                     onOpenAlerts = viewModel::openAlertSheet,
-                                    onOpenSettings = viewModel::openSettingsSheet,
-                                    onToggleProExpanded = {
-                                        viewModel.updateViewSettings { it.copy(proExpanded = !it.proExpanded) }
-                                    },
-                                    onToggleDetailsExpanded = {
-                                        viewModel.updateViewSettings { it.copy(detailsExpanded = !it.detailsExpanded) }
-                                    },
-                                    onToggleExpandAll = viewModel::toggleExpandAllSections,
                                     onToggleCurrentFavorite = viewModel::toggleCurrentLocationFavorite,
                                     onAddFavoriteByQuery = viewModel::addFavoriteByQuery,
-                                    onSelectFavorite = viewModel::selectFavoritePlace,
+                                    onSelectFavorite = { place ->
+                                        viewModel.selectFavoritePlace(place)
+                                        selectedTab = WetterBlickTab.WEATHER
+                                    },
                                     onRemoveFavorite = viewModel::removeFavoritePlace,
                                     onRouteStartChange = viewModel::onRouteStartChanged,
                                     onRouteEndChange = viewModel::onRouteEndChanged,
@@ -542,9 +560,18 @@ private fun TopAtmosphericBar(
     }
 }
 
+private fun tabIcon(tab: WetterBlickTab) = when (tab) {
+    WetterBlickTab.WEATHER -> Icons.Rounded.WbSunny
+    WetterBlickTab.RADAR -> Icons.Rounded.Map
+    WetterBlickTab.TRAVEL -> Icons.Rounded.DirectionsCar
+    WetterBlickTab.MODELS -> Icons.Rounded.QueryStats
+}
+
 @Composable
 private fun WeatherDashboardContent(
     snapshot: WeatherSnapshot,
+    selectedTab: WetterBlickTab,
+    onSelectTab: (WetterBlickTab) -> Unit,
     upcomingHazard: UpcomingHazard?,
     useFahrenheit: Boolean,
     radarData: RadarDataBundle,
@@ -564,10 +591,6 @@ private fun WeatherDashboardContent(
     onOpenPrivacyNotice: () -> Unit,
     onOpenAdmin: () -> Unit,
     onOpenAlerts: () -> Unit,
-    onOpenSettings: () -> Unit,
-    onToggleProExpanded: () -> Unit,
-    onToggleDetailsExpanded: () -> Unit,
-    onToggleExpandAll: () -> Unit,
     onToggleCurrentFavorite: () -> Unit,
     onAddFavoriteByQuery: (String) -> Unit,
     onSelectFavorite: (FavoritePlace) -> Unit,
@@ -579,41 +602,239 @@ private fun WeatherDashboardContent(
     onQuickCheckRouteTo: (String) -> Unit,
     onCheckRouteWeather: () -> Unit
 ) {
-    val scrollState = rememberScrollState()
+    val atmosphere = LocalAtmosphereColors.current
 
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(scrollState)
-            .navigationBarsPadding()
-            .padding(horizontal = 16.dp)
-            .padding(top = 6.dp, bottom = 28.dp)
-    ) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isWide = maxWidth >= 720.dp
 
         if (isWide) {
-            // Canonical tablet/foldable layout preserving exact 1->2->3->4 priority order
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = 1120.dp)
-                    .align(Alignment.TopCenter),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
+            Row(modifier = Modifier.fillMaxSize()) {
+                NavigationRail(
+                    containerColor = Color(0x88071124),
+                    contentColor = FrostWhite,
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .navigationBarsPadding()
+                        .testTag("main_navigation_rail")
+                ) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    WetterBlickTab.entries.forEach { tab ->
+                        val selected = selectedTab == tab
+                        NavigationRailItem(
+                            selected = selected,
+                            onClick = { onSelectTab(tab) },
+                            icon = {
+                                Icon(
+                                    imageVector = tabIcon(tab),
+                                    contentDescription = tab.label
+                                )
+                            },
+                            label = { Text(tab.label, style = MaterialTheme.typography.labelSmall) },
+                            colors = NavigationRailItemDefaults.colors(
+                                selectedIconColor = SkyObsidian,
+                                selectedTextColor = atmosphere.accentPrimary,
+                                indicatorColor = atmosphere.accentPrimary,
+                                unselectedIconColor = MistSilver,
+                                unselectedTextColor = MistSilver
+                            ),
+                            modifier = Modifier.testTag("nav_tab_${tab.name.lowercase()}")
+                        )
+                    }
+                }
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState())
+                        .navigationBarsPadding()
+                        .padding(horizontal = 20.dp)
+                        .padding(top = 6.dp, bottom = 28.dp),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    TabBodyContent(
+                        isWide = true,
+                        selectedTab = selectedTab,
+                        snapshot = snapshot,
+                        upcomingHazard = upcomingHazard,
+                        useFahrenheit = useFahrenheit,
+                        radarData = radarData,
+                        activeRadarLayer = activeRadarLayer,
+                        showConsentCard = showConsentCard,
+                        showPushOnboardingBanner = showPushOnboardingBanner,
+                        proInsights = proInsights,
+                        favoritePlaces = favoritePlaces,
+                        favoritesWeather = favoritesWeather,
+                        routeWeather = routeWeather,
+                        viewSettings = viewSettings,
+                        onSelectTab = onSelectTab,
+                        onSelectRadarLayer = onSelectRadarLayer,
+                        onAcceptConsent = onAcceptConsent,
+                        onDeclineConsent = onDeclineConsent,
+                        onEnablePush = onEnablePush,
+                        onDismissPushBanner = onDismissPushBanner,
+                        onOpenPrivacyNotice = onOpenPrivacyNotice,
+                        onOpenAdmin = onOpenAdmin,
+                        onOpenAlerts = onOpenAlerts,
+                        onToggleCurrentFavorite = onToggleCurrentFavorite,
+                        onAddFavoriteByQuery = onAddFavoriteByQuery,
+                        onSelectFavorite = onSelectFavorite,
+                        onRemoveFavorite = onRemoveFavorite,
+                        onRouteStartChange = onRouteStartChange,
+                        onRouteEndChange = onRouteEndChange,
+                        onSwapRoute = onSwapRoute,
+                        onSelectRouteDepartOffset = onSelectRouteDepartOffset,
+                        onQuickCheckRouteTo = onQuickCheckRouteTo,
+                        onCheckRouteWeather = onCheckRouteWeather
+                    )
+                }
+            }
+        } else {
+            Column(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp)
+                        .padding(top = 6.dp, bottom = 20.dp),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    TabBodyContent(
+                        isWide = false,
+                        selectedTab = selectedTab,
+                        snapshot = snapshot,
+                        upcomingHazard = upcomingHazard,
+                        useFahrenheit = useFahrenheit,
+                        radarData = radarData,
+                        activeRadarLayer = activeRadarLayer,
+                        showConsentCard = showConsentCard,
+                        showPushOnboardingBanner = showPushOnboardingBanner,
+                        proInsights = proInsights,
+                        favoritePlaces = favoritePlaces,
+                        favoritesWeather = favoritesWeather,
+                        routeWeather = routeWeather,
+                        viewSettings = viewSettings,
+                        onSelectTab = onSelectTab,
+                        onSelectRadarLayer = onSelectRadarLayer,
+                        onAcceptConsent = onAcceptConsent,
+                        onDeclineConsent = onDeclineConsent,
+                        onEnablePush = onEnablePush,
+                        onDismissPushBanner = onDismissPushBanner,
+                        onOpenPrivacyNotice = onOpenPrivacyNotice,
+                        onOpenAdmin = onOpenAdmin,
+                        onOpenAlerts = onOpenAlerts,
+                        onToggleCurrentFavorite = onToggleCurrentFavorite,
+                        onAddFavoriteByQuery = onAddFavoriteByQuery,
+                        onSelectFavorite = onSelectFavorite,
+                        onRemoveFavorite = onRemoveFavorite,
+                        onRouteStartChange = onRouteStartChange,
+                        onRouteEndChange = onRouteEndChange,
+                        onSwapRoute = onSwapRoute,
+                        onSelectRouteDepartOffset = onSelectRouteDepartOffset,
+                        onQuickCheckRouteTo = onQuickCheckRouteTo,
+                        onCheckRouteWeather = onCheckRouteWeather
+                    )
+                }
+
+                NavigationBar(
+                    containerColor = Color(0xEB071124),
+                    contentColor = FrostWhite,
+                    tonalElevation = 0.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("main_bottom_navigation")
+                ) {
+                    WetterBlickTab.entries.forEach { tab ->
+                        val selected = selectedTab == tab
+                        NavigationBarItem(
+                            selected = selected,
+                            onClick = { onSelectTab(tab) },
+                            icon = {
+                                Icon(
+                                    imageVector = tabIcon(tab),
+                                    contentDescription = tab.label
+                                )
+                            },
+                            label = {
+                                Text(
+                                    text = tab.label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1
+                                )
+                            },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = SkyObsidian,
+                                selectedTextColor = atmosphere.accentPrimary,
+                                indicatorColor = atmosphere.accentPrimary,
+                                unselectedIconColor = MistSilver,
+                                unselectedTextColor = MistSilver
+                            ),
+                            modifier = Modifier.testTag("nav_tab_${tab.name.lowercase()}")
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TabBodyContent(
+    isWide: Boolean,
+    selectedTab: WetterBlickTab,
+    snapshot: WeatherSnapshot,
+    upcomingHazard: UpcomingHazard?,
+    useFahrenheit: Boolean,
+    radarData: RadarDataBundle,
+    activeRadarLayer: RadarLayer,
+    showConsentCard: Boolean,
+    showPushOnboardingBanner: Boolean,
+    proInsights: WeatherProInsights?,
+    favoritePlaces: List<FavoritePlace>,
+    favoritesWeather: List<FavoritePlaceWeather>,
+    routeWeather: RouteWeatherUiState,
+    viewSettings: ViewDisplaySettings,
+    onSelectTab: (WetterBlickTab) -> Unit,
+    onSelectRadarLayer: (RadarLayer) -> Unit,
+    onAcceptConsent: () -> Unit,
+    onDeclineConsent: () -> Unit,
+    onEnablePush: () -> Unit,
+    onDismissPushBanner: () -> Unit,
+    onOpenPrivacyNotice: () -> Unit,
+    onOpenAdmin: () -> Unit,
+    onOpenAlerts: () -> Unit,
+    onToggleCurrentFavorite: () -> Unit,
+    onAddFavoriteByQuery: (String) -> Unit,
+    onSelectFavorite: (FavoritePlace) -> Unit,
+    onRemoveFavorite: (FavoritePlace) -> Unit,
+    onRouteStartChange: (String) -> Unit,
+    onRouteEndChange: (String) -> Unit,
+    onSwapRoute: () -> Unit,
+    onSelectRouteDepartOffset: (Int) -> Unit,
+    onQuickCheckRouteTo: (String) -> Unit,
+    onCheckRouteWeather: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .widthIn(max = if (isWide) 1060.dp else 600.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        when (selectedTab) {
+            WetterBlickTab.WEATHER -> {
                 if (showConsentCard) {
                     FriendsPrivacyConsentCard(
                         onAccept = onAcceptConsent,
                         onEssentialOnly = onDeclineConsent
                     )
                 }
-
                 if (showPushOnboardingBanner) {
                     PushOnboardingBanner(
                         onEnablePush = onEnablePush,
                         onDismiss = onDismissPushBanner
                     )
                 }
-
                 if (upcomingHazard != null) {
                     UpcomingHazardBanner(
                         hazard = upcomingHazard,
@@ -621,98 +842,47 @@ private fun WeatherDashboardContent(
                     )
                 }
 
-                // Bereich 1: Aktuelle Temperatur + Lustiger 24h-Wetterspruch
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                // Compact "Heute wichtig" quick-answer chips (Schirm · Eis · Trockene Lücke)
+                TodayDecisionStrip(
+                    snapshot = snapshot,
+                    insights = proInsights,
+                    onJumpToModels = { onSelectTab(WetterBlickTab.MODELS) },
+                    onJumpToRadar = { onSelectTab(WetterBlickTab.RADAR) }
+                )
+
+                if (isWide) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.Top
                     ) {
-                        WeatherHeroCard(snapshot = snapshot, useFahrenheit = useFahrenheit)
-                    }
-                    // Bereich 2: 24-Stunden-Ansicht
-                    Column(
-                        modifier = Modifier.weight(1.1f),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
+                        WeatherHeroCard(
+                            snapshot = snapshot,
+                            useFahrenheit = useFahrenheit,
+                            modifier = Modifier.weight(1f)
+                        )
                         HourlyTemperatureSplineCard(
                             hourly = snapshot.hourlyForecast,
-                            useFahrenheit = useFahrenheit
+                            useFahrenheit = useFahrenheit,
+                            modifier = Modifier.weight(1.05f)
                         )
                     }
-                }
-
-                // Bereich 3: Wochenansicht & Bereich 4: Wetterkarte heute
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
                     DailyForecastCard(
                         daily = snapshot.dailyForecast,
                         currentTempC = snapshot.currentTempC,
-                        useFahrenheit = useFahrenheit,
-                        modifier = Modifier.weight(1f)
+                        useFahrenheit = useFahrenheit
                     )
-                    LiveRadarCard(
-                        snapshot = snapshot,
-                        radarData = radarData,
-                        activeLayer = activeRadarLayer,
-                        useFahrenheit = useFahrenheit,
-                        onSelectLayer = onSelectRadarLayer,
-                        modifier = Modifier.weight(1.1f)
+                } else {
+                    WeatherHeroCard(snapshot = snapshot, useFahrenheit = useFahrenheit)
+                    HourlyTemperatureSplineCard(
+                        hourly = snapshot.hourlyForecast,
+                        useFahrenheit = useFahrenheit
                     )
-                }
-
-                ExtrasControlStrip(
-                    viewSettings = viewSettings,
-                    onToggleExpandAll = onToggleExpandAll,
-                    onOpenSettings = onOpenSettings
-                )
-
-                if (viewSettings.activeProCount > 0) {
-                    CollapsibleSectionDrawer(
-                        title = "✨ Pro-Extras & Strecken-Wetter",
-                        subtitle = viewSettings.activeProSummary,
-                        expanded = viewSettings.proExpanded,
-                        testTagPrefix = "pro_extras_wide",
-                        onToggle = onToggleProExpanded
-                    ) {
-                        WeatherProSuiteSection(
-                            insights = proInsights,
-                            currentLocationName = snapshot.location.name,
-                            favoritePlaces = favoritePlaces,
-                            favoritesWeather = favoritesWeather,
-                            routeWeather = routeWeather,
-                            useFahrenheit = useFahrenheit,
-                            viewSettings = viewSettings,
-                            onToggleCurrentFavorite = onToggleCurrentFavorite,
-                            onAddFavoriteByQuery = onAddFavoriteByQuery,
-                            onSelectFavorite = onSelectFavorite,
-                            onRemoveFavorite = onRemoveFavorite,
-                            onRouteStartChange = onRouteStartChange,
-                            onRouteEndChange = onRouteEndChange,
-                            onSwapRoute = onSwapRoute,
-                            onSelectRouteDepartOffset = onSelectRouteDepartOffset,
-                            onQuickCheckRouteTo = onQuickCheckRouteTo,
-                            onCheckRouteWeather = onCheckRouteWeather
-                        )
-                    }
-                }
-
-                if (viewSettings.showDetails) {
-                    CollapsibleSectionDrawer(
-                        title = "📊 Detail-Grafiken & Atmosphäre",
-                        subtitle = "Wind & Böen · Sonnenverlauf · UV-Index · Luftfeuchte · Luftdruck",
-                        expanded = viewSettings.detailsExpanded,
-                        testTagPrefix = "detail_graphics_wide",
-                        onToggle = onToggleDetailsExpanded
-                    ) {
-                        GraphicsGridSection(snapshot = snapshot)
-                    }
+                    DailyForecastCard(
+                        daily = snapshot.dailyForecast,
+                        currentTempC = snapshot.currentTempC,
+                        useFahrenheit = useFahrenheit
+                    )
                 }
 
                 FriendsFooterRow(
@@ -720,53 +890,14 @@ private fun WeatherDashboardContent(
                     onOpenAdmin = onOpenAdmin
                 )
             }
-        } else {
-            // Mobile-first vertical scroll in exact user order: 1 -> 2 -> 3 -> 4 -> Details
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = 600.dp)
-                    .align(Alignment.TopCenter),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                if (showConsentCard) {
-                    FriendsPrivacyConsentCard(
-                        onAccept = onAcceptConsent,
-                        onEssentialOnly = onDeclineConsent
-                    )
-                }
 
-                if (showPushOnboardingBanner) {
-                    PushOnboardingBanner(
-                        onEnablePush = onEnablePush,
-                        onDismiss = onDismissPushBanner
-                    )
-                }
-
+            WetterBlickTab.RADAR -> {
                 if (upcomingHazard != null) {
                     UpcomingHazardBanner(
                         hazard = upcomingHazard,
                         onOpenSettings = onOpenAlerts
                     )
                 }
-
-                // Bereich 1 (ganz oben): Aktuelle Temperatur inkl. 24h-Spruch direkt oberhalb
-                WeatherHeroCard(snapshot = snapshot, useFahrenheit = useFahrenheit)
-
-                // Bereich 2 (als Zweites): 24-Stunden-Ansicht
-                HourlyTemperatureSplineCard(
-                    hourly = snapshot.hourlyForecast,
-                    useFahrenheit = useFahrenheit
-                )
-
-                // Bereich 3 (als Drittes): Wochenansicht
-                DailyForecastCard(
-                    daily = snapshot.dailyForecast,
-                    currentTempC = snapshot.currentTempC,
-                    useFahrenheit = useFahrenheit
-                )
-
-                // Bereich 4 (als Viertes): Wetterkarte heute
                 LiveRadarCard(
                     snapshot = snapshot,
                     radarData = radarData,
@@ -774,59 +905,42 @@ private fun WeatherDashboardContent(
                     useFahrenheit = useFahrenheit,
                     onSelectLayer = onSelectRadarLayer
                 )
+                PressureAndCloudsRow(
+                    pressureHpa = snapshot.pressureHpa,
+                    cloudCoverPercent = snapshot.cloudCoverPercent
+                )
+            }
 
-                ExtrasControlStrip(
+            WetterBlickTab.TRAVEL -> {
+                TravelSuiteSection(
+                    currentLocationName = snapshot.location.name,
+                    favoritePlaces = favoritePlaces,
+                    favoritesWeather = favoritesWeather,
+                    routeWeather = routeWeather,
+                    useFahrenheit = useFahrenheit,
                     viewSettings = viewSettings,
-                    onToggleExpandAll = onToggleExpandAll,
-                    onOpenSettings = onOpenSettings
+                    onToggleCurrentFavorite = onToggleCurrentFavorite,
+                    onAddFavoriteByQuery = onAddFavoriteByQuery,
+                    onSelectFavorite = onSelectFavorite,
+                    onRemoveFavorite = onRemoveFavorite,
+                    onRouteStartChange = onRouteStartChange,
+                    onRouteEndChange = onRouteEndChange,
+                    onSwapRoute = onSwapRoute,
+                    onSelectRouteDepartOffset = onSelectRouteDepartOffset,
+                    onQuickCheckRouteTo = onQuickCheckRouteTo,
+                    onCheckRouteWeather = onCheckRouteWeather
                 )
+            }
 
-                if (viewSettings.activeProCount > 0) {
-                    CollapsibleSectionDrawer(
-                        title = "✨ Pro-Extras & Strecken-Wetter",
-                        subtitle = viewSettings.activeProSummary,
-                        expanded = viewSettings.proExpanded,
-                        testTagPrefix = "pro_extras",
-                        onToggle = onToggleProExpanded
-                    ) {
-                        WeatherProSuiteSection(
-                            insights = proInsights,
-                            currentLocationName = snapshot.location.name,
-                            favoritePlaces = favoritePlaces,
-                            favoritesWeather = favoritesWeather,
-                            routeWeather = routeWeather,
-                            useFahrenheit = useFahrenheit,
-                            viewSettings = viewSettings,
-                            onToggleCurrentFavorite = onToggleCurrentFavorite,
-                            onAddFavoriteByQuery = onAddFavoriteByQuery,
-                            onSelectFavorite = onSelectFavorite,
-                            onRemoveFavorite = onRemoveFavorite,
-                            onRouteStartChange = onRouteStartChange,
-                            onRouteEndChange = onRouteEndChange,
-                            onSwapRoute = onSwapRoute,
-                            onSelectRouteDepartOffset = onSelectRouteDepartOffset,
-                            onQuickCheckRouteTo = onQuickCheckRouteTo,
-                            onCheckRouteWeather = onCheckRouteWeather
-                        )
-                    }
-                }
-
+            WetterBlickTab.MODELS -> {
+                ModelsDetailSuiteSection(
+                    insights = proInsights,
+                    useFahrenheit = useFahrenheit,
+                    viewSettings = viewSettings
+                )
                 if (viewSettings.showDetails) {
-                    CollapsibleSectionDrawer(
-                        title = "📊 Detail-Grafiken & Atmosphäre",
-                        subtitle = "Wind & Böen · Sonnenverlauf · UV-Index · Luftfeuchte · Luftdruck",
-                        expanded = viewSettings.detailsExpanded,
-                        testTagPrefix = "detail_graphics",
-                        onToggle = onToggleDetailsExpanded
-                    ) {
-                        GraphicsGridSection(snapshot = snapshot)
-                    }
+                    GraphicsGridSection(snapshot = snapshot)
                 }
-
-                FriendsFooterRow(
-                    onOpenPrivacyNotice = onOpenPrivacyNotice,
-                    onOpenAdmin = onOpenAdmin
-                )
             }
         }
     }

@@ -52,9 +52,15 @@
     body {
       background: radial-gradient(circle at 18% 0%, var(--bg-top) 0%, var(--bg-mid) 46%, var(--bg-bottom) 100%);
       background-attachment: fixed;
-      padding: 12px 12px 38px;
+      padding: 12px 12px 96px;
       display: flex;
       justify-content: center;
+    }
+
+    @media (min-width: 820px) {
+      body {
+        padding: 16px 18px 44px;
+      }
     }
 
     .app {
@@ -168,7 +174,7 @@
       to { transform: rotate(360deg); }
     }
 
-    /* Street & Address Search */
+    /* Street & Address Search (collapsible drawer in v1.19) */
     .search-wrapper {
       position: relative;
       display: flex;
@@ -177,8 +183,24 @@
     }
 
     .search-row {
-      display: flex;
+      display: none;
       gap: 8px;
+    }
+
+    .search-wrapper.open .search-row {
+      display: flex;
+      animation: fadeSlideIn 0.18s ease-out;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .icon-btn.search-active {
+      border-color: rgba(255, 181, 71, 0.7);
+      background: rgba(255, 181, 71, 0.2);
+      color: #fde68a;
     }
 
     .search-input-box {
@@ -1382,7 +1404,8 @@
     .radar-stage {
       position: relative;
       width: 100%;
-      height: 330px;
+      height: 410px;
+      min-height: 360px;
       border-radius: 20px;
       overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.2);
@@ -1390,6 +1413,12 @@
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
+    }
+
+    @media (min-width: 820px) {
+      .radar-stage {
+        height: 470px;
+      }
     }
 
     #radarMapCanvas {
@@ -2272,12 +2301,34 @@
     }
 
     .humor-quote-text {
-      font-size: 13.8px;
-      line-height: 1.44;
+      font-size: 13.4px;
+      line-height: 1.42;
       font-weight: 600;
       color: #ffffff;
       letter-spacing: -0.005em;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.38);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .hero-humor-box {
+      cursor: pointer;
+    }
+
+    .hero-humor-box.expanded .humor-quote-text {
+      display: block;
+      -webkit-line-clamp: unset;
+      overflow: visible;
+    }
+
+    .humor-expand-hint {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #7dd3fc;
+      margin-left: 6px;
+      opacity: 0.85;
     }
 
     /* PROMINENT SETTINGS BUTTON & COLLAPSIBLE DRAWERS (v1.16) */
@@ -2533,6 +2584,359 @@
       font-weight: 700;
       cursor: pointer;
     }
+
+    /* =====================================================================
+       v1.19: 4-TAB NAVIGATION, DECISION STRIP & MULTI-MODEL COMPARISON CHART
+       ===================================================================== */
+    .main-tab-bar {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      z-index: 70;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 6px;
+      border-radius: 24px;
+      background: rgba(8, 17, 34, 0.92);
+      border: 1px solid rgba(125, 211, 252, 0.24);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    @media (min-width: 820px) {
+      .main-tab-bar {
+        position: sticky;
+        top: 10px;
+        left: auto;
+        right: auto;
+        bottom: auto;
+        border-radius: 20px;
+        padding: 5px;
+        background: rgba(9, 19, 38, 0.86);
+      }
+    }
+
+    .main-tab-btn {
+      min-height: 48px;
+      padding: 6px 4px;
+      border-radius: 18px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    @media (min-width: 820px) {
+      .main-tab-btn {
+        min-height: 44px;
+        flex-direction: row;
+        gap: 7px;
+        font-size: 13px;
+        border-radius: 15px;
+      }
+    }
+
+    .main-tab-btn:active {
+      transform: scale(0.96);
+    }
+
+    .main-tab-icon {
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .main-tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(255, 181, 71, 0.18));
+      border-color: rgba(125, 211, 252, 0.52);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.18);
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* Today Decision Strip ("Heute wichtig") */
+    .decision-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .decision-pill {
+      min-height: 60px;
+      padding: 9px 10px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(155deg, rgba(16, 30, 56, 0.84), rgba(9, 18, 34, 0.88));
+      color: var(--text);
+      text-align: left;
+      font: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .decision-pill:active {
+      transform: scale(0.97);
+    }
+
+    .decision-pill-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .decision-pill-val {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .decision-pill.good {
+      border-color: rgba(52, 211, 153, 0.42);
+      background: linear-gradient(155deg, rgba(12, 46, 44, 0.78), rgba(8, 22, 34, 0.88));
+    }
+    .decision-pill.good .decision-pill-val { color: #a7f3d0; }
+
+    .decision-pill.warn {
+      border-color: rgba(251, 191, 36, 0.48);
+      background: linear-gradient(155deg, rgba(56, 38, 12, 0.78), rgba(16, 20, 34, 0.88));
+    }
+    .decision-pill.warn .decision-pill-val { color: #fde68a; }
+
+    .decision-pill.high {
+      border-color: rgba(248, 113, 113, 0.55);
+      background: linear-gradient(155deg, rgba(64, 18, 26, 0.8), rgba(16, 18, 32, 0.88));
+    }
+    .decision-pill.high .decision-pill-val { color: #fecaca; }
+
+    /* Multi-Model Comparison Chart (v1.19) */
+    .model-verdict-box {
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      background: rgba(16, 185, 129, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .model-verdict-box.warn {
+      border-color: rgba(251, 191, 36, 0.48);
+      background: rgba(245, 158, 11, 0.14);
+    }
+
+    .model-verdict-box.high {
+      border-color: rgba(248, 113, 113, 0.52);
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    .model-verdict-box strong {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .model-verdict-box span {
+      font-size: 12px;
+      color: #dbeafe;
+      line-height: 1.4;
+    }
+
+    .model-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .model-segmented {
+      display: inline-flex;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .model-seg-btn {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .model-seg-btn.active {
+      background: rgba(56, 189, 248, 0.26);
+      color: #ffffff;
+    }
+
+    .model-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .model-filter-chip {
+      min-height: 34px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .model-filter-chip.active {
+      border-color: rgba(125, 211, 252, 0.65);
+      background: rgba(56, 189, 248, 0.22);
+      color: #ffffff;
+    }
+
+    .model-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .model-chart-wrap {
+      width: 100%;
+      height: 210px;
+      border-radius: 16px;
+      background: rgba(6, 14, 28, 0.64);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 6px;
+    }
+
+    #modelCompareCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .model-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .model-summary-box {
+      padding: 10px 11px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .model-summary-name {
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .model-summary-temp {
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .model-summary-rain {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .model-guide-box {
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11.8px;
+      color: #dbeafe;
+      line-height: 1.42;
+    }
+
+    .model-guide-box strong {
+      color: #ffffff;
+      font-size: 12.2px;
+    }
+
+    .radar-quick-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .radar-stat-pill {
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .radar-stat-pill span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .radar-stat-pill strong {
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffffff;
+    }
   </style>
 </head>
 <body>
@@ -2540,10 +2944,14 @@
     <header class="topbar">
       <div class="brand">
         <h1>WetterBlick <span class="live-badge" id="sourceBadge">HD Live</span></h1>
-        <div class="privacy-sub">Hyperlokal &middot; Stra&szlig;engenau &middot; <span id="headerVersionTag">v1.18</span></div>
+        <div class="privacy-sub">Hyperlokal &middot; Stra&szlig;engenau &middot; <span id="headerVersionTag">v1.19</span></div>
       </div>
 
       <div class="topbar-actions">
+        <button class="icon-btn" id="searchToggleBtn" type="button" aria-label="Ort oder Stra&szlig;e suchen" aria-expanded="false" aria-controls="searchWrapper">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <span>Suche</span>
+        </button>
         <button class="icon-btn settings-highlight" id="openSettingsBtn" type="button" aria-label="Ansicht und Einstellungen &ouml;ffnen">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
           <span>Einstellungen</span>
@@ -2593,7 +3001,7 @@
       <button class="sound-play-btn" id="openAlertsFromBannerBtn" type="button">Einstellungen</button>
     </section>
 
-    <section class="search-wrapper" aria-label="Stra&szlig;en- und Ortssuche">
+    <section class="search-wrapper" id="searchWrapper" aria-label="Stra&szlig;en- und Ortssuche">
       <div class="search-row">
         <div class="search-input-box">
           <input id="cityInput" type="search" autocomplete="off" placeholder="Stra&szlig;e, Bezirk oder Ort (AT &middot; DE &middot; Europa, z. B. Graz, M&uuml;nchen)...">
@@ -2605,10 +3013,47 @@
       <div class="status-banner" id="statusBanner" role="status"></div>
     </section>
 
+    <!-- 4-TAB HAUPTNAVIGATION (Wetter, Radar, Unterwegs, Modelle) -->
+    <nav class="main-tab-bar" id="mainTabBar" role="tablist" aria-label="Hauptnavigation">
+      <button class="main-tab-btn active" id="tabBtnWeather" data-tab="weather" type="button" role="tab" aria-selected="true" aria-controls="tabPanelWeather">
+        <span class="main-tab-icon">&#9925;</span>
+        <span>Wetter</span>
+      </button>
+      <button class="main-tab-btn" id="tabBtnRadar" data-tab="radar" type="button" role="tab" aria-selected="false" aria-controls="tabPanelRadar">
+        <span class="main-tab-icon">&#128506;&#65039;</span>
+        <span>Radar</span>
+      </button>
+      <button class="main-tab-btn" id="tabBtnTravel" data-tab="travel" type="button" role="tab" aria-selected="false" aria-controls="tabPanelTravel">
+        <span class="main-tab-icon">&#128663;</span>
+        <span>Unterwegs</span>
+      </button>
+      <button class="main-tab-btn" id="tabBtnModels" data-tab="models" type="button" role="tab" aria-selected="false" aria-controls="tabPanelModels">
+        <span class="main-tab-icon">&#128202;</span>
+        <span>Modelle</span>
+      </button>
+    </nav>
+
     <div class="dashboard">
-      <!-- HAUPTANSICHT IN EXAKTER REIHENFOLGE: 1. Temperatur + 24h-Spruch -> 2. 24-Stunden -> 3. Woche -> 4. Wetterkarte heute -->
-      <div class="primary-flow">
-        <!-- BEREICH 1: AKTUELLE TEMPERATUR + PEPPIGER 24-STUNDEN-WETTERSPUCH -->
+      <!-- TAB 1: RUHIGE HAUPTANSICHT (Heute wichtig -> Hero -> 24h -> 7 Tage) -->
+      <div class="tab-panel active" id="tabPanelWeather" role="tabpanel" aria-labelledby="tabBtnWeather">
+        <!-- HEUTE WICHTIG: 3-SEKUNDEN-ANTWORTZEILE -->
+        <section class="decision-strip" id="todayDecisionStrip" aria-label="Heute wichtig auf einen Blick">
+          <button class="decision-pill" id="decUmbrellaBtn" type="button" aria-label="Schirm-Check, tippen f&uuml;r Radar">
+            <span class="decision-pill-label">&#9748; Schirm</span>
+            <span class="decision-pill-val" id="decUmbrellaVal">Pr&uuml;fe...</span>
+          </button>
+          <button class="decision-pill" id="decIceBtn" type="button" aria-label="Auto-Eiskratz-Check, tippen f&uuml;r Details">
+            <span class="decision-pill-label">&#10052;&#65039; Auto / Eis</span>
+            <span class="decision-pill-val" id="decIceVal">Pr&uuml;fe...</span>
+          </button>
+          <button class="decision-pill" id="decDryBtn" type="button" aria-label="Beste trockene L&uuml;cke, tippen f&uuml;r Details">
+            <span class="decision-pill-label">&#128694; Beste L&uuml;cke</span>
+            <span class="decision-pill-val" id="decDryVal">--:--</span>
+          </button>
+        </section>
+
+        <div class="primary-flow">
+        <!-- BEREICH 1: AKTUELLE TEMPERATUR + KOMPAKTER 24-STUNDEN-WETTERSPUCH -->
         <section class="card hero-card" aria-label="Aktuelles Wetter">
           <canvas id="heroSceneCanvas" aria-hidden="true"></canvas>
           <div class="hero-scrim" aria-hidden="true"></div>
@@ -2630,7 +3075,7 @@
             </div>
 
             <div>
-              <!-- PEPPIGER 24-STUNDEN-WETTERSPUCH DIREKT OBERHALB DER TEMPERATUR + WHATSAPP SHARE-KARTE -->
+              <!-- KOMPAKTER 24-STUNDEN-WETTERSPUCH (TIPPEN ZUM AUFKLAPPEN) + WHATSAPP SHARE -->
               <div class="hero-humor-box" id="humorQuoteCard" aria-label="24-Stunden-Wetterausblick">
                 <div class="hero-humor-meta">
                   <div class="humor-badge">
@@ -2640,7 +3085,7 @@
                   <button class="hero-share-btn" id="shareQuoteCardBtn" type="button" aria-label="Wetter-Spruch als WhatsApp-Karte teilen">&#128228; Teilen</button>
                 </div>
                 <p class="humor-quote-text" id="humorQuoteText">Lade deinen Wetterspruch...</p>
-                <span class="humor-trend-mini" id="humor24hSummary">24h-Trend l&auml;dt...</span>
+                <span class="humor-trend-mini"><span id="humor24hSummary">24h-Trend l&auml;dt...</span><span class="humor-expand-hint" id="humorExpandHint">Tippen</span></span>
               </div>
 
               <div class="hero-main">
@@ -2713,8 +3158,11 @@
           </div>
           <div class="daily-list" id="dailyList"></div>
         </section>
+        </div>
+      </div>
 
-        <!-- BEREICH 4: WETTERKARTE HEUTE & LIVE-RADAR -->
+      <!-- TAB 2: LIVE-WETTERKARTE & RADAR IM VOLLFOKUS -->
+      <div class="tab-panel" id="tabPanelRadar" role="tabpanel" aria-labelledby="tabBtnRadar">
         <section class="card card-pad" id="liveRadarCard" aria-label="Wetterkarte vom heutigen Tag">
           <div class="card-header" style="margin-bottom:8px">
             <div class="card-title">
@@ -2764,140 +3212,27 @@
             <span id="radarLegendMax">Stark</span>
           </div>
         </section>
+
+        <section class="radar-quick-strip" aria-label="Aktuelle Radar-Eckdaten">
+          <div class="radar-stat-pill">
+            <span>Wind</span>
+            <strong id="radarQuickWindVal">-- km/h</strong>
+          </div>
+          <div class="radar-stat-pill">
+            <span>B&ouml;en</span>
+            <strong id="radarQuickGustVal">-- km/h</strong>
+          </div>
+          <div class="radar-stat-pill">
+            <span>Luftdruck</span>
+            <strong id="radarQuickPressureVal">-- hPa</strong>
+          </div>
+        </section>
       </div>
 
-      <!-- KOMPAKTE STEUERLEISTE FUER EXTRAS & EINSTELLUNGEN -->
-      <section class="extras-control-bar" aria-label="Ansicht und weitere Module">
-        <div class="extras-control-copy">
-          <strong>Weitere Wetter-Tools &amp; Detail-Grafiken</strong>
-          <span>Kompakt eingeklappt f&uuml;r schnelles Scrollen &middot; jederzeit aufklappbar</span>
-        </div>
-        <div class="extras-control-actions">
-          <button class="settings-pill-btn subtle" id="expandAllInlineBtn" type="button">Alle ausklappen</button>
-          <button class="settings-pill-btn" id="openSettingsInlineBtn" type="button">&#9881;&#65039; Einstellungen</button>
-        </div>
-      </section>
-
-      <!-- EINKLAPPBARE PRO-FEATURES: STRECKE, ORTE, REGENLUECKE, EISKRATZ, MODELL-CHECK & STERNENHIMMEL -->
-      <div class="drawer-shell" id="proDrawerSection">
-        <button class="drawer-toggle-btn" id="proDrawerToggleBtn" type="button" aria-expanded="false" aria-controls="proDrawerBody">
-          <div class="drawer-toggle-left">
-            <span class="drawer-toggle-title">&#10024; Pro-Extras &amp; Strecken-Wetter</span>
-            <span class="drawer-toggle-sub" id="proDrawerSummary">Strecken-Wetter &middot; Gespeicherte Orte &middot; Trockene L&uuml;cke &middot; Eiskratz &amp; Bio &middot; Schneegrenze &middot; Sterne</span>
-          </div>
-          <span class="drawer-toggle-pill" id="proDrawerStateBadge">Ausklappen &#9662;</span>
-        </button>
-
-        <div class="drawer-body" id="proDrawerBody">
-          <section class="pro-features-grid" id="proFeaturesGrid" aria-label="Profi-Wetter-Tools">
-        <!-- PRO 2: BESTE TROCKENE LUECKE -->
-        <article class="card card-pad" id="proDryWindowCard">
-          <div class="card-header">
-            <div class="card-title">
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-              <span>Beste trockene L&uuml;cke</span>
-            </div>
-            <span class="pro-badge good" id="dryWindowBadge">Gassi &amp; Rausgehen</span>
-          </div>
-          <div class="pro-hero-window">
-            <strong id="dryWindowTimeVal">--:-- &ndash; --:-- Uhr</strong>
-            <p id="dryWindowSummaryVal">Berechne das beste trockene Zeitfenster der n&auml;chsten 24 Stunden...</p>
-          </div>
-          <div class="pro-tip-row" style="margin-top:10px">
-            <span>&#129509;</span>
-            <span id="dryWindowOutfitVal">Kleidungstipp wird geladen...</span>
-          </div>
-        </article>
-
-        <!-- PRO 3: EISKRATZ- & KOPFSCHMERZ-BAROMETER -->
-        <article class="card card-pad" id="proDailyRiskCard">
-          <div class="card-header">
-            <div class="card-title">
-              <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
-              <span>Auto-Eiskratz &amp; Biowetter</span>
-            </div>
-            <span class="pro-badge" id="bioHeaderBadge">Alltags-Check</span>
-          </div>
-          <div class="pro-split-2">
-            <div class="pro-subbox">
-              <div class="pro-subbox-head">
-                <span>&#128663; Morgen fr&uuml;h</span>
-                <span class="pro-badge" id="iceRiskBadge">--</span>
-              </div>
-              <strong class="big" id="iceRiskTitle">--</strong>
-              <p id="iceRiskAdvice">Pr&uuml;fe Nachtfrost &amp; Taupunkt...</p>
-            </div>
-            <div class="pro-subbox">
-              <div class="pro-subbox-head">
-                <span>&#129504; Luftdruck &amp; Kopf</span>
-                <span class="pro-badge" id="bioRiskBadge">--</span>
-              </div>
-              <strong class="big" id="bioRiskTitle">--</strong>
-              <p id="bioRiskAdvice">Analysiere 24h-Luftdruck-Spr&uuml;nge...</p>
-            </div>
-          </div>
-        </article>
-
-        <!-- PRO 4: PROGNOSE-SICHERHEIT & SCHNEEFALLGRENZE -->
-        <article class="card card-pad" id="proConfidenceCard">
-          <div class="card-header">
-            <div class="card-title">
-              <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-              <span>Prognose-Sicherheit &amp; Schnee</span>
-            </div>
-            <span class="pro-badge good" id="confidenceBadge">--%</span>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:10px">
-            <div class="pro-meter-track"><div class="pro-meter-fill" id="confidenceBar" style="width:85%"></div></div>
-            <div class="pro-model-chips" id="modelCompareChips">
-              <span class="pro-model-chip" id="modelIconChip">ICON: --</span>
-              <span class="pro-model-chip" id="modelEcmwfChip">ECMWF: --</span>
-              <span class="pro-model-chip" id="modelGeoChip">GeoSphere: --</span>
-            </div>
-            <div class="pro-split-2">
-              <div class="pro-subbox">
-                <div class="pro-subbox-head"><span>&#10052; Schneefallgrenze</span></div>
-                <strong class="big" id="snowlineVal">-- m</strong>
-                <p>Schnee-Niveau in deiner Region</p>
-              </div>
-              <div class="pro-subbox">
-                <div class="pro-subbox-head"><span>&#127956; Nullgradgrenze</span></div>
-                <strong class="big" id="freezingLevelVal">-- m</strong>
-                <p>Aktuelle 0&deg;C-H&ouml;hengrenze</p>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- PRO 7: STERNENHIMMEL, GOLDENE STUNDE & HEUTE VOR 1 JAHR -->
-        <article class="card card-pad" id="proSkyHistoryCard">
-          <div class="card-header">
-            <div class="card-title">
-              <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></svg>
-              <span>Himmel, Licht &amp; Zeitreise</span>
-            </div>
-            <span class="pro-badge" id="stargazeScoreBadge">Sterne --%</span>
-          </div>
-          <div class="pro-split-2">
-            <div class="pro-subbox">
-              <div class="pro-subbox-head"><span>&#128248; Goldene Stunde</span></div>
-              <strong class="big" id="goldenEveningVal">--:-- &ndash; --:--</strong>
-              <p id="goldenMorningVal">Morgens: --:-- &ndash; --:--</p>
-            </div>
-            <div class="pro-subbox">
-              <div class="pro-subbox-head"><span>&#10024; Sternengucker</span></div>
-              <strong class="big" id="stargazeLabelVal">--</strong>
-              <p id="stargazeDetailVal">Wolken &amp; Sichtweite werden geladen...</p>
-            </div>
-          </div>
-          <div class="pro-tip-row" style="margin-top:10px">
-            <span>&#9203;</span>
-            <span id="historyCompareVal">Heute vor 1 Jahr wird aus dem Klimaarchiv geladen...</span>
-          </div>
-        </article>
-
+      <!-- TAB 3: UNTERWEGS (STRECKEN-WETTER + LIEBLINGSORTE & WOCHENEND-CHECK) -->
+      <div class="tab-panel" id="tabPanelTravel" role="tabpanel" aria-labelledby="tabBtnTravel">
         <!-- PRO 8: STRECKEN-WETTER (WEGSTRECKE ZWISCHEN ZWEI ORTEN ABCHECKEN) -->
-        <article class="card card-pad pro-span-2" id="proRouteCard">
+        <article class="card card-pad" id="proRouteCard">
           <div class="card-header">
             <div class="card-title">
               <svg viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"></circle><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path><circle cx="18" cy="5" r="3"></circle></svg>
@@ -2930,7 +3265,7 @@
         </article>
 
         <!-- PRO 6: MEHRERE ORTE SPEICHERN & WOCHENEND-SONNEN-CHECK -->
-        <article class="card card-pad pro-span-2" id="proFavoritesCard">
+        <article class="card card-pad" id="proFavoritesCard">
           <div class="card-header">
             <div class="card-title">
               <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
@@ -2945,12 +3280,182 @@
           <div class="fav-winner-banner" id="favWinnerBanner" style="margin-top:10px">Lade Wochenend-Vergleich deiner gespeicherten Orte...</div>
           <div class="fav-grid" id="favPlacesGrid" style="margin-top:10px"></div>
         </article>
-          </section>
-        </div>
       </div>
 
-      <!-- EINKLAPPBARE DETAIL-GRAFIKEN UNTERHALB DER 4 HAUPTBEREICHE -->
-      <div class="drawer-shell" id="detailsDrawerSection">
+      <!-- TAB 4: MODELLE & PROFI-DETAILS (MULTI-MODELL-CHART + ALLTAGS-CHECKS + ATMOSPHAERE) -->
+      <div class="tab-panel" id="tabPanelModels" role="tabpanel" aria-labelledby="tabBtnModels">
+        <!-- MULTI-MODELL-VERGLEICH (INCA 1km · ICON-D2 · ECMWF · AROME) -->
+        <article class="card card-pad" id="proConfidenceCard">
+          <div class="card-header">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              <span>Multi-Modell-Vergleich (36 Std.)</span>
+            </div>
+            <span class="pro-badge good" id="confidenceBadge">--%</span>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="model-verdict-box" id="modelVerdictBox">
+              <strong id="modelVerdictTitle">Vergleiche Wettermodelle...</strong>
+              <span id="modelVerdictDetail">Lade ICON-D2 (2,2 km), ECMWF (9 km) &amp; AROME (2,5 km) im direkten 36h-Overlay.</span>
+            </div>
+
+            <div class="pro-meter-track"><div class="pro-meter-fill" id="confidenceBar" style="width:85%"></div></div>
+
+            <div class="model-toolbar">
+              <div class="model-segmented" role="group" aria-label="Messgr&ouml;&szlig;e w&auml;hlen">
+                <button class="model-seg-btn active" id="modelMetricTempBtn" type="button">&#127777;&#65039; Temperatur</button>
+                <button class="model-seg-btn" id="modelMetricRainBtn" type="button">&#127783;&#65039; Regen (mm)</button>
+              </div>
+              <div class="model-filter-row" id="modelFilterChips" role="group" aria-label="Wettermodell filtern">
+                <button class="model-filter-chip active" data-model="all" type="button">Alle 3</button>
+                <button class="model-filter-chip" data-model="icon" type="button"><span class="model-dot" style="background:#38bdf8"></span>ICON-D2</button>
+                <button class="model-filter-chip" data-model="ecmwf" type="button"><span class="model-dot" style="background:#ffb547"></span>ECMWF</button>
+                <button class="model-filter-chip" data-model="arome" type="button"><span class="model-dot" style="background:#c4b5fd"></span>AROME</button>
+              </div>
+            </div>
+
+            <div class="model-chart-wrap">
+              <canvas id="modelCompareCanvas" aria-label="36-Stunden Multi-Modell-Vergleichsdiagramm"></canvas>
+            </div>
+
+            <div class="model-summary-grid">
+              <div class="model-summary-box">
+                <span class="model-summary-name" style="color:#38bdf8"><span class="model-dot" style="background:#38bdf8"></span>ICON-D2</span>
+                <span class="model-summary-temp" id="modelBoxIconTemp">--&deg;</span>
+                <span class="model-summary-rain" id="modelBoxIconRain">24h: -- mm</span>
+              </div>
+              <div class="model-summary-box">
+                <span class="model-summary-name" style="color:#ffb547"><span class="model-dot" style="background:#ffb547"></span>ECMWF</span>
+                <span class="model-summary-temp" id="modelBoxEcmwfTemp">--&deg;</span>
+                <span class="model-summary-rain" id="modelBoxEcmwfRain">24h: -- mm</span>
+              </div>
+              <div class="model-summary-box">
+                <span class="model-summary-name" style="color:#c4b5fd"><span class="model-dot" style="background:#c4b5fd"></span>AROME</span>
+                <span class="model-summary-temp" id="modelBoxAromeTemp">--&deg;</span>
+                <span class="model-summary-rain" id="modelBoxAromeRain">24h: -- mm</span>
+              </div>
+            </div>
+
+            <div class="pro-model-chips" id="modelCompareChips">
+              <span class="pro-model-chip" id="modelIconChip">ICON-D2: --</span>
+              <span class="pro-model-chip" id="modelEcmwfChip">ECMWF: --</span>
+              <span class="pro-model-chip" id="modelGeoChip">GeoSphere: --</span>
+            </div>
+
+            <div class="model-guide-box">
+              <strong>Welches Modell wof&uuml;r?</strong>
+              <span>&bull; <b>0&ndash;3 Std. (GeoSphere INCA 1&times;1 km):</b> Gr&uuml;ne Punkte in &Ouml;sterreich &ndash; echte Messstationen + Radar f&uuml;r lokale Schauer.</span>
+              <span>&bull; <b>3&ndash;48 Std. (ICON-D2 2,2 km &amp; AROME 2,5 km):</b> Feinste Alpen- &amp; Talaufl&ouml;sung f&uuml;r Gewitter, F&ouml;hn &amp; Schneegrenze.</span>
+              <span>&bull; <b>Tag 3&ndash;7 (ECMWF 9 km):</b> Weltweiter Trend-Meister f&uuml;r verl&auml;ssliche Gro&szlig;wetterlagen.</span>
+            </div>
+
+            <div class="pro-split-2">
+              <div class="pro-subbox">
+                <div class="pro-subbox-head"><span>&#10052; Schneefallgrenze</span></div>
+                <strong class="big" id="snowlineVal">-- m</strong>
+                <p>Schnee-Niveau in deiner Region</p>
+              </div>
+              <div class="pro-subbox">
+                <div class="pro-subbox-head"><span>&#127956; Nullgradgrenze</span></div>
+                <strong class="big" id="freezingLevelVal">-- m</strong>
+                <p>Aktuelle 0&deg;C-H&ouml;hengrenze</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ALLTAGS-TOOLS (TROCKENE LUECKE, EISKRATZ/BIO, HIMMEL/ZEITREISE) -->
+        <section class="pro-features-grid" id="proFeaturesGrid" aria-label="Profi-Wetter-Tools">
+          <!-- PRO 2: BESTE TROCKENE LUECKE -->
+          <article class="card card-pad" id="proDryWindowCard">
+            <div class="card-header">
+              <div class="card-title">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
+                <span>Beste trockene L&uuml;cke</span>
+              </div>
+              <span class="pro-badge good" id="dryWindowBadge">Gassi &amp; Rausgehen</span>
+            </div>
+            <div class="pro-hero-window">
+              <strong id="dryWindowTimeVal">--:-- &ndash; --:-- Uhr</strong>
+              <p id="dryWindowSummaryVal">Berechne das beste trockene Zeitfenster der n&auml;chsten 24 Stunden...</p>
+            </div>
+            <div class="pro-tip-row" style="margin-top:10px">
+              <span>&#129509;</span>
+              <span id="dryWindowOutfitVal">Kleidungstipp wird geladen...</span>
+            </div>
+          </article>
+
+          <!-- PRO 3: EISKRATZ- & KOPFSCHMERZ-BAROMETER -->
+          <article class="card card-pad" id="proDailyRiskCard">
+            <div class="card-header">
+              <div class="card-title">
+                <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+                <span>Auto-Eiskratz &amp; Biowetter</span>
+              </div>
+              <span class="pro-badge" id="bioHeaderBadge">Alltags-Check</span>
+            </div>
+            <div class="pro-split-2">
+              <div class="pro-subbox">
+                <div class="pro-subbox-head">
+                  <span>&#128663; Morgen fr&uuml;h</span>
+                  <span class="pro-badge" id="iceRiskBadge">--</span>
+                </div>
+                <strong class="big" id="iceRiskTitle">--</strong>
+                <p id="iceRiskAdvice">Pr&uuml;fe Nachtfrost &amp; Taupunkt...</p>
+              </div>
+              <div class="pro-subbox">
+                <div class="pro-subbox-head">
+                  <span>&#129504; Luftdruck &amp; Kopf</span>
+                  <span class="pro-badge" id="bioRiskBadge">--</span>
+                </div>
+                <strong class="big" id="bioRiskTitle">--</strong>
+                <p id="bioRiskAdvice">Analysiere 24h-Luftdruck-Spr&uuml;nge...</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- PRO 7: STERNENHIMMEL, GOLDENE STUNDE & HEUTE VOR 1 JAHR -->
+          <article class="card card-pad pro-span-2" id="proSkyHistoryCard">
+            <div class="card-header">
+              <div class="card-title">
+                <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></svg>
+                <span>Himmel, Licht &amp; Zeitreise</span>
+              </div>
+              <span class="pro-badge" id="stargazeScoreBadge">Sterne --%</span>
+            </div>
+            <div class="pro-split-2">
+              <div class="pro-subbox">
+                <div class="pro-subbox-head"><span>&#128248; Goldene Stunde</span></div>
+                <strong class="big" id="goldenEveningVal">--:-- &ndash; --:--</strong>
+                <p id="goldenMorningVal">Morgens: --:-- &ndash; --:--</p>
+              </div>
+              <div class="pro-subbox">
+                <div class="pro-subbox-head"><span>&#10024; Sternengucker</span></div>
+                <strong class="big" id="stargazeLabelVal">--</strong>
+                <p id="stargazeDetailVal">Wolken &amp; Sichtweite werden geladen...</p>
+              </div>
+            </div>
+            <div class="pro-tip-row" style="margin-top:10px">
+              <span>&#9203;</span>
+              <span id="historyCompareVal">Heute vor 1 Jahr wird aus dem Klimaarchiv geladen...</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- KOMPAKTE STEUERLEISTE FUER DETAIL-GRAFIKEN & EINSTELLUNGEN -->
+        <section class="extras-control-bar" aria-label="Ansicht und Detail-Grafiken">
+          <div class="extras-control-copy">
+            <strong>Atmosph&auml;ren-Grafiken &amp; Module</strong>
+            <span>Windfeld, Luftqualit&auml;t, Pollen, UV &amp; Sonne individuell ein- oder ausblenden</span>
+          </div>
+          <div class="extras-control-actions">
+            <button class="settings-pill-btn" id="openSettingsInlineBtn" type="button">&#9881;&#65039; Einstellungen</button>
+          </div>
+        </section>
+
+        <!-- EINKLAPPBARE DETAIL-GRAFIKEN INNERHALB DES MODELLE-TABS -->
+        <div class="drawer-shell" id="detailsDrawerSection">
         <button class="drawer-toggle-btn" id="detailsDrawerToggleBtn" type="button" aria-expanded="false" aria-controls="detailsDrawerBody">
           <div class="drawer-toggle-left">
             <span class="drawer-toggle-title">&#128202; Detail-Grafiken &amp; Atmosph&auml;re</span>
@@ -3162,13 +3667,14 @@
         </div>
       </div>
         </div>
+        </div>
       </div>
     </div>
 
     <footer class="footer-bar">
-      <div class="footer-note" id="coordsNote">GeoSphere Austria (1&times;1 km) &middot; DWD ICON-D2 &middot; Europa HD Live &middot; Privat f&uuml;r Freunde</div>
+      <div class="footer-note" id="coordsNote">GeoSphere Austria (1&times;1 km) &middot; DWD ICON-D2 &middot; ECMWF &middot; AROME &middot; Privat f&uuml;r Freunde</div>
       <div class="footer-links">
-        <span class="footer-link-btn" id="footerVersionTag" style="cursor:default;opacity:0.85">Version v1.18 (Build 18)</span>
+        <span class="footer-link-btn" id="footerVersionTag" style="cursor:default;opacity:0.85">Version v1.19 (Build 19)</span>
         <button class="footer-link-btn" id="footerSettingsBtn" type="button">&#9881;&#65039; Einstellungen</button>
         <button class="footer-link-btn" id="openCookiePrefsBtn" type="button">Datenschutz &amp; Cookies</button>
         <button class="footer-link-btn" id="openAdminBtn" type="button">&#128274; Admin-Statistik</button>
@@ -3243,7 +3749,7 @@
           <strong style="font-size:13px">Ger&auml;te- &amp; Cookie-Status</strong>
           <span style="font-size:12px;color:#9eb6d4" id="adminCookieStatus">Cookie-ID: --</span>
           <span style="font-size:12px;color:#9eb6d4" id="adminDataSource">Wetterquelle: --</span>
-          <span style="font-size:12px;color:#7dd3fc;font-weight:700" id="adminVersionVal">App-Version: v1.18 (Build 18)</span>
+          <span style="font-size:12px;color:#7dd3fc;font-weight:700" id="adminVersionVal">App-Version: v1.19 (Build 19)</span>
         </div>
 
         <div style="display:flex;flex-direction:column;gap:6px">
@@ -3473,8 +3979,8 @@
     (function () {
       "use strict";
 
-      var APP_VERSION = "v1.18";
-      var APP_BUILD = 18;
+      var APP_VERSION = "v1.19";
+      var APP_BUILD = 19;
       var STORAGE_KEY = "wetterblick_hd_v4";
       var VIEW_PREFS_KEY = "wetterblick_view_prefs_v1";
 
@@ -3488,6 +3994,7 @@
 
       var state = {
         useFahrenheit: false,
+        activeTab: "weather",
         location: null,
         snapshot: null,
         airQuality: null,
@@ -3503,6 +4010,19 @@
         pushBannerDismissed: false,
         periodicSyncSupported: false,
         lastWeatherFetchMs: 0,
+        modelComparison: {
+          metric: "temp",
+          filter: "all",
+          series: [],
+          conf: 85,
+          iconNowC: null,
+          ecmwfNowC: null,
+          aromeNowC: null,
+          iconRain24: 0,
+          ecmwfRain24: 0,
+          aromeRain24: 0,
+          geoActive: false
+        },
         alerts: {
           rain: true,
           snow: true,
@@ -3520,7 +4040,7 @@
           lastBgCheckMs: 0
         },
         view: {
-          proExpanded: false,
+          proExpanded: true,
           detailsExpanded: false,
           showRoute: true,
           showFavorites: true,
@@ -3696,36 +4216,19 @@
       function applyViewSettingsUi(redrawCanvases) {
         var v = state.view;
         var cardMap = [
-          { id: "proRouteCard", on: v.showRoute, label: "Strecke" },
-          { id: "proFavoritesCard", on: v.showFavorites, label: "Orte" },
-          { id: "proDryWindowCard", on: v.showDryWindow, label: "Trockene L\u00FCcke" },
-          { id: "proDailyRiskCard", on: v.showIceBio, label: "Eiskratz & Bio" },
-          { id: "proConfidenceCard", on: v.showConfidence, label: "Schneegrenze" },
-          { id: "proSkyHistoryCard", on: v.showSkyHistory, label: "Sterne" }
+          { id: "proRouteCard", on: v.showRoute },
+          { id: "proFavoritesCard", on: v.showFavorites },
+          { id: "proDryWindowCard", on: v.showDryWindow },
+          { id: "proDailyRiskCard", on: v.showIceBio },
+          { id: "proConfidenceCard", on: v.showConfidence },
+          { id: "proSkyHistoryCard", on: v.showSkyHistory }
         ];
-        var activeLabels = [];
+        var activeCount = 0;
         for (var i = 0; i < cardMap.length; i++) {
           var el = byId(cardMap[i].id);
           if (el) el.style.display = cardMap[i].on ? "" : "none";
-          if (cardMap[i].on) activeLabels.push(cardMap[i].label);
+          if (cardMap[i].on) activeCount++;
         }
-
-        var proSection = byId("proDrawerSection");
-        if (proSection) proSection.style.display = activeLabels.length > 0 ? "" : "none";
-
-        var proSummary = byId("proDrawerSummary");
-        if (proSummary) {
-          proSummary.textContent = activeLabels.length > 0
-            ? activeLabels.join(" \u00B7 ")
-            : "Alle Pro-Module in den Einstellungen ausgeblendet";
-        }
-
-        var proBody = byId("proDrawerBody");
-        var proToggle = byId("proDrawerToggleBtn");
-        var proBadge = byId("proDrawerStateBadge");
-        if (proBody) proBody.classList.toggle("open", !!v.proExpanded);
-        if (proToggle) proToggle.setAttribute("aria-expanded", v.proExpanded ? "true" : "false");
-        if (proBadge) proBadge.textContent = v.proExpanded ? "Einklappen \u25B4" : "Ausklappen \u25BE";
 
         var detSection = byId("detailsDrawerSection");
         if (detSection) detSection.style.display = v.showDetails ? "" : "none";
@@ -3737,14 +4240,8 @@
         if (detToggle) detToggle.setAttribute("aria-expanded", v.detailsExpanded ? "true" : "false");
         if (detBadge) detBadge.textContent = v.detailsExpanded ? "Einklappen \u25B4" : "Ausklappen \u25BE";
 
-        var bothOpen = (activeLabels.length === 0 || v.proExpanded) && (!v.showDetails || v.detailsExpanded);
-        var expandAllBtn = byId("expandAllInlineBtn");
-        if (expandAllBtn) {
-          expandAllBtn.textContent = bothOpen ? "Alle einklappen" : "Alle ausklappen";
-        }
-
-        var isCompact = !v.proExpanded && !v.detailsExpanded;
-        var isFull = v.proExpanded && v.detailsExpanded && activeLabels.length === 6 && v.showDetails;
+        var isCompact = !v.detailsExpanded;
+        var isFull = v.detailsExpanded && activeCount === 6 && v.showDetails;
         var compactBtn = byId("presetCompactBtn");
         var fullBtn = byId("presetFullBtn");
         if (compactBtn) compactBtn.classList.toggle("active", isCompact);
@@ -3769,6 +4266,77 @@
             if (typeof renderMoonPhase === "function") renderMoonPhase();
           });
         }
+      }
+
+      function toggleSearchDrawer(forceOpen) {
+        var wrap = byId("searchWrapper");
+        var btn = byId("searchToggleBtn");
+        if (!wrap) return;
+        var nextOpen = typeof forceOpen === "boolean" ? forceOpen : !wrap.classList.contains("open");
+        wrap.classList.toggle("open", nextOpen);
+        if (btn) {
+          btn.classList.toggle("search-active", nextOpen);
+          btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+        }
+        if (nextOpen) {
+          var inp = byId("cityInput");
+          if (inp) setTimeout(function () { inp.focus(); }, 40);
+        } else {
+          var dd = byId("searchDropdown");
+          if (dd) dd.classList.remove("open");
+        }
+      }
+
+      function switchMainTab(tabId, skipScroll) {
+        var validTabs = ["weather", "radar", "travel", "models"];
+        if (validTabs.indexOf(tabId) === -1) tabId = "weather";
+        state.activeTab = tabId;
+
+        var panelMap = {
+          weather: "tabPanelWeather",
+          radar: "tabPanelRadar",
+          travel: "tabPanelTravel",
+          models: "tabPanelModels"
+        };
+        var btnMap = {
+          weather: "tabBtnWeather",
+          radar: "tabBtnRadar",
+          travel: "tabBtnTravel",
+          models: "tabBtnModels"
+        };
+
+        validTabs.forEach(function (t) {
+          var p = byId(panelMap[t]);
+          var b = byId(btnMap[t]);
+          var active = t === tabId;
+          if (p) p.classList.toggle("active", active);
+          if (b) {
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+          }
+        });
+
+        if (!skipScroll) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        requestAnimationFrame(function () {
+          if (tabId === "weather" && state.snapshot) {
+            try { renderHourlyChart(); } catch (e) {}
+          } else if (tabId === "radar") {
+            radarState.lastStepMs = 0;
+          } else if (tabId === "models") {
+            try { renderModelComparisonChart(); } catch (e) {}
+            if (state.view.detailsExpanded && state.snapshot) {
+              var s = state.snapshot;
+              try { renderSunArc(s.sunProgress, s.sunrise, s.sunset); } catch (e) {}
+              try { renderMoonPhase(); } catch (e) {}
+              try { renderUvGauge(s.uvNow, s.uvMax); } catch (e) {}
+              try { renderAqiPrism(state.airQuality); } catch (e) {}
+              try { renderComfortRadar(s, state.airQuality); } catch (e) {}
+            }
+          }
+        });
       }
 
       /* =====================================================================
@@ -5432,6 +6000,8 @@
           }
         }
 
+        var decDryText = "--:--";
+        var decDryTone = "good";
         if (bestStart >= 0 && bestLen >= 1) {
           var sumT = 0;
           maxR = 0;
@@ -5449,6 +6019,8 @@
             ? ("Kein Regen in Sicht! Mildeste Phase zum Rausgehen: " + startLbl + " \u2013 " + endLbl + " Uhr (\u00D8 " + fmtTemp(bestAvgT) + ").")
             : ("Beste trockene L\u00FCcke: " + bestLen + " Std. ohne Regen (max. " + maxR + "% Risiko, \u00D8 " + fmtTemp(bestAvgT) + ").");
           byId("dryWindowOutfitVal").textContent = proOutfitTip(bestAvgT, false);
+          decDryText = allDry ? "Ganzer Tag" : (startLbl.slice(0, 2) + "\u2013" + endLbl.slice(0, 2) + " Uhr");
+          decDryTone = "good";
         } else {
           var leastIdx = 0;
           for (var w = 1; w < hrs.length; w++) if (hrs[w].rainChance < hrs[leastIdx].rainChance) leastIdx = w;
@@ -5458,6 +6030,8 @@
           byId("dryWindowBadge").className = "pro-badge warn";
           byId("dryWindowSummaryVal").textContent = "Kaum echte Regenpause \u2013 geringstes Risiko um " + pt.label + " Uhr (" + pt.rainChance + "%).";
           byId("dryWindowOutfitVal").textContent = proOutfitTip(pt.tempC, true);
+          decDryText = pt.label + " Uhr";
+          decDryTone = "warn";
         }
 
         // 2) Ice Scraper & Bioweather Pressure Barometer
@@ -5473,21 +6047,65 @@
           if (pt.rainChance >= 35 || isWetWmoCode(pt.code)) hadWet = true;
         });
 
+        var decIceText = "Scheiben frei";
+        var decIceTone = "good";
         if (minNightT <= 0.5 && (minSpread <= 2.4 || hadWet || s.humidity >= 78)) {
           byId("iceRiskBadge").textContent = "+7 Min.";
           byId("iceRiskBadge").className = "pro-badge high";
           byId("iceRiskTitle").textContent = "Sicher Eiskratzen!";
           byId("iceRiskAdvice").textContent = "Nachtfrost (" + fmtTemp(minNightT) + ") + feuchte Luft: Morgen fr\u00FCh Zeit f\u00FCrs Kratzen & Glatteis einplanen.";
+          decIceText = "Eiskratzen!";
+          decIceTone = "high";
         } else if (minNightT <= 2.2 && (minSpread <= 2.8 || s.humidity >= 80)) {
           byId("iceRiskBadge").textContent = "+3 Min.";
           byId("iceRiskBadge").className = "pro-badge warn";
           byId("iceRiskTitle").textContent = "Reif m\u00F6glich";
           byId("iceRiskAdvice").textContent = "Tiefstwert " + fmtTemp(minNightT) + " nahe Taupunkt \u2013 Scheiben k\u00F6nnen morgens leicht angefroren sein.";
+          decIceText = "Reif m\u00F6glich";
+          decIceTone = "warn";
         } else {
           byId("iceRiskBadge").textContent = "Frei";
           byId("iceRiskBadge").className = "pro-badge good";
           byId("iceRiskTitle").textContent = "Kein Eiskratzen";
           byId("iceRiskAdvice").textContent = "Freie Scheiben erwartet (Tiefstwert " + fmtTemp(minNightT) + ") \u2013 einfach einsteigen & losfahren.";
+          decIceText = "Scheiben frei";
+          decIceTone = "good";
+        }
+
+        // Today Decision Strip ("Heute wichtig")
+        var maxRainNext12 = s.rainChance || 0;
+        var rainStartLbl = "";
+        for (var rIdx = 0; rIdx < Math.min(12, hrs.length); rIdx++) {
+          if (hrs[rIdx].rainChance > maxRainNext12) maxRainNext12 = hrs[rIdx].rainChance;
+          if (!rainStartLbl && (hrs[rIdx].rainChance >= 40 || isWetWmoCode(hrs[rIdx].code))) {
+            rainStartLbl = hrs[rIdx].label;
+          }
+        }
+        var decUmbBtn = byId("decUmbrellaBtn");
+        var decUmbVal = byId("decUmbrellaVal");
+        if (decUmbBtn && decUmbVal) {
+          if (maxRainNext12 >= 55) {
+            decUmbVal.textContent = rainStartLbl ? ("Ab " + rainStartLbl + " Uhr") : ("Schirm (" + maxRainNext12 + "%)");
+            decUmbBtn.className = "decision-pill high";
+          } else if (maxRainNext12 >= 30) {
+            decUmbVal.textContent = "M\u00F6glich (" + maxRainNext12 + "%)";
+            decUmbBtn.className = "decision-pill warn";
+          } else {
+            decUmbVal.textContent = "Kein Schirm";
+            decUmbBtn.className = "decision-pill good";
+          }
+        }
+        var decIceBtn = byId("decIceBtn");
+        var decIceVal = byId("decIceVal");
+        if (decIceBtn && decIceVal) {
+          decIceVal.textContent = decIceText;
+          decIceBtn.className = "decision-pill " + decIceTone;
+        }
+        var decDryBtn = byId("decDryBtn");
+        var decDryVal = byId("decDryVal");
+        if (decDryBtn && decDryVal) {
+          decDryVal.textContent = decDryText;
+          decDryBtn.className = "decision-pill " + decDryTone;
         }
 
         var minP = 9999, maxP = 0;
@@ -5545,53 +6163,327 @@
         updateFavoriteToggleButton();
       }
 
+      function fmtMm(mm) {
+        return (Math.max(0, Number(mm) || 0)).toFixed(1).replace(".", ",") + " mm";
+      }
+
+      function renderModelComparisonChart() {
+        var canvas = byId("modelCompareCanvas");
+        if (!canvas) return;
+        var setup = setupHiDpiCanvas(canvas);
+        if (!setup.visible) return;
+        var ctx = setup.ctx;
+        var w = setup.w;
+        var h = setup.h;
+        ctx.clearRect(0, 0, w, h);
+
+        var mc = state.modelComparison;
+        var series = mc && mc.series ? mc.series : [];
+        if (!series.length) {
+          ctx.fillStyle = "rgba(186, 230, 253, 0.72)";
+          ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("Lade Modell-Kurven (ICON-D2 \u00B7 ECMWF \u00B7 AROME)...", w / 2, h / 2);
+          return;
+        }
+
+        var isRain = mc.metric === "rain";
+        var filter = mc.filter || "all";
+        var padL = 36, padR = 12, padT = 16, padB = 26;
+        var plotW = Math.max(20, w - padL - padR);
+        var plotH = Math.max(20, h - padT - padB);
+
+        var showIcon = filter === "all" || filter === "icon";
+        var showEcmwf = filter === "all" || filter === "ecmwf";
+        var showArome = filter === "all" || filter === "arome";
+
+        var vals = [];
+        series.forEach(function (pt) {
+          if (isRain) {
+            if (showIcon && pt.iconRain !== null) vals.push(pt.iconRain);
+            if (showEcmwf && pt.ecmwfRain !== null) vals.push(pt.ecmwfRain);
+            if (showArome && pt.aromeRain !== null) vals.push(pt.aromeRain);
+            if (pt.incaRain !== null) vals.push(pt.incaRain);
+          } else {
+            if (showIcon && pt.iconTemp !== null) vals.push(state.useFahrenheit ? (pt.iconTemp * 9 / 5 + 32) : pt.iconTemp);
+            if (showEcmwf && pt.ecmwfTemp !== null) vals.push(state.useFahrenheit ? (pt.ecmwfTemp * 9 / 5 + 32) : pt.ecmwfTemp);
+            if (showArome && pt.aromeTemp !== null) vals.push(state.useFahrenheit ? (pt.aromeTemp * 9 / 5 + 32) : pt.aromeTemp);
+            if (pt.incaTemp !== null) vals.push(state.useFahrenheit ? (pt.incaTemp * 9 / 5 + 32) : pt.incaTemp);
+          }
+        });
+
+        var minV = isRain ? 0 : (vals.length ? Math.min.apply(null, vals) - 1.5 : 0);
+        var maxV = isRain ? Math.max(2.0, vals.length ? Math.max.apply(null, vals) * 1.18 : 2.0) : (vals.length ? Math.max.apply(null, vals) + 1.5 : 15);
+        if (maxV - minV < 1) { maxV = minV + 2; }
+
+        function xAt(i) {
+          return padL + (series.length > 1 ? (i / (series.length - 1)) * plotW : 0);
+        }
+        function yAt(v) {
+          var norm = (v - minV) / (maxV - minV);
+          return padT + plotH - Math.max(0, Math.min(1, norm)) * plotH;
+        }
+
+        // Subtle horizontal grid + Y labels
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+        ctx.lineWidth = 1;
+        ctx.fillStyle = "rgba(158, 182, 212, 0.85)";
+        ctx.font = "600 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        for (var g = 0; g <= 3; g++) {
+          var gv = minV + (maxV - minV) * (g / 3);
+          var gy = yAt(gv);
+          ctx.beginPath();
+          ctx.moveTo(padL, gy);
+          ctx.lineTo(w - padR, gy);
+          ctx.stroke();
+          var gLbl = isRain ? gv.toFixed(1).replace(".", ",") : (Math.round(gv) + "\u00B0");
+          ctx.fillText(gLbl, padL - 6, gy);
+        }
+
+        // X axis time ticks (every 6h)
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        for (var xi = 0; xi < series.length; xi += 6) {
+          var tx = xAt(xi);
+          ctx.fillStyle = "rgba(158, 182, 212, 0.85)";
+          ctx.fillText(series[xi].label, tx, h - padB + 7);
+        }
+
+        function drawCurve(getter, color, dashed) {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.4;
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          if (dashed) ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          var started = false;
+          for (var i = 0; i < series.length; i++) {
+            var raw = getter(series[i]);
+            if (raw === null || !isFinite(raw)) {
+              started = false;
+              continue;
+            }
+            var val = (!isRain && state.useFahrenheit) ? (raw * 9 / 5 + 32) : raw;
+            var px = xAt(i);
+            var py = yAt(val);
+            if (!started) {
+              ctx.moveTo(px, py);
+              started = true;
+            } else {
+              ctx.lineTo(px, py);
+            }
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (showIcon) drawCurve(function (p) { return isRain ? p.iconRain : p.iconTemp; }, "#38bdf8", false);
+        if (showEcmwf) drawCurve(function (p) { return isRain ? p.ecmwfRain : p.ecmwfTemp; }, "#ffb547", false);
+        if (showArome) drawCurve(function (p) { return isRain ? p.aromeRain : p.aromeTemp; }, "#c4b5fd", true);
+
+        // GeoSphere INCA 1x1 km emerald dots (0-3h in Austria)
+        if (mc.geoActive) {
+          ctx.save();
+          for (var j = 0; j < Math.min(4, series.length); j++) {
+            var iv = isRain ? series[j].incaRain : series[j].incaTemp;
+            if (iv === null || !isFinite(iv)) continue;
+            var dispIv = (!isRain && state.useFahrenheit) ? (iv * 9 / 5 + 32) : iv;
+            var ix = xAt(j);
+            var iy = yAt(dispIv);
+            ctx.fillStyle = "#34d399";
+            ctx.beginPath();
+            ctx.arc(ix, iy, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#042f2e";
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
+      function updateModelSummaryCards() {
+        var mc = state.modelComparison;
+        if (!mc) return;
+        var iconT = mc.iconNowC !== null ? fmtTemp(mc.iconNowC) : "--\u00B0";
+        var ecmwfT = mc.ecmwfNowC !== null ? fmtTemp(mc.ecmwfNowC) : "--\u00B0";
+        var aromeT = mc.aromeNowC !== null ? fmtTemp(mc.aromeNowC) : "--\u00B0";
+        if (byId("modelBoxIconTemp")) byId("modelBoxIconTemp").textContent = iconT;
+        if (byId("modelBoxEcmwfTemp")) byId("modelBoxEcmwfTemp").textContent = ecmwfT;
+        if (byId("modelBoxAromeTemp")) byId("modelBoxAromeTemp").textContent = aromeT;
+        if (byId("modelBoxIconRain")) byId("modelBoxIconRain").textContent = "24h: " + fmtMm(mc.iconRain24);
+        if (byId("modelBoxEcmwfRain")) byId("modelBoxEcmwfRain").textContent = "24h: " + fmtMm(mc.ecmwfRain24);
+        if (byId("modelBoxAromeRain")) byId("modelBoxAromeRain").textContent = "24h: " + fmtMm(mc.aromeRain24);
+      }
+
       function fetchModelComparisonAndHistory(loc, snap, geo, reqId) {
-        // Multi-Model Confidence (ICON vs ECMWF)
+        // Real 36h Multi-Model Comparison (ICON-D2, ECMWF, AROME + GeoSphere INCA 1km)
         var modUrl = "https://api.open-meteo.com/v1/forecast"
           + "?latitude=" + encodeURIComponent(loc.lat)
           + "&longitude=" + encodeURIComponent(loc.lon)
-          + "&hourly=temperature_2m,precipitation_probability"
-          + "&models=icon_seamless,ecmwf_ifs025&timezone=auto&forecast_days=2";
+          + "&hourly=temperature_2m,precipitation,precipitation_probability"
+          + "&models=icon_seamless,ecmwf_ifs025,meteofrance_seamless&timezone=auto&forecast_days=2";
 
         fetch(modUrl)
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (d) {
             if (reqId !== weatherReqSeq) return;
             var h = d && d.hourly ? d.hourly : null;
-            var tIcon = (h && h.temperature_2m_icon_seamless) ? h.temperature_2m_icon_seamless.slice(0, 24) : [];
-            var tEcmwf = (h && h.temperature_2m_ecmwf_ifs025) ? h.temperature_2m_ecmwf_ifs025.slice(0, 24) : [];
-            var rIcon = (h && h.precipitation_probability_icon_seamless) ? h.precipitation_probability_icon_seamless.slice(0, 24) : [];
-            var rEcmwf = (h && h.precipitation_probability_ecmwf_ifs025) ? h.precipitation_probability_ecmwf_ifs025.slice(0, 24) : [];
-
-            var conf = geo && geo.active ? 91 : 84;
-            var cnt = Math.min(tIcon.length, tEcmwf.length);
-            var validT = 0, diffT = 0, validR = 0, diffR = 0;
-            for (var i = 0; i < cnt; i++) {
-              if (tIcon[i] !== null && tEcmwf[i] !== null) {
-                diffT += Math.abs(tIcon[i] - tEcmwf[i]);
-                validT++;
-              }
-              if (rIcon[i] !== null && rEcmwf[i] !== null && typeof rIcon[i] === "number" && typeof rEcmwf[i] === "number") {
-                diffR += Math.abs(rIcon[i] - rEcmwf[i]);
-                validR++;
+            var times = (h && h.time) ? h.time : [];
+            var nowMs = Date.now();
+            var startIdx = 0;
+            for (var tIdx = 0; tIdx < times.length; tIdx++) {
+              var parsed = Date.parse(times[tIdx]);
+              if (isFinite(parsed) && parsed >= nowMs - 35 * 60000) {
+                startIdx = tIdx;
+                break;
               }
             }
+
+            var tIconAll = (h && h.temperature_2m_icon_seamless) || [];
+            var tEcmwfAll = (h && h.temperature_2m_ecmwf_ifs025) || [];
+            var tAromeAll = (h && h.temperature_2m_meteofrance_seamless) || [];
+            var pIconAll = (h && h.precipitation_icon_seamless) || [];
+            var pEcmwfAll = (h && h.precipitation_ecmwf_ifs025) || [];
+            var pAromeAll = (h && h.precipitation_meteofrance_seamless) || [];
+            var rIconAll = (h && h.precipitation_probability_icon_seamless) || [];
+            var rEcmwfAll = (h && h.precipitation_probability_ecmwf_ifs025) || [];
+
+            var series = [];
+            var maxSteps = Math.min(36, Math.max(0, times.length - startIdx));
+            var validT = 0, diffT = 0, validR = 0, diffR = 0;
+            var iconRain24 = 0, ecmwfRain24 = 0, aromeRain24 = 0;
+            var geoActive = !!(geo && geo.active);
+
+            for (var i = 0; i < maxSteps; i++) {
+              var idx = startIdx + i;
+              var tI = typeof tIconAll[idx] === "number" ? tIconAll[idx] : null;
+              var tE = typeof tEcmwfAll[idx] === "number" ? tEcmwfAll[idx] : null;
+              var tA = typeof tAromeAll[idx] === "number" ? tAromeAll[idx] : null;
+              var pI = typeof pIconAll[idx] === "number" ? Math.max(0, pIconAll[idx]) : null;
+              var pE = typeof pEcmwfAll[idx] === "number" ? Math.max(0, pEcmwfAll[idx]) : null;
+              var pA = typeof pAromeAll[idx] === "number" ? Math.max(0, pAromeAll[idx]) : null;
+
+              if (i < 24) {
+                if (pI !== null) iconRain24 += pI;
+                if (pE !== null) ecmwfRain24 += pE;
+                if (pA !== null) aromeRain24 += pA;
+                var rowTemps = [tI, tE, tA].filter(function (v) { return v !== null; });
+                if (rowTemps.length >= 2) {
+                  diffT += (Math.max.apply(null, rowTemps) - Math.min.apply(null, rowTemps));
+                  validT++;
+                }
+                if (typeof rIconAll[idx] === "number" && typeof rEcmwfAll[idx] === "number") {
+                  diffR += Math.abs(rIconAll[idx] - rEcmwfAll[idx]);
+                  validR++;
+                }
+              }
+
+              var incaTemp = null;
+              var incaRain = null;
+              if (geoActive && i === 0 && typeof geo.currentTempC === "number") {
+                incaTemp = geo.currentTempC;
+                incaRain = typeof geo.currentPrecipMm === "number" ? Math.max(0, geo.currentPrecipMm) : 0;
+              } else if (geoActive && geo.steps && geo.steps.length && i >= 1 && i <= 3) {
+                var targetMin = i * 60;
+                var bestStep = null;
+                var bestDist = 999;
+                for (var gIdx = 0; gIdx < geo.steps.length; gIdx++) {
+                  var dist = Math.abs((geo.steps[gIdx].minutesAhead || 0) - targetMin);
+                  if (dist < bestDist && dist <= 35) {
+                    bestDist = dist;
+                    bestStep = geo.steps[gIdx];
+                  }
+                }
+                if (bestStep) {
+                  if (typeof bestStep.tempC === "number") incaTemp = bestStep.tempC;
+                  if (typeof bestStep.precipMm === "number") incaRain = Math.max(0, bestStep.precipMm * 4);
+                }
+              }
+
+              var timeStr = String(times[idx] || "");
+              series.push({
+                label: i === 0 ? "Jetzt" : timeStr.slice(11, 16),
+                iconTemp: tI,
+                ecmwfTemp: tE,
+                aromeTemp: tA,
+                incaTemp: incaTemp,
+                iconRain: pI,
+                ecmwfRain: pE,
+                aromeRain: pA,
+                incaRain: incaRain
+              });
+            }
+
+            var conf = geoActive ? 91 : 84;
             if (validT > 0) {
               var meanT = diffT / validT;
               var meanR = validR > 0 ? (diffR / validR) : 8;
-              conf = Math.max(48, Math.min(98, Math.round(98 - meanT * 7.5 - meanR * 0.32 + (geo && geo.active ? 4 : 0))));
+              conf = Math.max(46, Math.min(98, Math.round(98 - meanT * 6.5 - meanR * 0.28 + (geoActive ? 4 : 0))));
             }
+            var rainTotals = [iconRain24, ecmwfRain24, aromeRain24];
+            var maxRain24 = Math.max.apply(null, rainTotals);
+            var minRain24 = Math.min.apply(null, rainTotals);
+            var rainSpread = maxRain24 - minRain24;
+
+            var verdictHeadline = "Alle Modelle einig \u00B7 Prognose sehr stabil";
+            var verdictDetail = "ICON-D2, ECMWF und AROME liegen eng beieinander \u2013 du kannst dich gut auf die Vorschau verlassen.";
+            var verdictTone = "good";
+
+            if (rainSpread >= 5.0 || (maxRain24 >= 3.0 && minRain24 < 0.6)) {
+              verdictHeadline = "Achtung: Modelle widersprechen sich beim Regen";
+              verdictDetail = "Mindestens ein Modell rechnet mit kr\u00E4ftigerem Niederschlag (bis " + fmtMm(maxRain24) + "), w\u00E4hrend ein anderes fast trocken bleibt \u2013 lieber Schirm einpacken!";
+              verdictTone = "high";
+            } else if (conf < 72) {
+              verdictHeadline = "Leichte Abweichungen zwischen den Modellen";
+              verdictDetail = "Die Temperatur- oder Schauer-Kurven weichen etwas ab \u2013 schau kurz vor dem Losgehen ins Live-Radar.";
+              verdictTone = "warn";
+            } else if (maxRain24 < 0.8) {
+              verdictHeadline = "Alle Modelle einig \u00B7 Bleibt weitgehend trocken";
+              verdictDetail = "Weder ICON-D2 noch ECMWF oder AROME sehen nennenswerten Regen in den n\u00E4chsten 24 Stunden.";
+              verdictTone = "good";
+            } else {
+              verdictHeadline = "Modelle einig \u00B7 Regen im Tagesverlauf wahrscheinlich";
+              verdictDetail = "Alle Modelle rechnen mit Niederschlag (ca. " + fmtMm((iconRain24 + ecmwfRain24 + aromeRain24) / 3) + " in 24 Std.).";
+              verdictTone = "warn";
+            }
+
             var confLabel = conf >= 88 ? "Sehr sicher" : (conf >= 74 ? "Solide" : "Wechselhaft");
             byId("confidenceBadge").textContent = conf + "% \u00B7 " + confLabel;
             byId("confidenceBadge").className = conf >= 80 ? "pro-badge good" : (conf >= 65 ? "pro-badge warn" : "pro-badge high");
             byId("confidenceBar").style.width = conf + "%";
 
-            var regInfo = detectWeatherRegion(loc.lat, loc.lon, geo && geo.active);
-            byId("modelIconChip").textContent = (regInfo.code === "DE" ? "DWD ICON: " : "ICON: ") + (tIcon[0] !== null && typeof tIcon[0] === "number" ? fmtTemp(tIcon[0]) : fmtTemp(snap.tempC));
-            byId("modelEcmwfChip").textContent = "ECMWF: " + (tEcmwf[0] !== null && typeof tEcmwf[0] === "number" ? fmtTemp(tEcmwf[0]) : fmtTemp(snap.tempC));
-            byId("modelGeoChip").textContent = (geo && geo.active)
-              ? ("GeoSphere 1km: " + fmtTemp(geo.currentTempC))
-              : (regInfo.thirdModelLabel + ": " + (tIcon[0] !== null && typeof tIcon[0] === "number" ? fmtTemp(tIcon[0]) : fmtTemp(snap.tempC)));
+            var vBox = byId("modelVerdictBox");
+            if (vBox) vBox.className = "model-verdict-box" + (verdictTone === "good" ? "" : (" " + verdictTone));
+            if (byId("modelVerdictTitle")) byId("modelVerdictTitle").textContent = verdictHeadline;
+            if (byId("modelVerdictDetail")) byId("modelVerdictDetail").textContent = verdictDetail;
+
+            var iconNowC = series.length && series[0].iconTemp !== null ? series[0].iconTemp : snap.tempC;
+            var ecmwfNowC = series.length && series[0].ecmwfTemp !== null ? series[0].ecmwfTemp : snap.tempC;
+            var aromeNowC = series.length && series[0].aromeTemp !== null ? series[0].aromeTemp : snap.tempC;
+
+            state.modelComparison.series = series;
+            state.modelComparison.conf = conf;
+            state.modelComparison.iconNowC = iconNowC;
+            state.modelComparison.ecmwfNowC = ecmwfNowC;
+            state.modelComparison.aromeNowC = aromeNowC;
+            state.modelComparison.iconRain24 = iconRain24;
+            state.modelComparison.ecmwfRain24 = ecmwfRain24;
+            state.modelComparison.aromeRain24 = aromeRain24;
+            state.modelComparison.geoActive = geoActive;
+
+            updateModelSummaryCards();
+            renderModelComparisonChart();
+
+            var regInfo = detectWeatherRegion(loc.lat, loc.lon, geoActive);
+            byId("modelIconChip").textContent = (regInfo.code === "DE" ? "DWD ICON-D2: " : "ICON-D2: ") + fmtTemp(iconNowC);
+            byId("modelEcmwfChip").textContent = "ECMWF: " + fmtTemp(ecmwfNowC);
+            byId("modelGeoChip").textContent = geoActive
+              ? ("GeoSphere INCA 1km: " + fmtTemp(geo.currentTempC))
+              : ("AROME 2,5km: " + fmtTemp(aromeNowC));
           })
           .catch(function () {});
 
@@ -6020,7 +6912,7 @@
                   lon: it.fav.lon,
                   isGps: false
                 });
-                window.scrollTo({ top: 0, behavior: "smooth" });
+                switchMainTab("weather");
               });
 
               var topRow = document.createElement("div");
@@ -6264,6 +7156,9 @@
         byId("windDirVal").textContent = "Aus " + compassDir(s.windDir) + " (" + Math.round(s.windDir) + "\u00B0)";
         byId("windGustVal").textContent = Math.round(s.windGusts) + " km/h";
         byId("beaufortLabel").textContent = beaufortText(s.windSpeed);
+        if (byId("radarQuickWindVal")) byId("radarQuickWindVal").textContent = Math.round(s.windSpeed) + " km/h " + compassDir(s.windDir);
+        if (byId("radarQuickGustVal")) byId("radarQuickGustVal").textContent = Math.round(s.windGusts) + " km/h";
+        if (byId("radarQuickPressureVal")) byId("radarQuickPressureVal").textContent = Math.round(s.pressure) + " hPa";
 
         byId("humVal").textContent = Math.round(s.humidity) + "%";
         byId("cloudCoverVal").textContent = Math.round(s.cloudCover) + "% Wolken";
@@ -6276,6 +7171,7 @@
         try { renderAqiPrism(state.airQuality); } catch (e) {}
         try { renderComfortRadar(s, state.airQuality); } catch (e) {}
         try { renderProInsightsLocal(); } catch (e) {}
+        try { updateModelSummaryCards(); renderModelComparisonChart(); } catch (e) {}
 
         // Hourly chips
         var strip = byId("hourlyStrip");
@@ -7118,6 +8014,8 @@
         byId("searchDropdown").classList.remove("open");
         byId("cityInput").value = "";
         byId("clearInputBtn").classList.remove("visible");
+        toggleSearchDrawer(false);
+        switchMainTab("weather", true);
         loadWeather({
           headline: item.headline,
           streetLine: item.streetLine,
@@ -7305,13 +8203,19 @@
       });
 
       document.addEventListener("click", function (e) {
-        if (!e.target.closest(".search-wrapper")) {
+        var inSearch = e.target.closest && (e.target.closest(".search-wrapper") || e.target.closest("#searchToggleBtn"));
+        if (!inSearch) {
           byId("searchDropdown").classList.remove("open");
+          var inp = byId("cityInput");
+          if (inp && !inp.value.trim()) {
+            toggleSearchDrawer(false);
+          }
         }
       });
 
       window.addEventListener("resize", function () {
         if (state.snapshot) renderSnapshot();
+        try { renderModelComparisonChart(); } catch (e) {}
       });
 
       /* =====================================================================
@@ -7931,6 +8835,10 @@
         var canvas = byId("radarMapCanvas");
         if (!canvas) return;
         var setup = setupHiDpiCanvas(canvas);
+        if (!setup.visible) {
+          requestAnimationFrame(animateRadarMap);
+          return;
+        }
         var ctx = setup.ctx;
         var w = setup.w;
         var h = setup.h;
@@ -8642,22 +9550,58 @@
         if (e.target === byId("settingsModal")) byId("settingsModal").classList.remove("open");
       });
 
-      byId("proDrawerToggleBtn").addEventListener("click", function () {
-        state.view.proExpanded = !state.view.proExpanded;
-        saveViewPrefs();
-        applyViewSettingsUi(false);
+      /* v1.19 Navigation, Collapsible Search, Compact Quote & Multi-Model Chart Controls */
+      byId("mainTabBar").addEventListener("click", function (e) {
+        var btn = e.target.closest ? e.target.closest(".main-tab-btn") : null;
+        if (!btn) return;
+        var tabId = btn.getAttribute("data-tab");
+        if (tabId) switchMainTab(tabId);
+      });
+
+      byId("decUmbrellaBtn").addEventListener("click", function () { switchMainTab("radar"); });
+      byId("decIceBtn").addEventListener("click", function () { switchMainTab("models"); });
+      byId("decDryBtn").addEventListener("click", function () { switchMainTab("models"); });
+
+      byId("searchToggleBtn").addEventListener("click", function () {
+        toggleSearchDrawer();
+      });
+
+      byId("humorQuoteCard").addEventListener("click", function (e) {
+        if (e.target.closest && e.target.closest("#shareQuoteCardBtn")) return;
+        var card = byId("humorQuoteCard");
+        var expanded = card.classList.toggle("expanded");
+        var hint = byId("humorExpandHint");
+        if (hint) hint.textContent = expanded ? "Weniger" : "Tippen";
+      });
+
+      byId("modelMetricTempBtn").addEventListener("click", function () {
+        state.modelComparison.metric = "temp";
+        byId("modelMetricTempBtn").classList.add("active");
+        byId("modelMetricRainBtn").classList.remove("active");
+        renderModelComparisonChart();
+      });
+
+      byId("modelMetricRainBtn").addEventListener("click", function () {
+        state.modelComparison.metric = "rain";
+        byId("modelMetricRainBtn").classList.add("active");
+        byId("modelMetricTempBtn").classList.remove("active");
+        renderModelComparisonChart();
+      });
+
+      byId("modelFilterChips").addEventListener("click", function (e) {
+        var chip = e.target.closest ? e.target.closest(".model-filter-chip") : null;
+        if (!chip) return;
+        var m = chip.getAttribute("data-model") || "all";
+        state.modelComparison.filter = m;
+        var all = byId("modelFilterChips").querySelectorAll(".model-filter-chip");
+        for (var i = 0; i < all.length; i++) {
+          all[i].classList.toggle("active", all[i] === chip);
+        }
+        renderModelComparisonChart();
       });
 
       byId("detailsDrawerToggleBtn").addEventListener("click", function () {
         state.view.detailsExpanded = !state.view.detailsExpanded;
-        saveViewPrefs();
-        applyViewSettingsUi(true);
-      });
-
-      byId("expandAllInlineBtn").addEventListener("click", function () {
-        var openNow = !(state.view.proExpanded && state.view.detailsExpanded);
-        state.view.proExpanded = openNow;
-        state.view.detailsExpanded = openNow;
         saveViewPrefs();
         applyViewSettingsUi(true);
       });

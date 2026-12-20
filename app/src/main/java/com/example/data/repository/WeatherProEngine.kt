@@ -7,6 +7,7 @@ import com.example.data.model.FavoritePlace
 import com.example.data.model.FavoritePlaceWeather
 import com.example.data.model.ForecastConfidenceInfo
 import com.example.data.model.IceScraperRisk
+import com.example.data.model.ModelComparisonPoint
 import com.example.data.model.SkyAndHistoryInfo
 import com.example.data.model.WeatherProInsights
 import com.example.data.model.WeatherSnapshot
@@ -345,38 +346,133 @@ object WeatherProEngine {
         val snowline = max(0, freezing - 300)
         val snowlineLabel = if (snowline <= 350) "Bis ins Tal (~${snowline} m)" else "ab ca. ${snowline} m"
 
-        val iconTemps = models?.hourly?.tempIcon?.take(24)?.filterNotNull().orEmpty()
-        val ecmwfTemps = models?.hourly?.tempEcmwf?.take(24)?.filterNotNull().orEmpty()
-        val iconRains = models?.hourly?.rainIcon?.take(24)?.filterNotNull().orEmpty()
-        val ecmwfRains = models?.hourly?.rainEcmwf?.take(24)?.filterNotNull().orEmpty()
+        val times = models?.hourly?.time.orEmpty()
+        val nowHourIso = SimpleDateFormat("yyyy-MM-dd'T'HH", Locale.US).format(Date())
+        val startIdx = times.indexOfFirst { it.startsWith(nowHourIso) }.coerceAtLeast(0)
 
-        val iconCur = iconTemps.firstOrNull()
-        val ecmwfCur = ecmwfTemps.firstOrNull()
+        val tIconAll = models?.hourly?.tempIcon.orEmpty()
+        val tEcmwfAll = models?.hourly?.tempEcmwf.orEmpty()
+        val tAromeAll = models?.hourly?.tempArome.orEmpty()
+        val pIconAll = models?.hourly?.precipIcon.orEmpty()
+        val pEcmwfAll = models?.hourly?.precipEcmwf.orEmpty()
+        val pAromeAll = models?.hourly?.precipArome.orEmpty()
+        val rIconAll = models?.hourly?.rainIcon.orEmpty()
+        val rEcmwfAll = models?.hourly?.rainEcmwf.orEmpty()
+
+        val horizon = min(36, max(0, times.size - startIdx))
+        val series = mutableListOf<ModelComparisonPoint>()
+        var tempSpreadSum = 0.0
+        var tempSpreadCount = 0
+        var rainDiffSum = 0.0
+        var rainDiffCount = 0
+        var iconRain24 = 0.0
+        var ecmwfRain24 = 0.0
+        var aromeRain24 = 0.0
+
+        for (offset in 0 until horizon) {
+            val idx = startIdx + offset
+            val label = if (offset == 0) {
+                "Jetzt"
+            } else {
+                times.getOrNull(idx)?.substringAfter("T")?.take(5) ?: "+${offset}h"
+            }
+            val ti = tIconAll.getOrNull(idx)
+            val te = tEcmwfAll.getOrNull(idx)
+            val ta = tAromeAll.getOrNull(idx)
+            val pi = (pIconAll.getOrNull(idx) ?: 0.0).coerceAtLeast(0.0)
+            val pe = (pEcmwfAll.getOrNull(idx) ?: 0.0).coerceAtLeast(0.0)
+            val pa = (pAromeAll.getOrNull(idx) ?: 0.0).coerceAtLeast(0.0)
+
+            val incaMatch = if (snapshot.isGeoSphereActive && offset in 0..3) {
+                val targetMin = offset * 60
+                snapshot.geoSphereSteps.minByOrNull { abs(it.minutesAhead - targetMin) }
+                    ?.takeIf { abs(it.minutesAhead - targetMin) <= 35 }
+                    ?.tempC
+            } else null
+
+            series.add(
+                ModelComparisonPoint(
+                    hourLabel = label,
+                    iconTempC = ti,
+                    ecmwfTempC = te,
+                    aromeTempC = ta,
+                    incaTempC = incaMatch,
+                    iconPrecipMm = pi,
+                    ecmwfPrecipMm = pe,
+                    aromePrecipMm = pa
+                )
+            )
+
+            if (offset < 24) {
+                iconRain24 += pi
+                ecmwfRain24 += pe
+                aromeRain24 += pa
+
+                val temps = listOfNotNull(ti, te, ta)
+                if (temps.size >= 2) {
+                    tempSpreadSum += (temps.max() - temps.min())
+                    tempSpreadCount++
+                }
+                val ri = rIconAll.getOrNull(idx)
+                val re = rEcmwfAll.getOrNull(idx)
+                if (ri != null && re != null) {
+                    rainDiffSum += abs(ri - re)
+                    rainDiffCount++
+                }
+            }
+        }
+
+        val iconCur = series.firstOrNull()?.iconTempC
+        val ecmwfCur = series.firstOrNull()?.ecmwfTempC
+        val aromeCur = series.firstOrNull()?.aromeTempC
         val geoCur = snapshot.geoSphereSteps.firstOrNull()?.tempC
 
-        val confidence = if (iconTemps.isNotEmpty() && ecmwfTemps.isNotEmpty()) {
-            val count = min(iconTemps.size, ecmwfTemps.size)
-            var tempDiffSum = 0.0
-            for (i in 0 until count) {
-                tempDiffSum += abs(iconTemps[i] - ecmwfTemps[i])
-            }
-            val meanTempDiff = tempDiffSum / count
+        val rainTotals = listOf(iconRain24, ecmwfRain24, aromeRain24)
+        val maxRain24 = rainTotals.maxOrNull() ?: 0.0
+        val minRain24 = rainTotals.minOrNull() ?: 0.0
+        val rainSpreadMm = maxRain24 - minRain24
 
-            val rainCount = min(iconRains.size, ecmwfRains.size)
-            val meanRainDiff = if (rainCount > 0) {
-                (0 until rainCount).sumOf { abs(iconRains[it] - ecmwfRains[it]) }.toDouble() / rainCount
-            } else 8.0
-
+        val confidence = if (tempSpreadCount > 0) {
+            val meanTempSpread = tempSpreadSum / tempSpreadCount
+            val meanRainDiff = if (rainDiffCount > 0) rainDiffSum / rainDiffCount else 6.0
+            val rainMmPenalty = min(22.0, rainSpreadMm * 3.2)
             val geoBonus = if (geoCur != null) 4 else 0
-            (98.0 - meanTempDiff * 7.5 - meanRainDiff * 0.32 + geoBonus).roundToInt().coerceIn(48, 98)
+            (98.0 - meanTempSpread * 6.5 - meanRainDiff * 0.24 - rainMmPenalty + geoBonus)
+                .roundToInt()
+                .coerceIn(42, 98)
         } else {
             if (snapshot.isGeoSphereActive) 91 else 84
         }
 
         val rating = when {
-            confidence >= 88 -> "Sehr sicher"
-            confidence >= 74 -> "Solide Prognose"
-            else -> "Wechselhaft"
+            confidence >= 86 -> "Sehr sicher"
+            confidence >= 70 -> "Solide Prognose"
+            else -> "Modelle uneinig"
+        }
+
+        fun fmtMm(v: Double): String = String.format(Locale.GERMAN, "%.1f mm", v)
+
+        val (verdictHeadline, verdictDetail) = when {
+            maxRain24 < 0.6 && confidence >= 82 -> {
+                "Alle Modelle einig · Bleibt trocken" to
+                    "ICON-D2, ECMWF und AROME rechnen die nächsten 24 Std. mit trockenem Wetter."
+            }
+            minRain24 >= 1.5 && confidence >= 78 -> {
+                "Modelle einig · Regen sicher" to
+                    "Alle Modelle sehen Niederschlag (ICON ${fmtMm(iconRain24)} · ECMWF ${fmtMm(ecmwfRain24)} · AROME ${fmtMm(aromeRain24)})."
+            }
+            rainSpreadMm >= 2.0 -> {
+                "Achtung: Modelle widersprechen sich" to
+                    "24h-Regen: ICON-D2 ${fmtMm(iconRain24)}, ECMWF ${fmtMm(ecmwfRain24)}, AROME ${fmtMm(aromeRain24)} – lieber Schirm einpacken."
+            }
+            confidence >= 84 -> {
+                "Hohe Einigkeit bei Temperatur & Trend" to
+                    "Kurzfrist (ICON-D2/AROME) und Großwetter (ECMWF) liegen eng beieinander."
+            }
+            else -> {
+                "Leichte Abweichungen zwischen Modellen" to
+                    "Lokalmodelle (ICON-D2/AROME) und ECMWF weichen etwas ab – vor dem Losgehen kurz Radar prüfen."
+            }
         }
 
         return ForecastConfidenceInfo(
@@ -384,8 +480,16 @@ object WeatherProEngine {
             ratingLabel = rating,
             iconTempC = iconCur,
             ecmwfTempC = ecmwfCur,
+            aromeTempC = aromeCur,
             geoSphereTempC = geoCur ?: if (!snapshot.isInsideAustria) (iconCur ?: snapshot.currentTempC) else null,
             regionalModelLabel = snapshot.regionalModelShortLabel,
+            iconRain24hMm = iconRain24,
+            ecmwfRain24hMm = ecmwfRain24,
+            aromeRain24hMm = aromeRain24,
+            verdictHeadline = verdictHeadline,
+            verdictDetail = verdictDetail,
+            hourlySeries = series,
+            isGeoSphereIncaActive = snapshot.isGeoSphereActive,
             freezingLevelMeters = freezing,
             snowlineMeters = snowline,
             snowlineLabel = snowlineLabel

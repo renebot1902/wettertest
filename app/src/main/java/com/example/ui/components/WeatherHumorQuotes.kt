@@ -16,7 +16,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -338,41 +341,37 @@ fun HeroWeatherQuoteOverlay(
     val active = remember(snapshot, useFahrenheit) {
         WeatherHumorQuoteBank.resolveHeroQuote(snapshot, useFahrenheit)
     }
+    var expanded by remember(active.quoteText) { androidx.compose.runtime.mutableStateOf(false) }
 
     Surface(
         modifier = modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .clickable { expanded = !expanded }
             .testTag("weather_humor_banner_card"),
         shape = RoundedCornerShape(18.dp),
         color = Color(0xB8060E1E),
-        border = BorderStroke(1.dp, Color(0x527DD3FC))
+        border = BorderStroke(1.dp, Color(0x4A7DD3FC))
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 13.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+                .padding(horizontal = 13.dp, vertical = 9.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Surface(
-                    modifier = Modifier.weight(1f, fill = false),
-                    shape = RoundedCornerShape(999.dp),
-                    color = Color(0x2E38BDF8),
-                    border = BorderStroke(1.dp, Color(0x557DD3FC))
-                ) {
-                    Text(
-                        text = "${active.emoji} ${active.badgeTitle}",
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                        color = Color(0xFFBAE6FD),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                    )
-                }
+                Text(
+                    text = "${active.emoji} ${active.summaryText}",
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                    color = Color(0xFFBAE6FD),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
 
                 Surface(
                     modifier = Modifier
@@ -413,20 +412,14 @@ fun HeroWeatherQuoteOverlay(
 
             Text(
                 text = "„${active.quoteText}“",
-                style = MaterialTheme.typography.bodyMedium.copy(
+                style = MaterialTheme.typography.bodySmall.copy(
                     fontWeight = FontWeight.SemiBold,
-                    lineHeight = 20.sp
+                    lineHeight = 18.sp
                 ),
                 color = FrostWhite,
+                maxLines = if (expanded) 8 else 2,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.testTag("weather_humor_quote_text")
-            )
-
-            Text(
-                text = active.summaryText,
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-                color = Color(0xFFCBD5E1),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
             )
         }
     }

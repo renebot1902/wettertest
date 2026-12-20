@@ -28,13 +28,39 @@ data class BioweatherPressureInfo(
     val advice: String
 )
 
+enum class WetterBlickTab(val label: String) {
+    WEATHER("Wetter"),
+    RADAR("Radar"),
+    TRAVEL("Unterwegs"),
+    MODELS("Modelle")
+}
+
+data class ModelComparisonPoint(
+    val hourLabel: String,
+    val iconTempC: Double?,
+    val ecmwfTempC: Double?,
+    val aromeTempC: Double?,
+    val incaTempC: Double? = null,
+    val iconPrecipMm: Double = 0.0,
+    val ecmwfPrecipMm: Double = 0.0,
+    val aromePrecipMm: Double = 0.0
+)
+
 data class ForecastConfidenceInfo(
     val confidencePercent: Int,
     val ratingLabel: String,
     val iconTempC: Double?,
     val ecmwfTempC: Double?,
+    val aromeTempC: Double? = null,
     val geoSphereTempC: Double?,
     val regionalModelLabel: String = "GeoSphere",
+    val iconRain24hMm: Double = 0.0,
+    val ecmwfRain24hMm: Double = 0.0,
+    val aromeRain24hMm: Double = 0.0,
+    val verdictHeadline: String = "",
+    val verdictDetail: String = "",
+    val hourlySeries: List<ModelComparisonPoint> = emptyList(),
+    val isGeoSphereIncaActive: Boolean = false,
     val freezingLevelMeters: Int,
     val snowlineMeters: Int,
     val snowlineLabel: String

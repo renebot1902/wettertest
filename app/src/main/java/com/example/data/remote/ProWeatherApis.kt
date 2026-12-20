@@ -69,8 +69,13 @@ data class MultiModelHourlyDto(
     val time: List<String>? = null,
     @Json(name = "temperature_2m_icon_seamless") val tempIcon: List<Double?>? = null,
     @Json(name = "temperature_2m_ecmwf_ifs025") val tempEcmwf: List<Double?>? = null,
+    @Json(name = "temperature_2m_meteofrance_seamless") val tempArome: List<Double?>? = null,
+    @Json(name = "precipitation_icon_seamless") val precipIcon: List<Double?>? = null,
+    @Json(name = "precipitation_ecmwf_ifs025") val precipEcmwf: List<Double?>? = null,
+    @Json(name = "precipitation_meteofrance_seamless") val precipArome: List<Double?>? = null,
     @Json(name = "precipitation_probability_icon_seamless") val rainIcon: List<Int?>? = null,
-    @Json(name = "precipitation_probability_ecmwf_ifs025") val rainEcmwf: List<Int?>? = null
+    @Json(name = "precipitation_probability_ecmwf_ifs025") val rainEcmwf: List<Int?>? = null,
+    @Json(name = "precipitation_probability_meteofrance_seamless") val rainArome: List<Int?>? = null
 )
 
 @JsonClass(generateAdapter = true)
@@ -100,8 +105,8 @@ interface OpenMeteoProApi {
     suspend fun getModelComparison(
         @Query("latitude") latitude: Double,
         @Query("longitude") longitude: Double,
-        @Query("hourly") hourly: String = "temperature_2m,precipitation_probability",
-        @Query("models") models: String = "icon_seamless,ecmwf_ifs025",
+        @Query("hourly") hourly: String = "temperature_2m,precipitation,precipitation_probability",
+        @Query("models") models: String = "icon_seamless,ecmwf_ifs025,meteofrance_seamless",
         @Query("timezone") timezone: String = "auto",
         @Query("forecast_days") forecastDays: Int = 2
     ): MultiModelResponse
