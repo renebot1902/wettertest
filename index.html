@@ -990,6 +990,11 @@
       display: flex;
     }
 
+    .install-banner.push-banner {
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.22), rgba(56, 189, 248, 0.16));
+      border: 1px solid rgba(52, 211, 153, 0.52);
+    }
+
     .install-text {
       display: flex;
       flex-direction: column;
@@ -1193,6 +1198,43 @@
     .hazard-toggle.active {
       background: rgba(56, 189, 248, 0.18);
       border-color: rgba(56, 189, 248, 0.65);
+    }
+
+    .hazard-toggle.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .hazard-toggle.full-width.active {
+      background: rgba(52, 211, 153, 0.18);
+      border-color: rgba(52, 211, 153, 0.65);
+    }
+
+    .bg-schedule-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .bg-status-meta {
+      font-size: 11px;
+      color: #6ee7b7;
+      margin-top: 3px;
+    }
+
+    .btn-secondary-alert {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .hazard-toggle strong {
@@ -2498,7 +2540,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>WetterBlick <span class="live-badge" id="sourceBadge">HD Live</span></h1>
-        <div class="privacy-sub">Hyperlokal &middot; Stra&szlig;engenau &middot; <span id="headerVersionTag">v1.17</span></div>
+        <div class="privacy-sub">Hyperlokal &middot; Stra&szlig;engenau &middot; <span id="headerVersionTag">v1.18</span></div>
       </div>
 
       <div class="topbar-actions">
@@ -2529,6 +2571,17 @@
       <div class="install-actions">
         <button class="btn-install" id="installAppBtn" type="button">Installieren</button>
         <button class="btn-dismiss" id="dismissInstallBtn" type="button" aria-label="Schlie&szlig;en">&times;</button>
+      </div>
+    </section>
+
+    <section class="install-banner push-banner" id="pushOnboardingBanner" aria-label="Automatische Wetter-Pushs aktivieren">
+      <div class="install-text">
+        <strong>&#128276; Automatische Wetter-Pushs aktivieren</strong>
+        <span>Erhalte Regen-, Glatteis- &amp; Morgen-Warnungen direkt auf dein Handy.</span>
+      </div>
+      <div class="install-actions">
+        <button class="btn-install" id="pushOnboardingEnableBtn" type="button">Aktivieren</button>
+        <button class="btn-dismiss" id="pushOnboardingDismissBtn" type="button" aria-label="Hinweis schlie&szlig;en">&times;</button>
       </div>
     </section>
 
@@ -3115,7 +3168,7 @@
     <footer class="footer-bar">
       <div class="footer-note" id="coordsNote">GeoSphere Austria (1&times;1 km) &middot; DWD ICON-D2 &middot; Europa HD Live &middot; Privat f&uuml;r Freunde</div>
       <div class="footer-links">
-        <span class="footer-link-btn" id="footerVersionTag" style="cursor:default;opacity:0.85">Version v1.17 (Build 17)</span>
+        <span class="footer-link-btn" id="footerVersionTag" style="cursor:default;opacity:0.85">Version v1.18 (Build 18)</span>
         <button class="footer-link-btn" id="footerSettingsBtn" type="button">&#9881;&#65039; Einstellungen</button>
         <button class="footer-link-btn" id="openCookiePrefsBtn" type="button">Datenschutz &amp; Cookies</button>
         <button class="footer-link-btn" id="openAdminBtn" type="button">&#128274; Admin-Statistik</button>
@@ -3190,7 +3243,7 @@
           <strong style="font-size:13px">Ger&auml;te- &amp; Cookie-Status</strong>
           <span style="font-size:12px;color:#9eb6d4" id="adminCookieStatus">Cookie-ID: --</span>
           <span style="font-size:12px;color:#9eb6d4" id="adminDataSource">Wetterquelle: --</span>
-          <span style="font-size:12px;color:#7dd3fc;font-weight:700" id="adminVersionVal">App-Version: v1.17 (Build 17)</span>
+          <span style="font-size:12px;color:#7dd3fc;font-weight:700" id="adminVersionVal">App-Version: v1.18 (Build 18)</span>
         </div>
 
         <div style="display:flex;flex-direction:column;gap:6px">
@@ -3218,6 +3271,7 @@
         <div>
           <strong id="pushStatusTitle">Push-Benachrichtigungen</strong>
           <div style="font-size:12px;color:#9eb6d4" id="pushStatusSub">Erhalte akustische Vorwarnungen direkt am Handy</div>
+          <div class="bg-status-meta" id="pushBgStatusNote"></div>
         </div>
         <button class="btn-install" id="enablePushBtn" type="button">Aktivieren</button>
       </div>
@@ -3241,6 +3295,38 @@
             <strong>&#9928; Sturm &amp; Gewitter</strong>
             <span>Gewitter oder B&ouml;en ab 55 km/h</span>
           </button>
+          <button class="hazard-toggle full-width" id="togMorning" type="button">
+            <strong>&#127749; Morgen-Update &amp; Eiskratz-Check</strong>
+            <span>T&auml;glich ca. 7 Uhr &middot; inkl. Frostwarnung f&uuml;r Autoscheiben</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="modal-section-title">Automatischer Hintergrund-Check</div>
+        <div class="bg-schedule-card">
+          <div class="settings-switch-row">
+            <div class="settings-switch-copy">
+              <strong>Im Hintergrund pr&uuml;fen</strong>
+              <span>Service Worker pr&uuml;ft Wetter automatisch (am zuverl&auml;ssigsten als installierte App oder Android APK)</span>
+            </div>
+            <button class="admin-switch-btn active" id="togBgCheck" type="button" role="switch" aria-checked="true">An</button>
+          </div>
+          <div id="intervalChipsWrap">
+            <div style="font-size:11px;color:#9eb6d4;margin-bottom:6px;font-weight:700">Pr&uuml;f-Intervall</div>
+            <div class="chip-row" id="intervalChips">
+              <button class="choice-chip" data-interval="15" type="button">15 Min</button>
+              <button class="choice-chip" data-interval="30" type="button">30 Min</button>
+              <button class="choice-chip" data-interval="60" type="button">60 Min</button>
+            </div>
+          </div>
+          <div class="settings-switch-row">
+            <div class="settings-switch-copy">
+              <strong>&#127769; Nachtruhe (22:00 &ndash; 07:00 Uhr)</strong>
+              <span>Unterdr&uuml;ckt Regen-Pushs nachts &middot; Sturm &amp; Glatteis kommen durch</span>
+            </div>
+            <button class="admin-switch-btn active" id="togQuietHours" type="button" role="switch" aria-checked="true">An</button>
+          </div>
         </div>
       </div>
 
@@ -3269,8 +3355,9 @@
         <div class="sound-list" id="soundList"></div>
       </div>
 
-      <div class="modal-footer-actions">
+      <div class="modal-footer-actions" style="display:flex;flex-direction:column;gap:8px">
         <button class="btn-test-alert" id="testAlertBtn" type="button">Test-Warnung &amp; Ton jetzt abspielen</button>
+        <button class="btn-secondary-alert" id="runBgCheckNowBtn" type="button">&#128260; Hintergrund-Check jetzt ausf&uuml;hren</button>
       </div>
     </div>
   </div>
@@ -3386,8 +3473,8 @@
     (function () {
       "use strict";
 
-      var APP_VERSION = "v1.17";
-      var APP_BUILD = 17;
+      var APP_VERSION = "v1.18";
+      var APP_BUILD = 18;
       var STORAGE_KEY = "wetterblick_hd_v4";
       var VIEW_PREFS_KEY = "wetterblick_view_prefs_v1";
 
@@ -3413,15 +3500,24 @@
         windDir: 225,
         searchTimer: null,
         deferredInstallPrompt: null,
+        pushBannerDismissed: false,
+        periodicSyncSupported: false,
+        lastWeatherFetchMs: 0,
         alerts: {
           rain: true,
           snow: true,
           ice: true,
           storm: true,
+          morningBriefing: true,
+          backgroundEnabled: true,
+          checkIntervalMin: 30,
+          quietHours: true,
           leadMinutes: 120,
           thresholdPct: 45,
           soundId: "crystal_rain",
-          lastNotifiedKey: ""
+          lastNotifiedKey: "",
+          lastMorningDate: "",
+          lastBgCheckMs: 0
         },
         view: {
           proExpanded: false,
@@ -3509,15 +3605,22 @@
           var parsed = JSON.parse(raw);
           if (typeof parsed.useFahrenheit === "boolean") state.useFahrenheit = parsed.useFahrenheit;
           if (parsed.location && typeof parsed.location.lat === "number") state.location = parsed.location;
+          if (typeof parsed.pushBannerDismissed === "boolean") state.pushBannerDismissed = parsed.pushBannerDismissed;
           if (parsed.alerts && typeof parsed.alerts === "object") {
             if (typeof parsed.alerts.rain === "boolean") state.alerts.rain = parsed.alerts.rain;
             if (typeof parsed.alerts.snow === "boolean") state.alerts.snow = parsed.alerts.snow;
             if (typeof parsed.alerts.ice === "boolean") state.alerts.ice = parsed.alerts.ice;
             if (typeof parsed.alerts.storm === "boolean") state.alerts.storm = parsed.alerts.storm;
+            if (typeof parsed.alerts.morningBriefing === "boolean") state.alerts.morningBriefing = parsed.alerts.morningBriefing;
+            if (typeof parsed.alerts.backgroundEnabled === "boolean") state.alerts.backgroundEnabled = parsed.alerts.backgroundEnabled;
+            if (typeof parsed.alerts.checkIntervalMin === "number") state.alerts.checkIntervalMin = parsed.alerts.checkIntervalMin;
+            if (typeof parsed.alerts.quietHours === "boolean") state.alerts.quietHours = parsed.alerts.quietHours;
             if (typeof parsed.alerts.leadMinutes === "number") state.alerts.leadMinutes = parsed.alerts.leadMinutes;
             if (typeof parsed.alerts.thresholdPct === "number") state.alerts.thresholdPct = parsed.alerts.thresholdPct;
             if (typeof parsed.alerts.soundId === "string") state.alerts.soundId = parsed.alerts.soundId;
             if (typeof parsed.alerts.lastNotifiedKey === "string") state.alerts.lastNotifiedKey = parsed.alerts.lastNotifiedKey;
+            if (typeof parsed.alerts.lastMorningDate === "string") state.alerts.lastMorningDate = parsed.alerts.lastMorningDate;
+            if (typeof parsed.alerts.lastBgCheckMs === "number") state.alerts.lastBgCheckMs = parsed.alerts.lastBgCheckMs;
           }
         } catch (e) {}
         try {
@@ -3539,9 +3642,41 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             useFahrenheit: state.useFahrenheit,
             location: state.location,
+            pushBannerDismissed: state.pushBannerDismissed,
             alerts: state.alerts
           }));
         } catch (e) {}
+        syncSwAlertConfig();
+      }
+
+      function syncSwAlertConfig() {
+        if (!("serviceWorker" in navigator)) return;
+        var payload = {
+          useFahrenheit: state.useFahrenheit,
+          location: state.location,
+          alerts: state.alerts
+        };
+        navigator.serviceWorker.ready.then(function (reg) {
+          var target = reg.active || navigator.serviceWorker.controller;
+          if (target) {
+            target.postMessage({ type: "SYNC_ALERT_CONFIG", payload: payload });
+          }
+          if ("periodicSync" in reg) {
+            var anyAlert = !!(state.alerts.rain || state.alerts.snow || state.alerts.ice || state.alerts.storm || state.alerts.morningBriefing);
+            var granted = ("Notification" in window) && Notification.permission === "granted";
+            if (state.alerts.backgroundEnabled && anyAlert && granted) {
+              var minIntervalMs = Math.max(15, state.alerts.checkIntervalMin || 30) * 60 * 1000;
+              reg.periodicSync.register("wetterblick-weather-check", { minInterval: minIntervalMs })
+                .then(function () {
+                  state.periodicSyncSupported = true;
+                  updatePushBgStatusText();
+                })
+                .catch(function () {});
+            } else {
+              reg.periodicSync.unregister("wetterblick-weather-check").catch(function () {});
+            }
+          }
+        }).catch(function () {});
       }
 
       function saveViewPrefs() {
@@ -6587,7 +6722,10 @@
         state.activeHazards = hazards;
         var banner = byId("alertLiveBanner");
         var dot = byId("alertDot");
-        var anyEnabled = cfg.rain || cfg.snow || cfg.ice || cfg.storm;
+        var anyEnabled = cfg.rain || cfg.snow || cfg.ice || cfg.storm || cfg.morningBriefing;
+        var now = new Date();
+        var nowHour = now.getHours();
+        var quietNow = cfg.quietHours !== false && (nowHour >= 22 || nowHour < 7);
 
         if (hazards.length > 0) {
           var top = hazards[0];
@@ -6598,8 +6736,10 @@
             : "alert-live-banner visible";
           dot.className = "bell-dot warn";
 
-          var eventKey = top.type + "_" + (snap.location ? snap.location.headline : "") + "_" + new Date().toISOString().slice(0, 13);
-          if (allowTrigger && anyEnabled && state.alerts.lastNotifiedKey !== eventKey) {
+          var suppressed = quietNow && top.type !== "storm" && top.type !== "ice";
+          var dayBucket = now.getFullYear() + "" + String(now.getMonth() + 1).padStart(2, "0") + String(now.getDate()).padStart(2, "0") + "_" + Math.floor(nowHour / 3);
+          var eventKey = top.type + "_" + (snap.location ? snap.location.headline : "") + "_" + dayBucket;
+          if (allowTrigger && anyEnabled && !suppressed && state.alerts.lastNotifiedKey !== eventKey) {
             state.alerts.lastNotifiedKey = eventKey;
             savePrefs();
             sendPushNotification(top.title, top.body, "wetterblick-" + top.type);
@@ -6609,6 +6749,35 @@
           banner.className = "alert-live-banner";
           dot.className = anyEnabled ? "bell-dot on" : "bell-dot";
         }
+
+        // Daily Morning Briefing + Eiskratz check (06:30 - 09:30 local time, once per day)
+        var minsOfDay = nowHour * 60 + now.getMinutes();
+        var todayIso = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+        if (allowTrigger && cfg.morningBriefing !== false && minsOfDay >= 390 && minsOfDay <= 570 && state.alerts.lastMorningDate !== todayIso && snap) {
+          var todayDay = snap.daily && snap.daily[0];
+          var minNextTemp = snap.currentTempC;
+          var minSpread = 4;
+          if (snap.hourly && snap.hourly.length) {
+            for (var k = 0; k < Math.min(6, snap.hourly.length); k++) {
+              if (snap.hourly[k].tempC < minNextTemp) minNextTemp = snap.hourly[k].tempC;
+              var sp = snap.hourly[k].tempC - (typeof snap.hourly[k].dewPointC === "number" ? snap.hourly[k].dewPointC : (snap.hourly[k].tempC - 4));
+              if (sp < minSpread) minSpread = sp;
+            }
+          }
+          var frostRisk = minNextTemp <= 1.5 && (minSpread <= 2.5 || (snap.humidity || 60) >= 78);
+          var place = snap.location ? snap.location.headline : "deinem Standort";
+          var mTitle = frostRisk
+            ? "Guten Morgen \u00B7 Eiskratz-Warnung (" + place + ")"
+            : "Morgen-Wetter f\u00FCr " + place;
+          var rainMax = todayDay ? (todayDay.rainChance || 0) : (snap.rainChance || 0);
+          var mBody = "Jetzt " + fmtTemp(snap.currentTempC)
+            + ", heute " + fmtTemp(todayDay ? todayDay.minC : snap.todayLowC) + " bis " + fmtTemp(todayDay ? todayDay.maxC : snap.todayHighC) + "."
+            + (rainMax >= 35 ? (" Regenrisiko " + rainMax + "%.") : " Meist trocken.")
+            + (frostRisk ? " \u2744\uFE0F Autoscheiben k\u00F6nnen vereist sein." : "");
+          state.alerts.lastMorningDate = todayIso;
+          savePrefs();
+          sendPushNotification(mTitle, mBody, "wetterblick-morning");
+        }
       }
 
       var weatherReqSeq = 0;
@@ -6616,6 +6785,7 @@
 
       function loadWeather(loc, opts) {
         var reqId = ++weatherReqSeq;
+        state.lastWeatherFetchMs = Date.now();
         if (!(opts && opts.keepGps)) {
           gpsReqSeq++; // invalidate any older in-flight GPS resolve on manual city change
         }
@@ -7147,15 +7317,63 @@
       /* =====================================================================
          WEATHER ALERT MODAL UI + STANDALONE PWA INSTALLER & SERVICE WORKER
          ===================================================================== */
+      function updatePushOnboardingBanner() {
+        var el = byId("pushOnboardingBanner");
+        if (!el) return;
+        var shouldShow = ("Notification" in window)
+          && Notification.permission === "default"
+          && !state.pushBannerDismissed;
+        el.classList.toggle("visible", shouldShow);
+      }
+
+      function updatePushBgStatusText() {
+        var noteEl = byId("pushBgStatusNote");
+        if (!noteEl) return;
+        var cfg = state.alerts;
+        var granted = ("Notification" in window) && Notification.permission === "granted";
+        if (!granted) {
+          noteEl.textContent = "";
+          return;
+        }
+        var parts = [];
+        if (cfg.backgroundEnabled) {
+          if (state.periodicSyncSupported) {
+            parts.push("Hintergrund-Sync aktiv \u00B7 alle " + (cfg.checkIntervalMin || 30) + " Min.");
+          } else {
+            parts.push("Auto-Check bereit (alle " + (cfg.checkIntervalMin || 30) + " Min. \u00B7 beste Zuverl\u00E4ssigkeit als installierte App / Android APK)");
+          }
+        } else {
+          parts.push("Hintergrund-Check pausiert \u00B7 pr\u00FCft beim \u00D6ffnen");
+        }
+        if (cfg.lastBgCheckMs && cfg.lastBgCheckMs > 0) {
+          var dt = new Date(cfg.lastBgCheckMs);
+          var hh = String(dt.getHours()).padStart(2, "0");
+          var mm = String(dt.getMinutes()).padStart(2, "0");
+          parts.push("Letzter Auto-Check: " + hh + ":" + mm + " Uhr");
+        }
+        noteEl.textContent = parts.join(" \u00B7 ");
+      }
+
       function renderAlertModalUi() {
         var cfg = state.alerts;
         byId("togRain").classList.toggle("active", !!cfg.rain);
         byId("togSnow").classList.toggle("active", !!cfg.snow);
         byId("togIce").classList.toggle("active", !!cfg.ice);
         byId("togStorm").classList.toggle("active", !!cfg.storm);
+        byId("togMorning").classList.toggle("active", cfg.morningBriefing !== false);
+
+        setSwitchButtonUi("togBgCheck", cfg.backgroundEnabled !== false);
+        setSwitchButtonUi("togQuietHours", cfg.quietHours !== false);
+        byId("intervalChipsWrap").style.display = cfg.backgroundEnabled !== false ? "" : "none";
+
+        var intBtns = byId("intervalChips").children;
+        var i;
+        for (i = 0; i < intBtns.length; i++) {
+          var iv = parseInt(intBtns[i].getAttribute("data-interval"), 10);
+          intBtns[i].classList.toggle("active", iv === (cfg.checkIntervalMin || 30));
+        }
 
         var leadBtns = byId("leadTimeChips").children;
-        var i;
         for (i = 0; i < leadBtns.length; i++) {
           var min = parseInt(leadBtns[i].getAttribute("data-min"), 10);
           leadBtns[i].classList.toggle("active", min === cfg.leadMinutes);
@@ -7175,8 +7393,8 @@
           pushSub.textContent = "Akustische Warnungen funktionieren in der App trotzdem.";
           pushBtn.style.display = "none";
         } else if (Notification.permission === "granted") {
-          pushTitle.textContent = "Push-Benachrichtigungen aktiv";
-          pushSub.textContent = "Regen-, Schnee- & Glatteis-Alarme sind scharf geschaltet.";
+          pushTitle.textContent = "Automatischer Push-Alarm aktiv";
+          pushSub.textContent = "Regen-, Schnee-, Glatteis- & Morgen-Alarme sind scharf geschaltet.";
           pushBtn.textContent = "Aktiv \u2713";
           pushBtn.disabled = true;
         } else if (Notification.permission === "denied") {
@@ -7190,6 +7408,8 @@
           pushBtn.textContent = "Aktivieren";
           pushBtn.disabled = false;
         }
+        updatePushBgStatusText();
+        updatePushOnboardingBanner();
 
         var soundBox = byId("soundList");
         soundBox.textContent = "";
@@ -7227,6 +7447,22 @@
         });
       }
 
+      function requestAndActivatePush() {
+        if (!("Notification" in window)) return;
+        Notification.requestPermission().then(function (perm) {
+          renderAlertModalUi();
+          if (perm === "granted") {
+            syncSwAlertConfig();
+            playAlertSound(state.alerts.soundId);
+            sendPushNotification(
+              "WetterBlick Push-Alarm aktiv",
+              "Du wirst ab sofort automatisch vor Regen, Schnee, Glatteis & Frost gewarnt.",
+              "wetterblick-welcome"
+            );
+          }
+        });
+      }
+
       function openAlertModal() {
         renderAlertModalUi();
         byId("alertModal").classList.add("open");
@@ -7243,6 +7479,13 @@
         if (e.target === byId("alertModal")) closeAlertModal();
       });
 
+      byId("pushOnboardingEnableBtn").addEventListener("click", requestAndActivatePush);
+      byId("pushOnboardingDismissBtn").addEventListener("click", function () {
+        state.pushBannerDismissed = true;
+        savePrefs();
+        updatePushOnboardingBanner();
+      });
+
       function toggleHazardKey(key) {
         state.alerts[key] = !state.alerts[key];
         savePrefs();
@@ -7254,6 +7497,27 @@
       byId("togSnow").addEventListener("click", function () { toggleHazardKey("snow"); });
       byId("togIce").addEventListener("click", function () { toggleHazardKey("ice"); });
       byId("togStorm").addEventListener("click", function () { toggleHazardKey("storm"); });
+      byId("togMorning").addEventListener("click", function () { toggleHazardKey("morningBriefing"); });
+
+      byId("togBgCheck").addEventListener("click", function () {
+        state.alerts.backgroundEnabled = !(state.alerts.backgroundEnabled !== false);
+        savePrefs();
+        renderAlertModalUi();
+      });
+
+      byId("togQuietHours").addEventListener("click", function () {
+        state.alerts.quietHours = !(state.alerts.quietHours !== false);
+        savePrefs();
+        renderAlertModalUi();
+      });
+
+      byId("intervalChips").addEventListener("click", function (e) {
+        var btn = e.target.closest(".choice-chip");
+        if (!btn) return;
+        state.alerts.checkIntervalMin = parseInt(btn.getAttribute("data-interval"), 10) || 30;
+        savePrefs();
+        renderAlertModalUi();
+      });
 
       byId("leadTimeChips").addEventListener("click", function (e) {
         var btn = e.target.closest(".choice-chip");
@@ -7273,16 +7537,7 @@
         if (state.snapshot) evaluateWeatherAlerts(state.snapshot, state.geosphere, false);
       });
 
-      byId("enablePushBtn").addEventListener("click", function () {
-        if (!("Notification" in window)) return;
-        Notification.requestPermission().then(function (perm) {
-          renderAlertModalUi();
-          if (perm === "granted") {
-            playAlertSound(state.alerts.soundId);
-            sendPushNotification("WetterBlick Alarm aktiv", "Du wirst rechtzeitig vor Regen, Schnee & Glatteis gewarnt.", "wetterblick-welcome");
-          }
-        });
-      });
+      byId("enablePushBtn").addEventListener("click", requestAndActivatePush);
 
       byId("testAlertBtn").addEventListener("click", function () {
         playAlertSound(state.alerts.soundId);
@@ -7294,6 +7549,7 @@
           Notification.requestPermission().then(function (perm) {
             renderAlertModalUi();
             if (perm === "granted") {
+              syncSwAlertConfig();
               sendPushNotification("Test-Alarm: WetterBlick", "So meldet sich dein Alarm " + leadLabel + " vor Regen, Schnee oder Glatteis in " + place + ".", "wetterblick-test");
             }
           });
@@ -7302,12 +7558,52 @@
         }
       });
 
+      byId("runBgCheckNowBtn").addEventListener("click", function () {
+        var btn = byId("runBgCheckNowBtn");
+        btn.textContent = "\u23F3 Hintergrund-Check l\u00E4uft...";
+        syncSwAlertConfig();
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.ready.then(function (reg) {
+            var target = reg.active || navigator.serviceWorker.controller;
+            if (target) {
+              target.postMessage({ type: "RUN_BG_CHECK_NOW" });
+            }
+          }).catch(function () {});
+        }
+        if (state.location) {
+          loadWeather(state.location, { keepGps: true });
+        }
+        setTimeout(function () {
+          btn.textContent = "\uD83D\uDD04 Hintergrund-Check jetzt ausf\u00FChren";
+          updatePushBgStatusText();
+        }, 1800);
+      });
+
       /* True Standalone Fullscreen PWA Registration */
       var isStandaloneMode = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches
         || window.navigator.standalone === true;
 
       if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+        navigator.serviceWorker.register("./sw.js", { scope: "./" })
+          .then(function () { syncSwAlertConfig(); })
+          .catch(function () {});
+        navigator.serviceWorker.addEventListener("message", function (event) {
+          var data = event.data;
+          if (data && data.type === "BG_CHECK_DONE") {
+            if (data.lastBgCheckMs) state.alerts.lastBgCheckMs = data.lastBgCheckMs;
+            if (data.lastNotifiedKey) state.alerts.lastNotifiedKey = data.lastNotifiedKey;
+            if (data.lastMorningDate) state.alerts.lastMorningDate = data.lastMorningDate;
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                useFahrenheit: state.useFahrenheit,
+                location: state.location,
+                pushBannerDismissed: state.pushBannerDismissed,
+                alerts: state.alerts
+              }));
+            } catch (e) {}
+            updatePushBgStatusText();
+          }
+        });
       }
 
       window.addEventListener("beforeinstallprompt", function (e) {
@@ -8443,12 +8739,28 @@
         useGpsLocation();
       }
 
-      // Automatic background refresh every 10 minutes to catch approaching rain/snow/ice
+      // Automatic refresh while open + immediate catch-up when returning to app or reconnecting
       setInterval(function () {
         if (state.location && !document.hidden) {
           loadWeather(state.location, { keepGps: true });
         }
       }, 600000);
+
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden && state.location) {
+          var staleMs = Date.now() - (state.lastWeatherFetchMs || 0);
+          if (staleMs > 5 * 60 * 1000) {
+            loadWeather(state.location, { keepGps: true });
+          }
+          syncSwAlertConfig();
+        }
+      });
+
+      window.addEventListener("online", function () {
+        if (state.location) {
+          loadWeather(state.location, { keepGps: true });
+        }
+      });
     })();
   </script>
 </body>

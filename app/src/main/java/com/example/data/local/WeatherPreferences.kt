@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.data.model.AnalyticsConsent
@@ -39,7 +40,8 @@ data class UserWeatherSettings(
     val adminPin: String = "2026",
     val isAdminOwner: Boolean = false,
     val favoritePlaces: List<FavoritePlace> = WeatherProEngine.defaultFavorites,
-    val viewSettings: ViewDisplaySettings = ViewDisplaySettings()
+    val viewSettings: ViewDisplaySettings = ViewDisplaySettings(),
+    val pushBannerDismissed: Boolean = false
 )
 
 class WeatherPreferences(private val context: Context) {
@@ -66,6 +68,13 @@ class WeatherPreferences(private val context: Context) {
         val ALERT_THRESHOLD = intPreferencesKey("alert_threshold")
         val ALERT_SOUND = stringPreferencesKey("alert_sound")
         val ALERT_LAST_KEY = stringPreferencesKey("alert_last_key")
+        val ALERT_BG_ENABLED = booleanPreferencesKey("alert_bg_enabled")
+        val ALERT_CHECK_INTERVAL = intPreferencesKey("alert_check_interval_min")
+        val ALERT_QUIET_HOURS = booleanPreferencesKey("alert_quiet_hours")
+        val ALERT_MORNING_BRIEFING = booleanPreferencesKey("alert_morning_briefing")
+        val ALERT_LAST_MORNING_DATE = stringPreferencesKey("alert_last_morning_date")
+        val ALERT_LAST_BG_CHECK = longPreferencesKey("alert_last_bg_check_ms")
+        val PUSH_BANNER_DISMISSED = booleanPreferencesKey("push_banner_dismissed_v1")
 
         val ANALYTICS_CONSENT = stringPreferencesKey("analytics_consent")
         val FRIEND_DEVICE_ID = stringPreferencesKey("friend_device_id")
@@ -108,7 +117,13 @@ class WeatherPreferences(private val context: Context) {
             leadMinutes = prefs[Keys.ALERT_LEAD_MIN] ?: 120,
             thresholdPercent = prefs[Keys.ALERT_THRESHOLD] ?: 45,
             sound = WeatherAlertSound.fromId(prefs[Keys.ALERT_SOUND]),
-            lastNotifiedKey = prefs[Keys.ALERT_LAST_KEY].orEmpty()
+            lastNotifiedKey = prefs[Keys.ALERT_LAST_KEY].orEmpty(),
+            backgroundCheckEnabled = prefs[Keys.ALERT_BG_ENABLED] ?: true,
+            checkIntervalMinutes = prefs[Keys.ALERT_CHECK_INTERVAL] ?: 30,
+            quietHoursEnabled = prefs[Keys.ALERT_QUIET_HOURS] ?: true,
+            morningBriefingEnabled = prefs[Keys.ALERT_MORNING_BRIEFING] ?: true,
+            lastMorningBriefingDate = prefs[Keys.ALERT_LAST_MORNING_DATE].orEmpty(),
+            lastBackgroundCheckEpochMs = prefs[Keys.ALERT_LAST_BG_CHECK] ?: 0L
         )
 
         val customPin = prefs[Keys.ADMIN_PIN]?.takeIf { it.length >= 4 }
@@ -134,7 +149,8 @@ class WeatherPreferences(private val context: Context) {
             adminPin = customPin ?: "2026",
             isAdminOwner = isAdminOwner,
             favoritePlaces = favoritePlaces,
-            viewSettings = viewSettings
+            viewSettings = viewSettings,
+            pushBannerDismissed = prefs[Keys.PUSH_BANNER_DISMISSED] ?: false
         )
     }
 
@@ -232,6 +248,18 @@ class WeatherPreferences(private val context: Context) {
             prefs[Keys.ALERT_THRESHOLD] = settings.thresholdPercent
             prefs[Keys.ALERT_SOUND] = settings.sound.id
             prefs[Keys.ALERT_LAST_KEY] = settings.lastNotifiedKey
+            prefs[Keys.ALERT_BG_ENABLED] = settings.backgroundCheckEnabled
+            prefs[Keys.ALERT_CHECK_INTERVAL] = settings.checkIntervalMinutes
+            prefs[Keys.ALERT_QUIET_HOURS] = settings.quietHoursEnabled
+            prefs[Keys.ALERT_MORNING_BRIEFING] = settings.morningBriefingEnabled
+            prefs[Keys.ALERT_LAST_MORNING_DATE] = settings.lastMorningBriefingDate
+            prefs[Keys.ALERT_LAST_BG_CHECK] = settings.lastBackgroundCheckEpochMs
+        }
+    }
+
+    suspend fun setPushBannerDismissed(dismissed: Boolean) {
+        context.weatherDataStore.edit { prefs ->
+            prefs[Keys.PUSH_BANNER_DISMISSED] = dismissed
         }
     }
 

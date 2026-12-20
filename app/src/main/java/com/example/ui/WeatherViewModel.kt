@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.R
 import com.example.alerts.AlertSoundSynthesizer
+import com.example.alerts.WeatherBackgroundScheduler
 import com.example.alerts.WeatherHazardEvaluator
 import com.example.alerts.WeatherNotificationDispatcher
 import com.example.data.local.WeatherPreferences
@@ -91,6 +92,9 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     private val _hasNotificationPermission = MutableStateFlow(notificationDispatcher.hasNotificationPermission())
     val hasNotificationPermission: StateFlow<Boolean> = _hasNotificationPermission.asStateFlow()
 
+    private val _pushBannerDismissed = MutableStateFlow(false)
+    val pushBannerDismissed: StateFlow<Boolean> = _pushBannerDismissed.asStateFlow()
+
     private val _radarData = MutableStateFlow(RadarDataBundle())
     val radarData: StateFlow<RadarDataBundle> = _radarData.asStateFlow()
 
@@ -158,6 +162,14 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                 _adminPin.value = settings.adminPin
                 _isAdminOwner.value = settings.isAdminOwner
                 _viewSettings.value = settings.viewSettings
+                _pushBannerDismissed.value = settings.pushBannerDismissed
+                val hasNotifPerm = notificationDispatcher.hasNotificationPermission()
+                _hasNotificationPermission.value = hasNotifPerm
+                WeatherBackgroundScheduler.syncSchedule(
+                    context = getApplication(),
+                    settings = settings.alertSettings,
+                    hasNotificationPermission = hasNotifPerm
+                )
                 val favChanged = _favoritePlaces.value != settings.favoritePlaces
                 _favoritePlaces.value = settings.favoritePlaces
                 if (favChanged || _favoritesWeather.value.isEmpty()) {
@@ -203,7 +215,37 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun onNotificationPermissionResult(granted: Boolean) {
-        _hasNotificationPermission.value = granted || notificationDispatcher.hasNotificationPermission()
+        val nowGranted = granted || notificationDispatcher.hasNotificationPermission()
+        _hasNotificationPermission.value = nowGranted
+        val currentAlerts = _alertSettings.value
+        WeatherBackgroundScheduler.syncSchedule(
+            context = getApplication(),
+            settings = currentAlerts,
+            hasNotificationPermission = nowGranted
+        )
+        if (nowGranted) {
+            WeatherBackgroundScheduler.runImmediateCheck(getApplication())
+            viewModelScope.launch {
+                val place = (_uiState.value as? WeatherUiState.Success)?.snapshot?.location?.name
+                    ?: "deinem Standort"
+                notificationDispatcher.sendMorningBriefingNotification(
+                    title = "WetterBlick Push-Alarm aktiv",
+                    body = "Automatische Warnungen prüfen ab sofort alle ${currentAlerts.checkIntervalMinutes} Min. im Hintergrund für $place.",
+                    notificationId = 4098
+                )
+            }
+        }
+    }
+
+    fun dismissPushBanner() {
+        _pushBannerDismissed.value = true
+        viewModelScope.launch {
+            repository.preferences.setPushBannerDismissed(true)
+        }
+    }
+
+    fun triggerBackgroundCheckNow() {
+        WeatherBackgroundScheduler.runImmediateCheck(getApplication())
     }
 
     fun onPermissionResult(granted: Boolean) {
@@ -521,9 +563,8 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     private suspend fun evaluateAndNotify(snapshot: WeatherSnapshot, settings: WeatherAlertSettings) {
         val hazard = WeatherHazardEvaluator.evaluate(snapshot, settings)
         _upcomingHazard.value = hazard
-        if (hazard != null && settings.anyEnabled) {
-            val hourKey = SimpleDateFormat("yyyyMMddHH", Locale.US).format(Date())
-            val eventKey = "${hazard.type.name}_${snapshot.location.name}_$hourKey"
+        if (hazard != null && settings.anyEnabled && !WeatherHazardEvaluator.shouldSuppressForQuietHours(hazard, settings)) {
+            val eventKey = WeatherHazardEvaluator.buildDedupeKey(hazard, snapshot.location.name)
             if (settings.lastNotifiedKey != eventKey) {
                 repository.preferences.saveAlertSettings(settings.copy(lastNotifiedKey = eventKey))
                 notificationDispatcher.sendHazardNotification(
@@ -552,6 +593,11 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
             val updated = transform(_alertSettings.value)
             _alertSettings.value = updated
             repository.preferences.saveAlertSettings(updated)
+            WeatherBackgroundScheduler.syncSchedule(
+                context = getApplication(),
+                settings = updated,
+                hasNotificationPermission = _hasNotificationPermission.value
+            )
         }
     }
 

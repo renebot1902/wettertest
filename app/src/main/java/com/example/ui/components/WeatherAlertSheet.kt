@@ -25,21 +25,31 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AcUnit
+import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Thunderstorm
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WaterDrop
+import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -133,6 +143,88 @@ fun UpcomingHazardBanner(
     }
 }
 
+@Composable
+fun PushOnboardingBanner(
+    onEnablePush: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("push_onboarding_banner"),
+        shape = RoundedCornerShape(22.dp),
+        color = Color.Transparent,
+        border = BorderStroke(1.dp, AuroraMint.copy(alpha = 0.55f))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(Color(0x3834D399), Color(0x2838BDF8))
+                    )
+                )
+                .padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = Color(0x55081224)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.NotificationsActive,
+                    contentDescription = null,
+                    tint = AuroraMint,
+                    modifier = Modifier
+                        .padding(9.dp)
+                        .size(20.dp)
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.alerts_push_banner_title),
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                    color = FrostWhite
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = stringResource(R.string.alerts_push_banner_body),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color(0xFFD7ECFF)
+                )
+            }
+            Button(
+                onClick = onEnablePush,
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = AuroraMint,
+                    contentColor = SkyObsidian
+                ),
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .testTag("push_onboarding_enable_button")
+            ) {
+                Text(
+                    text = stringResource(R.string.alerts_push_banner_cta),
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
+                )
+            }
+            IconButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("push_onboarding_dismiss_button")
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Close,
+                    contentDescription = stringResource(R.string.cd_dismiss_push_banner),
+                    tint = MistSilver
+                )
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WeatherAlertSheet(
@@ -143,15 +235,25 @@ fun WeatherAlertSheet(
     onToggleSnow: () -> Unit,
     onToggleBlackIce: () -> Unit,
     onToggleStorm: () -> Unit,
+    onToggleMorningBriefing: () -> Unit,
+    onToggleBackgroundCheck: () -> Unit,
+    onSelectCheckInterval: (Int) -> Unit,
+    onToggleQuietHours: () -> Unit,
     onSelectLeadMinutes: (Int) -> Unit,
     onSelectThreshold: (Int) -> Unit,
     onSelectSound: (WeatherAlertSound) -> Unit,
     onPreviewSound: (WeatherAlertSound) -> Unit,
     onSendTestAlert: () -> Unit,
+    onRunBackgroundCheckNow: () -> Unit,
     onDismiss: () -> Unit
 ) {
     BackHandler(onBack = onDismiss)
     val atmosphere = LocalAtmosphereColors.current
+    val intervalOptions = listOf(
+        15 to "15 Min",
+        30 to "30 Min",
+        60 to "60 Min"
+    )
     val leadOptions = listOf(
         30 to "30 Min",
         60 to "1 Std",
@@ -164,6 +266,9 @@ fun WeatherAlertSheet(
         45 to "Normal (45%)",
         65 to "Sicher (65%)"
     )
+    val lastCheckFormatted = if (settings.lastBackgroundCheckEpochMs > 0L) {
+        SimpleDateFormat("HH:mm", Locale.GERMAN).format(Date(settings.lastBackgroundCheckEpochMs))
+    } else null
 
     Box(
         modifier = Modifier
@@ -227,7 +332,7 @@ fun WeatherAlertSheet(
                     }
                 }
 
-                // Push Permission Status Banner
+                // Push Permission & Background Status Banner
                 Surface(
                     shape = RoundedCornerShape(16.dp),
                     color = if (hasNotificationPermission) Color(0x2234D399) else Color(0x22FFB547),
@@ -246,7 +351,7 @@ fun WeatherAlertSheet(
                         Row(
                             modifier = Modifier.weight(1f),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Icon(
                                 imageVector = if (hasNotificationPermission) {
@@ -256,16 +361,39 @@ fun WeatherAlertSheet(
                                 },
                                 contentDescription = null,
                                 tint = if (hasNotificationPermission) AuroraMint else SunGold,
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(20.dp)
                             )
-                            Text(
-                                text = stringResource(
-                                    if (hasNotificationPermission) R.string.alerts_push_active
-                                    else R.string.alerts_enable_push
-                                ),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = FrostWhite
-                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = stringResource(
+                                        if (hasNotificationPermission) R.string.alerts_push_active
+                                        else R.string.alerts_enable_push
+                                    ),
+                                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                    color = FrostWhite
+                                )
+                                if (hasNotificationPermission) {
+                                    Text(
+                                        text = if (settings.backgroundCheckEnabled && settings.anyEnabled) {
+                                            stringResource(
+                                                R.string.alerts_bg_active_subtitle,
+                                                settings.checkIntervalMinutes
+                                            )
+                                        } else {
+                                            stringResource(R.string.alerts_bg_paused_subtitle)
+                                        },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MistSilver
+                                    )
+                                    if (lastCheckFormatted != null) {
+                                        Text(
+                                            text = stringResource(R.string.alerts_last_check_label, lastCheckFormatted),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = AuroraMint
+                                        )
+                                    }
+                                }
+                            }
                         }
                         if (!hasNotificationPermission) {
                             Button(
@@ -275,7 +403,9 @@ fun WeatherAlertSheet(
                                     containerColor = AuroraMint,
                                     contentColor = SkyObsidian
                                 ),
-                                modifier = Modifier.testTag("enable_push_permission_button")
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .testTag("enable_push_permission_button")
                             ) {
                                 Text("Erlauben", style = MaterialTheme.typography.labelMedium)
                             }
@@ -343,6 +473,136 @@ fun WeatherAlertSheet(
                                 .weight(1f)
                                 .testTag("toggle_storm_alert")
                         )
+                    }
+                    // Full-width Morning Briefing + Eiskratz Toggle
+                    HazardToggleTile(
+                        title = stringResource(R.string.alerts_morning_title),
+                        subtitle = stringResource(R.string.alerts_morning_subtitle),
+                        icon = Icons.Rounded.WbSunny,
+                        active = settings.morningBriefingEnabled,
+                        accent = AuroraMint,
+                        onClick = onToggleMorningBriefing,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("toggle_morning_briefing")
+                    )
+                }
+
+                // Background Schedule & Quiet Hours
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = stringResource(R.string.alerts_section_bg_schedule),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MistSilver
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color(0x14FFFFFF),
+                        border = BorderStroke(1.dp, Color(0x28FFFFFF))
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    modifier = Modifier.weight(1f),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Schedule,
+                                        contentDescription = null,
+                                        tint = if (settings.backgroundCheckEnabled) AuroraMint else MistSilver,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Column {
+                                        Text(
+                                            text = "Automatisch im Hintergrund prüfen",
+                                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                            color = FrostWhite
+                                        )
+                                        Text(
+                                            text = "Läuft zuverlässig auch bei geschlossener App",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MistSilver
+                                        )
+                                    }
+                                }
+                                Switch(
+                                    checked = settings.backgroundCheckEnabled,
+                                    onCheckedChange = { onToggleBackgroundCheck() },
+                                    colors = SwitchDefaults.colors(
+                                        checkedThumbColor = SkyObsidian,
+                                        checkedTrackColor = AuroraMint
+                                    ),
+                                    modifier = Modifier.testTag("toggle_bg_check_switch")
+                                )
+                            }
+
+                            if (settings.backgroundCheckEnabled) {
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    intervalOptions.forEach { (mins, label) ->
+                                        ChoiceChipPill(
+                                            label = label,
+                                            selected = settings.checkIntervalMinutes == mins,
+                                            accent = AuroraMint,
+                                            onClick = { onSelectCheckInterval(mins) },
+                                            testTagName = "interval_chip_$mins"
+                                        )
+                                    }
+                                }
+                            }
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    modifier = Modifier.weight(1f),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Bedtime,
+                                        contentDescription = null,
+                                        tint = if (settings.quietHoursEnabled) Color(0xFFC4B5FD) else MistSilver,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Column {
+                                        Text(
+                                            text = stringResource(R.string.alerts_quiet_title),
+                                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                            color = FrostWhite
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.alerts_quiet_subtitle),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MistSilver
+                                        )
+                                    }
+                                }
+                                Switch(
+                                    checked = settings.quietHoursEnabled,
+                                    onCheckedChange = { onToggleQuietHours() },
+                                    colors = SwitchDefaults.colors(
+                                        checkedThumbColor = SkyObsidian,
+                                        checkedTrackColor = Color(0xFFC4B5FD)
+                                    ),
+                                    modifier = Modifier.testTag("toggle_quiet_hours_switch")
+                                )
+                            }
+                        }
                     }
                 }
 
@@ -482,6 +742,30 @@ fun WeatherAlertSheet(
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
+
+                if (hasNotificationPermission && settings.backgroundCheckEnabled) {
+                    OutlinedButton(
+                        onClick = onRunBackgroundCheckNow,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("run_bg_check_now_button"),
+                        shape = RoundedCornerShape(16.dp),
+                        border = BorderStroke(1.dp, GlassBorder),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = FrostWhite)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Schedule,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.size(8.dp))
+                        Text(
+                            text = stringResource(R.string.alerts_bg_check_now),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+                }
             }
         }
     }
@@ -544,6 +828,7 @@ private fun ChoiceChipPill(
 ) {
     Surface(
         modifier = Modifier
+            .minimumInteractiveComponentSize()
             .clip(CircleShape)
             .clickable(onClick = onClick)
             .testTag(testTagName),
@@ -555,7 +840,7 @@ private fun ChoiceChipPill(
             text = label,
             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
             color = if (selected) SkyObsidian else FrostWhite,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp)
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
         )
     }
 }

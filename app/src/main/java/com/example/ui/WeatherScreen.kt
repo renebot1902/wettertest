@@ -92,6 +92,7 @@ import com.example.ui.components.HumidityWaveCard
 import com.example.ui.components.LiveRadarCard
 import com.example.ui.components.LocationSearchSheet
 import com.example.ui.components.PressureAndCloudsRow
+import com.example.ui.components.PushOnboardingBanner
 import com.example.ui.components.SunArcCard
 import com.example.ui.components.UpcomingHazardBanner
 import com.example.ui.components.UvIndexGaugeCard
@@ -118,6 +119,7 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
     val upcomingHazard by viewModel.upcomingHazard.collectAsStateWithLifecycle()
     val isAlertSheetVisible by viewModel.isAlertSheetVisible.collectAsStateWithLifecycle()
     val hasNotificationPermission by viewModel.hasNotificationPermission.collectAsStateWithLifecycle()
+    val pushBannerDismissed by viewModel.pushBannerDismissed.collectAsStateWithLifecycle()
     val radarData by viewModel.radarData.collectAsStateWithLifecycle()
     val activeRadarLayer by viewModel.activeRadarLayer.collectAsStateWithLifecycle()
     val analyticsConsent by viewModel.analyticsConsent.collectAsStateWithLifecycle()
@@ -228,6 +230,7 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
                                     radarData = radarData,
                                     activeRadarLayer = activeRadarLayer,
                                     showConsentCard = showConsentCard,
+                                    showPushOnboardingBanner = !hasNotificationPermission && !pushBannerDismissed,
                                     proInsights = proInsights,
                                     favoritePlaces = favoritePlaces,
                                     favoritesWeather = favoritesWeather,
@@ -236,6 +239,14 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
                                     onSelectRadarLayer = viewModel::selectRadarLayer,
                                     onAcceptConsent = viewModel::acceptFriendsAnalytics,
                                     onDeclineConsent = viewModel::declineFriendsAnalytics,
+                                    onEnablePush = {
+                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                        } else {
+                                            viewModel.onNotificationPermissionResult(true)
+                                        }
+                                    },
+                                    onDismissPushBanner = viewModel::dismissPushBanner,
                                     onOpenPrivacyNotice = viewModel::showPrivacyConsentCard,
                                     onOpenAdmin = viewModel::openAdminSheet,
                                     onOpenAlerts = viewModel::openAlertSheet,
@@ -292,6 +303,10 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
                         onToggleSnow = { viewModel.updateAlertSettings { it.copy(snowEnabled = !it.snowEnabled) } },
                         onToggleBlackIce = { viewModel.updateAlertSettings { it.copy(blackIceEnabled = !it.blackIceEnabled) } },
                         onToggleStorm = { viewModel.updateAlertSettings { it.copy(stormEnabled = !it.stormEnabled) } },
+                        onToggleMorningBriefing = { viewModel.updateAlertSettings { it.copy(morningBriefingEnabled = !it.morningBriefingEnabled) } },
+                        onToggleBackgroundCheck = { viewModel.updateAlertSettings { it.copy(backgroundCheckEnabled = !it.backgroundCheckEnabled) } },
+                        onSelectCheckInterval = { mins -> viewModel.updateAlertSettings { it.copy(checkIntervalMinutes = mins) } },
+                        onToggleQuietHours = { viewModel.updateAlertSettings { it.copy(quietHoursEnabled = !it.quietHoursEnabled) } },
                         onSelectLeadMinutes = { mins -> viewModel.updateAlertSettings { it.copy(leadMinutes = mins) } },
                         onSelectThreshold = { pct -> viewModel.updateAlertSettings { it.copy(thresholdPercent = pct) } },
                         onSelectSound = { snd ->
@@ -305,6 +320,7 @@ fun WeatherAppRoot(viewModel: WeatherViewModel) {
                             }
                             viewModel.sendTestAlert()
                         },
+                        onRunBackgroundCheckNow = viewModel::triggerBackgroundCheckNow,
                         onDismiss = viewModel::closeAlertSheet
                     )
                 }
@@ -534,6 +550,7 @@ private fun WeatherDashboardContent(
     radarData: RadarDataBundle,
     activeRadarLayer: RadarLayer,
     showConsentCard: Boolean,
+    showPushOnboardingBanner: Boolean,
     proInsights: WeatherProInsights?,
     favoritePlaces: List<FavoritePlace>,
     favoritesWeather: List<FavoritePlaceWeather>,
@@ -542,6 +559,8 @@ private fun WeatherDashboardContent(
     onSelectRadarLayer: (RadarLayer) -> Unit,
     onAcceptConsent: () -> Unit,
     onDeclineConsent: () -> Unit,
+    onEnablePush: () -> Unit,
+    onDismissPushBanner: () -> Unit,
     onOpenPrivacyNotice: () -> Unit,
     onOpenAdmin: () -> Unit,
     onOpenAlerts: () -> Unit,
@@ -585,6 +604,13 @@ private fun WeatherDashboardContent(
                     FriendsPrivacyConsentCard(
                         onAccept = onAcceptConsent,
                         onEssentialOnly = onDeclineConsent
+                    )
+                }
+
+                if (showPushOnboardingBanner) {
+                    PushOnboardingBanner(
+                        onEnablePush = onEnablePush,
+                        onDismiss = onDismissPushBanner
                     )
                 }
 
@@ -707,6 +733,13 @@ private fun WeatherDashboardContent(
                     FriendsPrivacyConsentCard(
                         onAccept = onAcceptConsent,
                         onEssentialOnly = onDeclineConsent
+                    )
+                }
+
+                if (showPushOnboardingBanner) {
+                    PushOnboardingBanner(
+                        onEnablePush = onEnablePush,
+                        onDismiss = onDismissPushBanner
                     )
                 }
 

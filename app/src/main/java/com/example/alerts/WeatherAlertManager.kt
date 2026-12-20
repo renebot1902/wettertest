@@ -234,6 +234,61 @@ object WeatherHazardEvaluator {
 
         return null
     }
+
+    fun isQuietHoursNow(calendar: java.util.Calendar = java.util.Calendar.getInstance()): Boolean {
+        val hour = calendar.get(java.util.Calendar.HOUR_OF_DAY)
+        return hour >= 22 || hour < 7
+    }
+
+    fun shouldSuppressForQuietHours(hazard: UpcomingHazard, settings: WeatherAlertSettings): Boolean {
+        if (!settings.quietHoursEnabled) return false
+        if (!isQuietHoursNow()) return false
+        return hazard.type != HazardType.STORM && hazard.type != HazardType.BLACK_ICE
+    }
+
+    fun buildDedupeKey(hazard: UpcomingHazard, locationName: String): String {
+        val cal = java.util.Calendar.getInstance()
+        val bucket = cal.get(java.util.Calendar.HOUR_OF_DAY) / 3
+        val dayKey = String.format(
+            Locale.US,
+            "%04d%02d%02d_%d",
+            cal.get(java.util.Calendar.YEAR),
+            cal.get(java.util.Calendar.MONTH) + 1,
+            cal.get(java.util.Calendar.DAY_OF_MONTH),
+            bucket
+        )
+        return "${hazard.type.name}_${locationName}_$dayKey"
+    }
+
+    fun buildMorningBriefing(
+        snapshot: WeatherSnapshot,
+        useFahrenheit: Boolean
+    ): Pair<String, String> {
+        fun fmt(c: Double): String {
+            val v = if (useFahrenheit) (c * 9.0 / 5.0) + 32.0 else c
+            return "${v.roundToInt()}°"
+        }
+
+        val today = snapshot.dailyForecast.firstOrNull()
+        val high = fmt(today?.maxTempC ?: snapshot.todayHighC)
+        val low = fmt(today?.minTempC ?: snapshot.todayLowC)
+        val rainMax = today?.precipitationChance ?: snapshot.currentRainChance
+        val minMorningC = snapshot.hourlyForecast.take(6).minOfOrNull { it.temperatureC }
+            ?: snapshot.currentTempC
+        val minDewSpread = snapshot.hourlyForecast.take(6).minOfOrNull { it.temperatureC - it.dewPointC }
+            ?: 4.0
+        val frostRisk = minMorningC <= 1.5 && (minDewSpread <= 2.5 || snapshot.humidityPercent >= 78)
+
+        val title = if (frostRisk) {
+            "Guten Morgen · Eiskratz-Warnung (${snapshot.location.name})"
+        } else {
+            "Morgen-Wetter für ${snapshot.location.name}"
+        }
+        val frostPart = if (frostRisk) " ❄️ Autoscheiben können vereist sein (5 Min. früher raus)." else ""
+        val rainPart = if (rainMax >= 35) " Regenrisiko $rainMax%." else " Meist trocken."
+        val body = "Jetzt ${fmt(snapshot.currentTempC)} (${snapshot.conditionLabel}), heute $low bis $high.$rainPart$frostPart"
+        return title to body
+    }
 }
 
 class WeatherNotificationDispatcher(private val context: Context) {
@@ -241,6 +296,8 @@ class WeatherNotificationDispatcher(private val context: Context) {
     companion object {
         private const val CHANNEL_ID = "wetterblick_hazards_v1"
         private const val CHANNEL_NAME = "WetterBlick Vorwarnungen"
+        private const val BRIEFING_CHANNEL_ID = "wetterblick_briefing_v1"
+        private const val BRIEFING_CHANNEL_NAME = "WetterBlick Morgen-Update"
     }
 
     fun hasNotificationPermission(): Boolean {
@@ -254,7 +311,7 @@ class WeatherNotificationDispatcher(private val context: Context) {
         }
     }
 
-    private fun ensureChannel() {
+    private fun ensureChannels() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
                 ?: return
@@ -270,6 +327,16 @@ class WeatherNotificationDispatcher(private val context: Context) {
                 }
                 manager.createNotificationChannel(channel)
             }
+            if (manager.getNotificationChannel(BRIEFING_CHANNEL_ID) == null) {
+                val briefing = NotificationChannel(
+                    BRIEFING_CHANNEL_ID,
+                    BRIEFING_CHANNEL_NAME,
+                    NotificationManager.IMPORTANCE_DEFAULT
+                ).apply {
+                    description = "Tägliches Morgen-Wetter & Auto-Eiskratz-Hinweis"
+                }
+                manager.createNotificationChannel(briefing)
+            }
         }
     }
 
@@ -277,9 +344,10 @@ class WeatherNotificationDispatcher(private val context: Context) {
         title: String,
         body: String,
         sound: WeatherAlertSound,
-        notificationId: Int = 4001
+        notificationId: Int = 4001,
+        playCustomSynthSound: Boolean = true
     ) {
-        ensureChannel()
+        ensureChannels()
         if (hasNotificationPermission()) {
             val openIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -306,6 +374,40 @@ class WeatherNotificationDispatcher(private val context: Context) {
                 NotificationManagerCompat.from(context).notify(notificationId, notification)
             }
         }
-        AlertSoundSynthesizer.play(sound)
+        if (playCustomSynthSound) {
+            AlertSoundSynthesizer.play(sound)
+        }
+    }
+
+    fun sendMorningBriefingNotification(
+        title: String,
+        body: String,
+        notificationId: Int = 4002
+    ) {
+        ensureChannels()
+        if (!hasNotificationPermission()) return
+        val openIntent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            notificationId,
+            openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notification = NotificationCompat.Builder(context, BRIEFING_CHANNEL_ID)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
+            .setContentIntent(pendingIntent)
+            .build()
+
+        runCatching {
+            NotificationManagerCompat.from(context).notify(notificationId, notification)
+        }
     }
 }

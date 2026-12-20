@@ -67,7 +67,20 @@
     <string name="alerts_section_sounds">Akustisches Warnsignal wählen</string>
     <string name="alerts_test_button">Test-Alarm &amp; Ton jetzt abspielen</string>
     <string name="alerts_enable_push">Push-Benachrichtigungen erlauben</string>
-    <string name="alerts_push_active">Push-Alarme sind aktiv</string>
+    <string name="alerts_push_active">Automatischer Push-Alarm aktiv</string>
+    <string name="alerts_push_banner_title">Automatische Wetter-Pushs aktivieren</string>
+    <string name="alerts_push_banner_body">Erhalte Regen-, Glatteis- &amp; Morgen-Warnungen automatisch – auch wenn die App geschlossen ist.</string>
+    <string name="alerts_push_banner_cta">Aktivieren</string>
+    <string name="alerts_section_bg_schedule">Automatischer Hintergrund-Check</string>
+    <string name="alerts_bg_active_subtitle">Prüft automatisch alle %1$d Min. – auch im Hintergrund</string>
+    <string name="alerts_bg_paused_subtitle">Hintergrund-Check pausiert · prüft nur beim Öffnen</string>
+    <string name="alerts_last_check_label">Letzter Auto-Check: %1$s Uhr</string>
+    <string name="alerts_morning_title">Morgen-Update &amp; Eiskratz-Check</string>
+    <string name="alerts_morning_subtitle">Täglich ca. 7 Uhr · inkl. Frostwarnung für Autoscheiben</string>
+    <string name="alerts_quiet_title">Nachtruhe (22:00 – 07:00 Uhr)</string>
+    <string name="alerts_quiet_subtitle">Unterdrückt Regen-Pushs nachts · Sturm &amp; Glatteis kommen durch</string>
+    <string name="alerts_bg_check_now">Hintergrund-Check jetzt ausführen</string>
+    <string name="cd_dismiss_push_banner">Push-Hinweis schließen</string>
 
     <string name="radar_title">Live-Wetterradar</string>
     <string name="radar_subtitle_rain">RainViewer HD · Niederschlag &amp; Vorschau</string>

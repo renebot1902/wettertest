@@ -87,10 +87,16 @@ data class WeatherAlertSettings(
     val leadMinutes: Int = 120,
     val thresholdPercent: Int = 45,
     val sound: WeatherAlertSound = WeatherAlertSound.CRYSTAL_RAIN,
-    val lastNotifiedKey: String = ""
+    val lastNotifiedKey: String = "",
+    val backgroundCheckEnabled: Boolean = true,
+    val checkIntervalMinutes: Int = 30,
+    val quietHoursEnabled: Boolean = true,
+    val morningBriefingEnabled: Boolean = true,
+    val lastMorningBriefingDate: String = "",
+    val lastBackgroundCheckEpochMs: Long = 0L
 ) {
     val anyEnabled: Boolean
-        get() = rainEnabled || snowEnabled || blackIceEnabled || stormEnabled
+        get() = rainEnabled || snowEnabled || blackIceEnabled || stormEnabled || morningBriefingEnabled
 }
 
 enum class HazardType {
