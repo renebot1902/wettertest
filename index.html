@@ -2960,7 +2960,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>WetterBlick <span class="live-badge" id="sourceBadge">HD Live</span></h1>
-        <div class="privacy-sub">Hyperlokal &middot; Stra&szlig;engenau &middot; <span id="headerVersionTag">v1.20</span></div>
+        <div class="privacy-sub">Hyperlokal &middot; Stra&szlig;engenau &middot; <span id="headerVersionTag">v1.21</span></div>
       </div>
 
       <div class="topbar-actions">
@@ -3688,7 +3688,7 @@
     <footer class="footer-bar">
       <div class="footer-note" id="coordsNote">GeoSphere Austria (1&times;1 km) &middot; DWD ICON-D2 &middot; ECMWF &middot; AROME &middot; Privat f&uuml;r Freunde</div>
       <div class="footer-links">
-        <span class="footer-link-btn" id="footerVersionTag" style="cursor:default;opacity:0.85">Version v1.20 (Build 20)</span>
+        <span class="footer-link-btn" id="footerVersionTag" style="cursor:default;opacity:0.85">Version v1.21 (Build 21)</span>
         <button class="footer-link-btn" id="footerSettingsBtn" type="button">&#9881;&#65039; Einstellungen</button>
         <button class="footer-link-btn" id="openCookiePrefsBtn" type="button">Datenschutz &amp; Cookies</button>
         <button class="footer-link-btn" id="openAdminBtn" type="button">&#128274; Admin-Statistik</button>
@@ -3763,7 +3763,7 @@
           <strong style="font-size:13px">Ger&auml;te- &amp; Cookie-Status</strong>
           <span style="font-size:12px;color:#9eb6d4" id="adminCookieStatus">Cookie-ID: --</span>
           <span style="font-size:12px;color:#9eb6d4" id="adminDataSource">Wetterquelle: --</span>
-          <span style="font-size:12px;color:#7dd3fc;font-weight:700" id="adminVersionVal">App-Version: v1.20 (Build 20)</span>
+          <span style="font-size:12px;color:#7dd3fc;font-weight:700" id="adminVersionVal">App-Version: v1.21 (Build 21)</span>
         </div>
 
         <div style="display:flex;flex-direction:column;gap:6px">
@@ -3993,8 +3993,8 @@
     (function () {
       "use strict";
 
-      var APP_VERSION = "v1.20";
-      var APP_BUILD = 20;
+      var APP_VERSION = "v1.21";
+      var APP_BUILD = 21;
       var STORAGE_KEY = "wetterblick_hd_v4";
       var VIEW_PREFS_KEY = "wetterblick_view_prefs_v1";
 
@@ -5786,8 +5786,9 @@
           var c = h.code;
           var isSnow = (c === 71 || c === 73 || c === 75 || c === 77 || c === 85 || c === 86) || (c >= 56 && c <= 57) || (c >= 66 && c <= 67) || (h.rainChance >= 50 && h.tempC <= 0.8);
           var isStorm = (c === 95 || c === 96 || c === 99);
-          var isRain = !isSnow && (((c >= 51 && c <= 65) || (c >= 80 && c <= 82)) || h.rainChance >= 50);
-          var isHeavyRain = !isSnow && (c === 63 || c === 65 || c === 81 || c === 82 || h.rainChance >= 72);
+          var hasRainCode = ((c >= 51 && c <= 65) || (c >= 80 && c <= 82));
+          var isRain = !isSnow && (h.rainChance >= 45 || (hasRainCode && h.rainChance >= 35));
+          var isHeavyRain = !isSnow && (((c === 63 || c === 65 || c === 81 || c === 82) && h.rainChance >= 45) || h.rainChance >= 72);
           var isFog = (c === 45 || c === 48);
           var isSun = (c === 0 || c === 1 || c === 2);
 
@@ -5811,7 +5812,7 @@
           category = "SNOW_WET_COLD";
         } else if (stormHours >= 1 || snap.windGusts >= 50 || snap.windSpeed >= 36) {
           category = "STORM_THUNDER";
-        } else if (rainHours >= 6 || heavyRainHours >= 4 || (snap.precipMm >= 1.5 && rainHours >= 3)) {
+        } else if (rainHours >= 8 || heavyRainHours >= 5 || (snap.precipMm >= 2.0 && rainHours >= 5)) {
           category = "RAIN_HEAVY_ALL_DAY";
         } else if (rainHours >= 1 || maxRainChance >= 50) {
           category = "RAIN_SHOWERS";
@@ -7552,14 +7553,50 @@
               });
             }
             if (!steps.length) return null;
+            var nowStep = steps[0];
+            var bestAbs = Math.abs(steps[0].minutesAhead);
+            for (var sIdx = 1; sIdx < steps.length; sIdx++) {
+              var a = Math.abs(steps[sIdx].minutesAhead);
+              if (a < bestAbs) {
+                bestAbs = a;
+                nowStep = steps[sIdx];
+              }
+            }
             return {
               active: true,
-              currentTempC: steps[0].tempC,
-              currentPrecipMm: steps[0].precipMm,
+              currentTempC: nowStep.tempC,
+              currentPrecipMm: nowStep.precipMm,
               steps: steps
             };
           })
           .catch(function () { return null; });
+      }
+
+      function reconcileLiveWeatherCode(rawCode, livePrecipMm, rainChance, cloudCover, geoActive, tempC) {
+        function drySkyCode() {
+          if (cloudCover >= 80) return 3;
+          if (cloudCover >= 45) return 2;
+          if (cloudCover >= 15) return 1;
+          return 0;
+        }
+        var isStorm = rawCode === 95 || rawCode === 96 || rawCode === 99;
+        var isPrecip = (rawCode >= 51 && rawCode <= 67) || (rawCode >= 71 && rawCode <= 77) || (rawCode >= 80 && rawCode <= 86);
+        if (geoActive) {
+          if (livePrecipMm >= 0.08) {
+            if (isPrecip || isStorm) return rawCode;
+            if (tempC <= 1.0) return 71;
+            return livePrecipMm >= 0.6 ? 63 : 61;
+          }
+          return (isPrecip && !isStorm) ? drySkyCode() : rawCode;
+        }
+        var isLightWet = rawCode === 51 || rawCode === 53 || rawCode === 61 || rawCode === 80;
+        if (isLightWet && livePrecipMm < 0.15 && rainChance < 45) {
+          return drySkyCode();
+        }
+        if (isPrecip && !isStorm && livePrecipMm < 0.05 && rainChance < 35) {
+          return drySkyCode();
+        }
+        return rawCode;
       }
 
       /* =====================================================================
@@ -7781,8 +7818,21 @@
               state.snapshot.lowC = Math.min(state.snapshot.lowC, geo.currentTempC);
             }
             if (isFinite(geo.currentPrecipMm)) {
-              state.snapshot.precipMm = Math.max(geo.currentPrecipMm, state.snapshot.precipMm);
+              state.snapshot.precipMm = geo.currentPrecipMm;
             }
+            var baseCode = typeof state.snapshot.rawWeatherCode === "number"
+              ? state.snapshot.rawWeatherCode
+              : state.snapshot.weatherCode;
+            var fixedCode = reconcileLiveWeatherCode(
+              baseCode,
+              state.snapshot.precipMm,
+              state.snapshot.rainChance,
+              state.snapshot.cloudCover,
+              true,
+              state.snapshot.tempC
+            );
+            state.snapshot.weatherCode = fixedCode;
+            if (state.snapshot.hourly.length) state.snapshot.hourly[0].code = fixedCode;
             renderSnapshot();
             if (typeof state._applyGeoSphereToModelComparison === "function") {
               state._applyGeoSphereToModelComparison(geo);
@@ -7852,11 +7902,19 @@
             var hh = String(nowDate.getHours()).padStart(2, "0");
             var mm = String(nowDate.getMinutes()).padStart(2, "0");
 
-            // Upgrade live temperature & precipitation with GeoSphere Austria 1x1 km INCA if already returned
+            // Upgrade live temperature, precipitation & weatherCode with GeoSphere Austria 1x1 km INCA if already returned
             var geo = latestGeo;
-            var liveTemp = (geo && geo.active && isFinite(geo.currentTempC)) ? geo.currentTempC : safeNum(cur.temperature_2m, 0);
-            var livePrecip = (geo && geo.active && isFinite(geo.currentPrecipMm)) ? Math.max(geo.currentPrecipMm, safeNum(cur.precipitation, 0)) : safeNum(cur.precipitation, 0);
-            if (hourly.length) hourly[0].tempC = liveTemp;
+            var geoActive = !!(geo && geo.active);
+            var liveTemp = (geoActive && isFinite(geo.currentTempC)) ? geo.currentTempC : safeNum(cur.temperature_2m, 0);
+            var livePrecip = (geoActive && isFinite(geo.currentPrecipMm)) ? geo.currentPrecipMm : safeNum(cur.precipitation, 0);
+            var rawCode = safeNum(cur.weather_code, 0);
+            var curRainChance = hourly.length ? hourly[0].rainChance : today.rainChance;
+            var curClouds = safeNum(cur.cloud_cover, 0);
+            var liveCode = reconcileLiveWeatherCode(rawCode, livePrecip, curRainChance, curClouds, geoActive, liveTemp);
+            if (hourly.length) {
+              hourly[0].tempC = liveTemp;
+              hourly[0].code = liveCode;
+            }
 
             state.location = loc;
             state.airQuality = latestAq;
@@ -7869,16 +7927,17 @@
               dewPointC: hourly.length ? hourly[0].dewC : (liveTemp - 4),
               humidity: safeNum(cur.relative_humidity_2m, 50),
               precipMm: livePrecip,
-              weatherCode: safeNum(cur.weather_code, 0),
+              rawWeatherCode: rawCode,
+              weatherCode: liveCode,
               isDay: safeNum(cur.is_day, 1) === 1,
-              cloudCover: safeNum(cur.cloud_cover, 0),
+              cloudCover: curClouds,
               pressure: safeNum(cur.pressure_msl, 1013),
               windSpeed: safeNum(cur.wind_speed_10m, 0),
               windDir: safeNum(cur.wind_direction_10m, 0),
               windGusts: safeNum(cur.wind_gusts_10m, 0),
               uvNow: hourly.length ? hourly[0].uv : today.uvMax,
               uvMax: today.uvMax,
-              rainChance: hourly.length ? hourly[0].rainChance : today.rainChance,
+              rainChance: curRainChance,
               highC: Math.max(today.maxC, liveTemp),
               lowC: Math.min(today.minC, liveTemp),
               sunrise: today.sunrise,

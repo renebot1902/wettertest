@@ -85,11 +85,11 @@ fun TodayDecisionStrip(
     // 1. Umbrella decision from next 12 hours
     val next12 = snapshot.hourlyForecast.take(12)
     val wetHour = next12.firstOrNull {
-        it.precipitationChance >= 40 ||
-            it.weatherCode in 51..67 ||
+        val isWetCode = it.weatherCode in 51..67 ||
             it.weatherCode in 71..77 ||
             it.weatherCode in 80..86 ||
             it.weatherCode in 95..99
+        it.precipitationChance >= 45 || (isWetCode && it.precipitationChance >= 30)
     }
     val umbrellaText = when {
         wetHour == null -> "Kein Schirm nötig"

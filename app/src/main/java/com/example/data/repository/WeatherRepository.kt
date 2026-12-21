@@ -236,8 +236,22 @@ class WeatherRepository(
             .coerceAtLeast(0)
 
         val isGeoActive = geoSteps.isNotEmpty()
-        val liveTemp = geoSteps.firstOrNull()?.tempC ?: current.temperature2m
-        val livePrecip = max(geoSteps.firstOrNull()?.precipMm ?: 0.0, current.precipitation)
+        val geoNowStep = geoSteps.minByOrNull { kotlin.math.abs(it.minutesAhead) }
+        val liveTemp = geoNowStep?.tempC ?: current.temperature2m
+        val livePrecip = if (isGeoActive && geoNowStep != null) {
+            geoNowStep.precipMm
+        } else {
+            current.precipitation
+        }
+        val currentRainChance = response.hourly.precipitationProbability.getOrNull(startIndex) ?: 0
+        val reconciledCurrentCode = reconcileLiveWeatherCode(
+            rawCode = current.weatherCode,
+            livePrecipMm = livePrecip,
+            rainChance = currentRainChance,
+            cloudCover = current.cloudCover,
+            geoActive = isGeoActive,
+            tempC = liveTemp
+        )
 
         val hourlyPoints = (startIndex until (startIndex + 24).coerceAtMost(response.hourly.time.size))
             .mapIndexed { offset, idx ->
@@ -248,7 +262,7 @@ class WeatherRepository(
                     hourLabel = if (offset == 0) "Jetzt" else hourPart,
                     temperatureC = if (offset == 0) liveTemp else response.hourly.temperature2m.getOrElse(idx) { liveTemp },
                     precipitationChance = response.hourly.precipitationProbability.getOrNull(idx) ?: 0,
-                    weatherCode = response.hourly.weatherCode.getOrElse(idx) { current.weatherCode },
+                    weatherCode = if (offset == 0) reconciledCurrentCode else response.hourly.weatherCode.getOrElse(idx) { current.weatherCode },
                     uvIndex = response.hourly.uvIndex.getOrNull(idx) ?: 0.0,
                     isDay = (response.hourly.isDay.getOrNull(idx) ?: current.isDay) == 1,
                     isCurrentHour = offset == 0,
@@ -304,7 +318,7 @@ class WeatherRepository(
             feelsLikeC = current.apparentTemperature,
             humidityPercent = current.relativeHumidity2m,
             precipitationMm = livePrecip,
-            weatherCode = current.weatherCode,
+            weatherCode = reconciledCurrentCode,
             isDay = current.isDay == 1,
             cloudCoverPercent = current.cloudCover,
             pressureHpa = current.pressureMsl.roundToInt(),
@@ -325,6 +339,41 @@ class WeatherRepository(
             isGeoSphereActive = isGeoActive,
             geoSphereSteps = geoSteps
         )
+    }
+
+    private fun reconcileLiveWeatherCode(
+        rawCode: Int,
+        livePrecipMm: Double,
+        rainChance: Int,
+        cloudCover: Int,
+        geoActive: Boolean,
+        tempC: Double
+    ): Int {
+        fun drySkyCode(): Int = when {
+            cloudCover >= 80 -> 3
+            cloudCover >= 45 -> 2
+            cloudCover >= 15 -> 1
+            else -> 0
+        }
+        val isStorm = rawCode in listOf(95, 96, 99)
+        val isPrecipCode = rawCode in 51..67 || rawCode in 71..77 || rawCode in 80..86
+        if (geoActive) {
+            if (livePrecipMm >= 0.08) {
+                return if (isPrecipCode || isStorm) rawCode
+                else if (tempC <= 1.0) 71
+                else if (livePrecipMm >= 0.6) 63
+                else 61
+            }
+            return if (isPrecipCode && !isStorm) drySkyCode() else rawCode
+        }
+        val isLightWet = rawCode in listOf(51, 53, 61, 80)
+        if (isLightWet && livePrecipMm < 0.15 && rainChance < 45) {
+            return drySkyCode()
+        }
+        if (isPrecipCode && !isStorm && livePrecipMm < 0.05 && rainChance < 35) {
+            return drySkyCode()
+        }
+        return rawCode
     }
 
     private fun computeSunProgress(nowHm: String, sunriseHm: String, sunsetHm: String): Float {

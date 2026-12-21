@@ -235,8 +235,9 @@ object WeatherHumorQuoteBank {
             val isSnow = c in listOf(71, 73, 75, 77, 85, 86, 56, 57, 66, 67) ||
                 (h.precipitationChance >= 50 && h.temperatureC <= 0.8)
             val isStorm = c in listOf(95, 96, 99)
-            val isRain = !isSnow && (c in 51..65 || c in 80..82 || h.precipitationChance >= 50)
-            val isHeavyRain = !isSnow && (c in listOf(63, 65, 81, 82) || h.precipitationChance >= 72)
+            val hasRainCode = c in 51..65 || c in 80..82
+            val isRain = !isSnow && (h.precipitationChance >= 45 || (hasRainCode && h.precipitationChance >= 35))
+            val isHeavyRain = !isSnow && ((c in listOf(63, 65, 81, 82) && h.precipitationChance >= 45) || h.precipitationChance >= 72)
             val isFog = c == 45 || c == 48
             val isSun = c in 0..2
 
@@ -257,7 +258,7 @@ object WeatherHumorQuoteBank {
         val category = when {
             snowHours >= 1 -> HumorWeatherCategory.SNOW_WET_COLD
             stormHours >= 1 || snapshot.windGustsKmh >= 50 || snapshot.windSpeedKmh >= 36 -> HumorWeatherCategory.STORM_THUNDER
-            rainHours >= 6 || heavyRainHours >= 4 || (snapshot.precipitationMm >= 1.5 && rainHours >= 3) -> HumorWeatherCategory.RAIN_HEAVY_ALL_DAY
+            rainHours >= 8 || heavyRainHours >= 5 || (snapshot.precipitationMm >= 2.0 && rainHours >= 5) -> HumorWeatherCategory.RAIN_HEAVY_ALL_DAY
             rainHours >= 1 || maxRainChance >= 50 -> HumorWeatherCategory.RAIN_SHOWERS
             minT <= -0.5 || maxT <= 3.0 -> HumorWeatherCategory.FREEZING_FROST
             fogHours >= 3 || ((snapshot.weatherCode == 45 || snapshot.weatherCode == 48) && sunnyHours < 6) -> HumorWeatherCategory.FOG_MIST
